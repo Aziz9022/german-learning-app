@@ -178,6 +178,16 @@ describe('Web Speech & Gemini BYOK TTS utilities', () => {
     expect(blob1.type).toBe('audio/wav');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
+    // Verify verbatim transcript only + speechMetadata style (no spoken instruction prefix)
+    const reqInit = fetchSpy.mock.calls[0][1] as RequestInit;
+    const reqBody = JSON.parse(String(reqInit.body)) as {
+      contents: Array<{
+        parts: Array<{ text: string; speechMetadata?: { style?: string } }>;
+      }>;
+    };
+    expect(reqBody.contents[0].parts[0].text).toBe('Guten Morgen');
+    expect(reqBody.contents[0].parts[0].speechMetadata?.style).toBe('natural, clear');
+
     // Second call with identical parameters uses cache without calling fetch again
     const blob2 = await synthesizeGeminiSpeech('Guten Morgen', {
       apiKey: 'AIza-key',

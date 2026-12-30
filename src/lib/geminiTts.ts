@@ -34,7 +34,7 @@ export const FALLBACK_GEMINI_VOICES: GeminiVoiceOption[] = [
   { name: 'Zephyr', label: 'Zephyr', description: 'Bright & conversational' },
 ];
 
-const SESSION_CACHE_KEY = 'de_app_gemini_tts_cache_v1';
+const SESSION_CACHE_KEY = 'de_app_gemini_tts_cache_v2';
 const MAX_MEMORY_CACHE = 80;
 const MAX_SESSION_ITEMS = 20;
 const MAX_SESSION_ITEM_BYTES = 180_000;
@@ -257,9 +257,13 @@ export async function synthesizeGeminiSpeech(
     body: JSON.stringify({
       contents: [
         {
+          role: 'user',
           parts: [
             {
-              text: `Read aloud naturally in clear standard German without extra commentary: ${trimmed}`,
+              text: trimmed,
+              speechMetadata: {
+                style: 'natural, clear',
+              },
             },
           ],
         },
