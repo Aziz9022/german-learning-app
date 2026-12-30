@@ -9,6 +9,7 @@ import {
   Play,
   Plus,
   Search,
+  Sparkles,
   Square,
   Trash2,
   Volume2,
@@ -19,6 +20,16 @@ import { Link } from 'react-router-dom';
 import { useAppState } from '../../app/AppStateContext';
 import { getArticleBadgeClasses } from '../../lib/articleStyle';
 import { getCefrBadgeClasses } from '../../lib/cefrStyle';
+import { loadGeminiApiKey } from '../../lib/storage';
+import {
+  fetchSmartParagraphGlosses,
+  translateEnglishParagraphToGerman,
+} from '../../lib/storyData';
+import {
+  getStoryAiGlosses,
+  saveLocalStory,
+  saveParagraphAiGlosses,
+} from '../../lib/storyDb';
 import {
   cleanWordToken,
   resolveWordGloss,
@@ -46,6 +57,7 @@ interface StoryReaderProps {
   vocabIndex: Map<string, VocabItem>;
   progress?: StoryReadingProgress;
   onUpdateProgress: (next: StoryReadingProgress) => void;
+  onStoryUpdated?: (updated: StoryDetail) => void;
   onDeleteLocalStory?: (storyId: string) => void;
 }
 
@@ -54,11 +66,26 @@ export function StoryReader({
   vocabIndex,
   progress,
   onUpdateProgress,
+  onStoryUpdated,
   onDeleteLocalStory,
 }: StoryReaderProps) {
   const { state, toggleStarVocab, saveCustomFlashcard } = useAppState();
+  const hasApiKey = Boolean(loadGeminiApiKey());
+  const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
 
   const [wordGlossMode, setWordGlossMode] = useState<WordGlossMode>('tap');
+  const [smartGlossEnabled, setSmartGlossEnabled] = useState<boolean>(
+    () => hasApiKey && isOnline,
+  );
+  const [aiParagraphGlosses, setAiParagraphGlosses] = useState<
+    Record<string, Record<string, string>>
+  >({});
+  const [glossingParagraphIds, setGlossingParagraphIds] = useState<Record<string, boolean>>({});
+  const [translatingParagraphIds, setTranslatingParagraphIds] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [translationError, setTranslationError] = useState<string | null>(null);
+
   const [revealedParagraphEn, setRevealedParagraphEn] = useState<Record<string, boolean>>({});
   const [activeSentence, setActiveSentence] = useState<{ pIdx: number; sIdx: number } | null>(null);
   const [autoAdvance, setAutoAdvance] = useState(true);
@@ -75,10 +102,13 @@ export function StoryReader({
   const autoAdvanceRef = useRef(autoAdvance);
   autoAdvanceRef.current = autoAdvance;
   const playbackSessionRef = useRef(0);
+  const inFlightGlossRef = useRef<Set<string>>(new Set());
+  const inFlightTranslateRef = useRef<Set<string>>(new Set());
+  const paragraphNodesRef = useRef<Record<string, HTMLElement | null>>({});
 
   const isBeginnerAudioTier = story.cefr === 'A1' || story.cefr === 'A2';
 
-  // Reset transient state when switching stories
+  // Reset transient state and load cached Smart Glosses from IndexedDB on story switch
   useEffect(() => {
     playbackSessionRef.current += 1;
     stopSpeaking();
@@ -89,6 +119,20 @@ export function StoryReader({
     setRevealedParagraphEn({});
     setQuizAnswers({});
     setSavedNotice(null);
+    setTranslationError(null);
+    setAiParagraphGlosses({});
+
+    let cancelled = false;
+    getStoryAiGlosses(story.id)
+      .then((cached) => {
+        if (!cancelled) setAiParagraphGlosses(cached);
+      })
+      .catch(() => {
+        // Ignore IDB read issues cleanly
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [story.id]);
 
   useEffect(() => {
@@ -97,6 +141,143 @@ export function StoryReader({
       stopSpeaking();
     };
   }, []);
+
+  const ensureParagraphSmartGloss = useCallback(
+    async (paragraphId: string, sentences: string[]) => {
+      const apiKey = loadGeminiApiKey();
+      if (!smartGlossEnabled || !apiKey || sentences.length === 0) return;
+      if (aiParagraphGlosses[paragraphId]) return;
+      const cacheKey = `${story.id}::${paragraphId}`;
+      if (inFlightGlossRef.current.has(cacheKey)) return;
+
+      inFlightGlossRef.current.add(cacheKey);
+      setGlossingParagraphIds((prev) => ({ ...prev, [paragraphId]: true }));
+      try {
+        const glosses = await fetchSmartParagraphGlosses({
+          apiKey,
+          model: state.settings.geminiChatModel,
+          sentences,
+        });
+        setAiParagraphGlosses((prev) => ({ ...prev, [paragraphId]: glosses }));
+        await saveParagraphAiGlosses(story.id, paragraphId, glosses).catch(() => undefined);
+      } catch {
+        // Fall back silently to offline dictionary glosses
+      } finally {
+        inFlightGlossRef.current.delete(cacheKey);
+        setGlossingParagraphIds((prev) => {
+          const next = { ...prev };
+          delete next[paragraphId];
+          return next;
+        });
+      }
+    },
+    [smartGlossEnabled, aiParagraphGlosses, story.id, state.settings.geminiChatModel],
+  );
+
+  // Trigger Smart Gloss (AI) on visible paragraphs when Interlinear or Tap/Hover is active
+  useEffect(() => {
+    if (!smartGlossEnabled || wordGlossMode === 'off') return;
+    if (!loadGeminiApiKey()) return;
+
+    const firstP = story.paragraphs[0];
+    if (firstP && firstP.sentences.length > 0 && !aiParagraphGlosses[firstP.id]) {
+      void ensureParagraphSmartGloss(firstP.id, firstP.sentences);
+    }
+
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const pId = entry.target.getAttribute('data-paragraph-id');
+          if (!pId) continue;
+          const found = story.paragraphs.find((p) => p.id === pId);
+          if (found && found.sentences.length > 0) {
+            void ensureParagraphSmartGloss(found.id, found.sentences);
+          }
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+
+    for (const p of story.paragraphs) {
+      const node = paragraphNodesRef.current[p.id];
+      if (node) observer.observe(node);
+    }
+
+    return () => observer.disconnect();
+  }, [smartGlossEnabled, wordGlossMode, story.paragraphs, aiParagraphGlosses, ensureParagraphSmartGloss]);
+
+  const handleTranslateParagraph = useCallback(
+    async (pIdx: number) => {
+      const targetP = story.paragraphs[pIdx];
+      if (!targetP || !targetP.en || targetP.sentences.length > 0) return;
+
+      const cacheKey = `${story.id}::${targetP.id}`;
+      if (inFlightTranslateRef.current.has(cacheKey)) return;
+
+      const apiKey = loadGeminiApiKey();
+      if (!apiKey) {
+        setTranslationError(
+          'Add your Gemini API key in Settings to translate English books into German.',
+        );
+        return;
+      }
+
+      inFlightTranslateRef.current.add(cacheKey);
+      setTranslationError(null);
+      setTranslatingParagraphIds((prev) => ({ ...prev, [targetP.id]: true }));
+      try {
+        const res = await translateEnglishParagraphToGerman({
+          apiKey,
+          model: state.settings.geminiChatModel,
+          englishParagraph: targetP.en,
+          cefr: story.cefr,
+        });
+
+        const updatedParagraphs = story.paragraphs.map((p, idx) =>
+          idx === pIdx
+            ? {
+                ...p,
+                sentences: res.sentences,
+                wordGlosses: { ...(p.wordGlosses ?? {}), ...res.wordGlosses },
+                translatedDe: true,
+              }
+            : p,
+        );
+        const updatedStory: StoryDetail = {
+          ...story,
+          paragraphs: updatedParagraphs,
+        };
+        await saveLocalStory(updatedStory).catch(() => undefined);
+        onStoryUpdated?.(updatedStory);
+      } catch (err) {
+        setTranslationError(
+          err instanceof Error ? err.message : 'Unable to translate paragraph to German.',
+        );
+      } finally {
+        inFlightTranslateRef.current.delete(cacheKey);
+        setTranslatingParagraphIds((prev) => {
+          const next = { ...prev };
+          delete next[targetP.id];
+          return next;
+        });
+      }
+    },
+    [story, state.settings.geminiChatModel, onStoryUpdated],
+  );
+
+  // Auto-translate the first untranslated paragraph when opening an English-imported book
+  useEffect(() => {
+    if (story.sourceLanguage !== 'en') return;
+    if (!loadGeminiApiKey()) return;
+    const firstPendingIdx = story.paragraphs.findIndex(
+      (p) => p.translatedDe === false && p.sentences.length === 0 && Boolean(p.en),
+    );
+    if (firstPendingIdx === 0) {
+      void handleTranslateParagraph(0);
+    }
+  }, [story.id, story.sourceLanguage, story.paragraphs, handleTranslateParagraph]);
 
   const stopStoryPlayback = useCallback(() => {
     playbackSessionRef.current += 1;
@@ -179,7 +360,7 @@ export function StoryReader({
 
   const handlePlayParagraph = (pIdx: number) => {
     const paragraph = story.paragraphs[pIdx];
-    if (!paragraph) return;
+    if (!paragraph || paragraph.sentences.length === 0) return;
     const nextToken = playbackSessionRef.current + 1;
     playbackSessionRef.current = nextToken;
     setActiveSentence({ pIdx, sIdx: -1 });
@@ -206,21 +387,30 @@ export function StoryReader({
     );
   };
 
+  const getMergedGlossesForParagraph = useCallback(
+    (paragraphId: string, paragraphGlosses?: Record<string, string>) => {
+      const smartMap = smartGlossEnabled ? aiParagraphGlosses[paragraphId] : undefined;
+      return {
+        ...(story.wordGlosses ?? {}),
+        ...(paragraphGlosses ?? {}),
+        ...(smartMap ?? {}),
+      };
+    },
+    [story.wordGlosses, smartGlossEnabled, aiParagraphGlosses],
+  );
+
   const inspectWord = useCallback(
-    (rawWord: string, paragraphGlosses?: Record<string, string>) => {
+    (rawWord: string, paragraphId: string, paragraphGlosses?: Record<string, string>) => {
       const clean = cleanWordToken(rawWord);
       if (!clean) return;
-      const mergedGlosses = paragraphGlosses
-        ? { ...(story.wordGlosses ?? {}), ...paragraphGlosses }
-        : story.wordGlosses;
+      const mergedGlosses = getMergedGlossesForParagraph(paragraphId, paragraphGlosses);
       const resolved = resolveWordGloss(clean, mergedGlosses, vocabIndex);
       setSelectedWord({ word: clean, resolved });
       setSavedNotice(null);
     },
-    [story.wordGlosses, vocabIndex],
+    [getMergedGlossesForParagraph, vocabIndex],
   );
 
-  // Highlight-to-Read for B1-C2 (also harmless if text selected on any tier)
   const handleTextSelectionCapture = () => {
     const sel = window.getSelection?.()?.toString().replace(/\s+/g, ' ').trim() ?? '';
     if (sel.length >= 2 && sel.length <= 240) {
@@ -353,6 +543,11 @@ export function StoryReader({
               <span className="rounded-full bg-[var(--app-surface-alt)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--app-text-muted)]">
                 {story.genre}
               </span>
+              {story.sourceLanguage === 'en' && (
+                <span className="rounded-full bg-[var(--app-accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--app-accent-text)]">
+                  EN → DE Translation
+                </span>
+              )}
               <span className="text-xs text-[var(--app-text-muted)]">
                 {story.wordCount.toLocaleString()} words · {story.readingMinutes} min ·{' '}
                 {Math.round(story.dialogueRatio * 100)}% dialogue
@@ -394,9 +589,8 @@ export function StoryReader({
           </div>
         </div>
 
-        {/* Reader Controls Bar: Word Gloss Mode + Audio Controls */}
+        {/* Reader Controls Bar: Word Gloss Mode + Smart Gloss + Audio Controls */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--app-border)] pt-3">
-          {/* Word Gloss Toggle */}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[var(--app-text-muted)]">
               Word Gloss:
@@ -429,11 +623,44 @@ export function StoryReader({
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setWordGlossMode((m) => (m === 'interlinear' ? 'off' : 'interlinear'))
+              }
+              className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-2.5 py-1 text-xs font-semibold text-[var(--app-text)] hover:border-[var(--app-accent)]"
+            >
+              {wordGlossMode === 'interlinear' ? 'Hide Interlinear' : 'Show Interlinear'}
+            </button>
+
+            <label
+              title={
+                hasApiKey
+                  ? 'Uses your BYOK Gemini key to fetch cached contextual glosses for visible paragraphs'
+                  : 'Add a Gemini BYOK key in Settings to enable contextual AI glossing'
+              }
+              className={[
+                'inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold',
+                hasApiKey
+                  ? 'cursor-pointer border-[var(--app-border)] bg-[var(--app-surface-alt)] text-[var(--app-text)]'
+                  : 'cursor-not-allowed border-[var(--app-border)] bg-[var(--app-surface-alt)]/50 text-[var(--app-text-muted)] opacity-75',
+              ].join(' ')}
+            >
+              <input
+                type="checkbox"
+                checked={smartGlossEnabled && hasApiKey}
+                disabled={!hasApiKey}
+                onChange={(e) => setSmartGlossEnabled(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[var(--app-accent)]"
+              />
+              <Sparkles className="h-3 w-3 text-[var(--app-accent)]" aria-hidden="true" />
+              Smart Gloss (AI)
+            </label>
           </div>
 
           {/* Tiered Audio Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Speed toggle (0.8x, 1.0x, 1.2x) */}
             <div
               role="group"
               aria-label="Reading speed"
@@ -520,6 +747,15 @@ export function StoryReader({
         )}
       </header>
 
+      {translationError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-[var(--die-border)] bg-[var(--die-bg)] px-4 py-2.5 text-xs text-[var(--die-text)]"
+        >
+          {translationError}
+        </div>
+      )}
+
       {/* B1-C2 Highlight-to-Read Action Pill */}
       {!isBeginnerAudioTier && selectionText && (
         <div
@@ -594,8 +830,8 @@ export function StoryReader({
                 )}
               </div>
               <p className="text-sm font-medium text-[var(--app-text-muted)]">
-                {selectedWord.resolved.vocabMatch?.english ??
-                  selectedWord.resolved.gloss ??
+                {selectedWord.resolved.gloss ??
+                  selectedWord.resolved.vocabMatch?.english ??
                   'No offline gloss found — use external Dictionary lookup below.'}
               </p>
               {selectedWord.resolved.vocabMatch?.exampleDe && (
@@ -659,20 +895,36 @@ export function StoryReader({
           const isParagraphRead = progress?.completedParagraphIds.includes(paragraph.id) ?? false;
           const isWholeParagraphPlaying =
             activeSentence?.pIdx === pIdx && activeSentence.sIdx === -1;
+          const needsGermanTranslation =
+            story.sourceLanguage === 'en' && paragraph.sentences.length === 0 && Boolean(paragraph.en);
+          const isTranslating = Boolean(translatingParagraphIds[paragraph.id]);
+          const isSmartGlossing = Boolean(glossingParagraphIds[paragraph.id]);
+          const mergedGlosses = getMergedGlossesForParagraph(paragraph.id, paragraph.wordGlosses);
 
           return (
             <section
               key={paragraph.id}
               id={`story-p-${pIdx}`}
+              data-paragraph-id={paragraph.id}
+              ref={(el) => {
+                paragraphNodesRef.current[paragraph.id] = el;
+              }}
               className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xs"
             >
               {/* Paragraph Header */}
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)]/70 pb-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--app-text-muted)]">
-                  Paragraph {pIdx + 1}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--app-text-muted)]">
+                    Paragraph {pIdx + 1}
+                  </span>
+                  {isSmartGlossing && (
+                    <span className="text-[11px] font-medium text-[var(--app-accent-text)]">
+                      · Smart Glossing...
+                    </span>
+                  )}
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {!isBeginnerAudioTier && (
+                  {!isBeginnerAudioTier && !needsGermanTranslation && (
                     <button
                       type="button"
                       onClick={() => handlePlayParagraph(pIdx)}
@@ -684,7 +936,7 @@ export function StoryReader({
                     </button>
                   )}
 
-                  {paragraph.en && (
+                  {paragraph.en && !needsGermanTranslation && (
                     <button
                       type="button"
                       aria-expanded={isEnOpen}
@@ -697,7 +949,7 @@ export function StoryReader({
                       className="inline-flex items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-2.5 py-1 text-xs font-semibold text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
                     >
                       <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-                      {isEnOpen ? 'Hide EN' : 'Show EN'}
+                      {isEnOpen ? 'Hide Paragraph EN' : 'Show Paragraph EN'}
                     </button>
                   )}
 
@@ -718,111 +970,117 @@ export function StoryReader({
                 </div>
               </div>
 
-              {/* Sentences */}
-              <div className="space-y-3">
-                {paragraph.sentences.map((sentence, sIdx) => {
-                  const isActive =
-                    activeSentence?.pIdx === pIdx && activeSentence.sIdx === sIdx;
-                  const tokens = tokenizeSentenceForInterlinear(sentence);
+              {needsGermanTranslation ? (
+                <div className="space-y-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-4">
+                  <p className="text-sm leading-relaxed text-[var(--app-text)]">{paragraph.en}</p>
+                  <button
+                    type="button"
+                    disabled={isTranslating}
+                    onClick={() => void handleTranslateParagraph(pIdx)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--app-accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--app-accent-hover)] disabled:opacity-60"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isTranslating
+                      ? `Translating to ${story.cefr} German...`
+                      : `Translate Paragraph to ${story.cefr} German`}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {paragraph.sentences.map((sentence, sIdx) => {
+                    const isActive =
+                      activeSentence?.pIdx === pIdx && activeSentence.sIdx === sIdx;
+                    const tokens = tokenizeSentenceForInterlinear(sentence);
 
-                  return (
-                    <div
-                      key={`${paragraph.id}-s-${sIdx}`}
-                      className={[
-                        'rounded-xl px-2.5 py-1.5 transition-colors',
-                        isActive
-                          ? 'bg-[var(--app-accent-soft)]/70 ring-1 ring-[var(--app-accent)]'
-                          : '',
-                      ].join(' ')}
-                    >
-                      <div className="flex items-start gap-2">
-                        {isBeginnerAudioTier && (
-                          <button
-                            type="button"
-                            onClick={() => handlePlaySentence(pIdx, sIdx)}
-                            aria-label={`Play sentence ${sIdx + 1} of paragraph ${pIdx + 1}`}
-                            className="mt-1 shrink-0 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-1 text-[var(--app-accent)] hover:border-[var(--app-accent)]"
-                          >
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        )}
+                    return (
+                      <div
+                        key={`${paragraph.id}-s-${sIdx}`}
+                        className={[
+                          'rounded-xl px-2.5 py-1.5 transition-colors',
+                          isActive
+                            ? 'bg-[var(--app-accent-soft)]/70 ring-1 ring-[var(--app-accent)]'
+                            : '',
+                        ].join(' ')}
+                      >
+                        <div className="flex items-start gap-2">
+                          {isBeginnerAudioTier && (
+                            <button
+                              type="button"
+                              onClick={() => handlePlaySentence(pIdx, sIdx)}
+                              aria-label={`Play sentence ${sIdx + 1} of paragraph ${pIdx + 1}`}
+                              className="mt-1 shrink-0 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-1 text-[var(--app-accent)] hover:border-[var(--app-accent)]"
+                            >
+                              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          )}
 
-                        {wordGlossMode === 'interlinear' ? (
-                          <div
-                            className="flex flex-wrap items-start"
-                            style={{ columnGap: '0.55rem', rowGap: '0.9rem' }}
-                          >
-                            {tokens.map((tok) => {
-                              const resolved = tok.hasLetters
-                                ? resolveWordGloss(
-                                    tok.cleanWord,
-                                    {
-                                      ...(story.wordGlosses ?? {}),
-                                      ...(paragraph.wordGlosses ?? {}),
-                                    },
-                                    vocabIndex,
-                                  )
-                                : { gloss: null, vocabMatch: null };
+                          {wordGlossMode === 'interlinear' ? (
+                            <div
+                              className="flex flex-wrap items-start"
+                              style={{ columnGap: '0.45rem', rowGap: '0.9rem' }}
+                            >
+                              {tokens.map((tok) => {
+                                const resolved = tok.hasLetters
+                                  ? resolveWordGloss(tok.cleanWord, mergedGlosses, vocabIndex)
+                                  : { gloss: null, inlineGloss: null, vocabMatch: null };
 
-                              return (
-                                <button
-                                  key={tok.id}
-                                  type="button"
-                                  onClick={() =>
-                                    tok.hasLetters && inspectWord(tok.cleanWord, paragraph.wordGlosses)
-                                  }
-                                  className="inline-flex flex-col items-center rounded px-0.5 text-left transition-colors hover:bg-[var(--app-surface-alt)]"
-                                >
-                                  <span className="text-[1rem] leading-snug text-[var(--text-primary)]">
+                                return (
+                                  <button
+                                    key={tok.id}
+                                    type="button"
+                                    onClick={() =>
+                                      tok.hasLetters &&
+                                      inspectWord(tok.cleanWord, paragraph.id, paragraph.wordGlosses)
+                                    }
+                                    className="inline-flex flex-col items-center rounded px-0.5 text-center transition-colors hover:bg-[var(--app-surface-alt)]"
+                                  >
+                                    <span className="text-[1rem] leading-snug text-[var(--text-primary)]">
+                                      {tok.displayText}
+                                    </span>
+                                    <span className="max-w-[9ch] truncate text-center text-[0.68rem] leading-[1.1] text-[var(--text-secondary)]">
+                                      {resolved.inlineGloss ?? '\u00A0'}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : wordGlossMode === 'tap' ? (
+                            <p className="flex flex-wrap gap-x-1.5 gap-y-1 text-[1.02rem] leading-relaxed text-[var(--text-primary)]">
+                              {tokens.map((tok) =>
+                                tok.hasLetters ? (
+                                  <button
+                                    key={tok.id}
+                                    type="button"
+                                    onClick={() =>
+                                      inspectWord(tok.cleanWord, paragraph.id, paragraph.wordGlosses)
+                                    }
+                                    title={
+                                      resolveWordGloss(tok.cleanWord, mergedGlosses, vocabIndex)
+                                        .gloss ?? undefined
+                                    }
+                                    className="rounded px-0.5 text-left transition-colors hover:bg-[var(--app-accent-soft)] hover:text-[var(--app-accent-text)]"
+                                  >
                                     {tok.displayText}
-                                  </span>
-                                  <span className="text-center text-[0.68rem] leading-[1.1] text-[var(--text-secondary)]">
-                                    {resolved.gloss ?? '\u00A0'}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        ) : wordGlossMode === 'tap' ? (
-                          <p className="flex flex-wrap gap-x-1.5 gap-y-1 text-[1.02rem] leading-relaxed text-[var(--text-primary)]">
-                            {tokens.map((tok) =>
-                              tok.hasLetters ? (
-                                <button
-                                  key={tok.id}
-                                  type="button"
-                                  onClick={() => inspectWord(tok.cleanWord, paragraph.wordGlosses)}
-                                  title={
-                                    resolveWordGloss(
-                                      tok.cleanWord,
-                                      {
-                                        ...(story.wordGlosses ?? {}),
-                                        ...(paragraph.wordGlosses ?? {}),
-                                      },
-                                      vocabIndex,
-                                    ).gloss ?? undefined
-                                  }
-                                  className="rounded px-0.5 text-left transition-colors hover:bg-[var(--app-accent-soft)] hover:text-[var(--app-accent-text)]"
-                                >
-                                  {tok.displayText}
-                                </button>
-                              ) : (
-                                <span key={tok.id}>{tok.displayText}</span>
-                              ),
-                            )}
-                          </p>
-                        ) : (
-                          <p className="text-[1.02rem] leading-relaxed text-[var(--text-primary)]">
-                            {sentence}
-                          </p>
-                        )}
+                                  </button>
+                                ) : (
+                                  <span key={tok.id}>{tok.displayText}</span>
+                                ),
+                              )}
+                            </p>
+                          ) : (
+                            <p className="text-[1.02rem] leading-relaxed text-[var(--text-primary)]">
+                              {sentence}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Hidden-by-Default English Translation */}
-              {paragraph.en && isEnOpen && (
+              {paragraph.en && !needsGermanTranslation && isEnOpen && (
                 <p className="mt-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--app-text-muted)]">
                   {paragraph.en}
                 </p>
@@ -877,7 +1135,12 @@ export function StoryReader({
                       </div>
                       <button
                         type="button"
-                        onClick={() => speakGerman(kv.article ? `${kv.article} ${kv.german}` : kv.german, state.settings)}
+                        onClick={() =>
+                          speakGerman(
+                            kv.article ? `${kv.article} ${kv.german}` : kv.german,
+                            state.settings,
+                          )
+                        }
                         aria-label={`Speak ${kv.german}`}
                         className="rounded-lg p-1 text-[var(--app-accent)] hover:bg-[var(--app-surface)]"
                       >

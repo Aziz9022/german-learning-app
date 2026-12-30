@@ -10,28 +10,34 @@ export interface StoryToken {
 
 export interface ResolvedWordGloss {
   gloss: string | null;
+  inlineGloss: string | null;
   vocabMatch: VocabItem | null;
 }
 
-const CORE_FUNCTION_GLOSSES: Record<string, string> = {
+/**
+ * High-frequency function words, numbers, time nouns, prepositions, and core
+ * conjugated verbs checked BEFORE vocab.json so short words like "an", "mit",
+ * "nach", "geht", or "Uhr" never collide with multi-word idioms or Rektion phrases.
+ */
+const PRIORITY_CORE_GLOSSES: Record<string, string> = {
   // Articles & determiners
-  der: 'the (m./pl.)',
-  die: 'the (f./pl.)',
-  das: 'the (n.)',
-  den: 'the (acc./dat.)',
-  dem: 'the (dat.)',
-  des: 'of the (gen.)',
-  ein: 'a / an',
-  eine: 'a / an',
-  einen: 'a / an (acc.)',
-  einem: 'a / an (dat.)',
-  einer: 'a / an (dat./gen.)',
-  eines: 'of a (gen.)',
-  kein: 'no / not a',
-  keine: 'no / not a',
-  keinen: 'no (acc.)',
-  keinem: 'no (dat.)',
-  keiner: 'no (dat./gen.)',
+  der: 'the',
+  die: 'the',
+  das: 'the',
+  den: 'the',
+  dem: 'the',
+  des: 'of the',
+  ein: 'a',
+  eine: 'a',
+  einen: 'a',
+  einem: 'a',
+  einer: 'a',
+  eines: 'of a',
+  kein: 'no',
+  keine: 'no',
+  keinen: 'no',
+  keinem: 'no',
+  keiner: 'no',
   mein: 'my',
   meine: 'my',
   meinen: 'my',
@@ -40,53 +46,58 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   dein: 'your',
   deine: 'your',
   deinen: 'your',
-  sein: 'his / to be',
-  seine: 'his / its',
+  deiner: 'your',
+  sein: 'his / be',
+  seine: 'his',
   seinen: 'his',
   seiner: 'his',
-  ihr: 'her / their / you (pl.)',
-  ihre: 'her / their / your',
-  ihren: 'her / their / your',
-  ihrem: 'her / their / your',
-  ihrer: 'her / their / your',
+  seinem: 'his',
+  ihr: 'her / their',
+  ihre: 'her / their',
+  ihren: 'her / their',
+  ihrem: 'her / their',
+  ihrer: 'her / their',
   unser: 'our',
   unsere: 'our',
   unserer: 'our',
+  unserem: 'our',
   dieser: 'this',
-  diese: 'this / these',
+  diese: 'this',
   dieses: 'this',
-  diesen: 'this / these',
+  diesen: 'this',
   diesem: 'this',
-  jeder: 'every / each',
-  jede: 'every / each',
-  jedes: 'every / each',
-  jeden: 'every / each',
-  jedem: 'every / each',
+  jeder: 'every',
+  jede: 'every',
+  jedes: 'every',
+  jeden: 'every',
+  jedem: 'every',
   alle: 'all',
   alles: 'everything',
   viele: 'many',
-  viel: 'much / a lot',
-  einige: 'some / several',
+  viel: 'much',
+  mehr: 'more',
+  einige: 'some',
   mehrere: 'several',
   beide: 'both',
-  selbst: 'self / even',
-  // Pronouns
+  selbst: 'self',
+
+  // Pronouns & question words
   ich: 'I',
   du: 'you',
   er: 'he',
   sie: 'she / they',
   es: 'it',
   wir: 'we',
-  man: 'one / people',
-  mir: 'to me',
+  man: 'one',
+  mir: 'me',
   mich: 'me',
-  dir: 'to you',
+  dir: 'you',
   dich: 'you',
-  ihm: 'to him',
+  ihm: 'him',
   ihn: 'him',
   uns: 'us',
   euch: 'you (pl.)',
-  ihnen: 'to them / you',
+  ihnen: 'them / you',
   sich: 'oneself',
   wer: 'who',
   was: 'what',
@@ -95,21 +106,23 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   welcher: 'which',
   welche: 'which',
   welches: 'which',
+
   // Prepositions
-  in: 'in / into',
+  in: 'in',
   im: 'in the',
-  ins: 'into the',
+  ins: 'into',
   an: 'at / on',
-  am: 'at the / on the',
+  am: 'at the',
   ans: 'to the',
-  auf: 'on / onto',
-  aus: 'from / out of',
+  auf: 'on',
+  aufs: 'onto',
+  aus: 'from / out',
   bei: 'at / near',
-  beim: 'at the / while',
+  beim: 'at the',
   mit: 'with',
-  nach: 'after / to',
-  seit: 'since / for',
-  von: 'from / by / of',
+  nach: 'to / after',
+  seit: 'since',
+  von: 'from / of',
   vom: 'from the',
   zu: 'to / too',
   zum: 'to the',
@@ -119,31 +132,83 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   ohne: 'without',
   gegen: 'against',
   durch: 'through',
-  um: 'around / at',
+  um: 'at / around',
   über: 'about / over',
-  unter: 'under / among',
-  vor: 'before / in front of',
+  unter: 'under',
+  vor: 'before',
   hinter: 'behind',
   neben: 'next to',
   zwischen: 'between',
-  während: 'during / while',
+  während: 'during',
   wegen: 'because of',
   trotz: 'despite',
   statt: 'instead of',
-  anstelle: 'in place of',
-  // Conjunctions & connectors
+  anstelle: 'instead of',
+
+  // Numbers & time
+  eins: 'one',
+  zwei: 'two',
+  drei: 'three',
+  vier: 'four',
+  fünf: 'five',
+  sechs: 'six',
+  sieben: 'seven',
+  acht: 'eight',
+  neun: 'nine',
+  zehn: 'ten',
+  elf: 'eleven',
+  zwölf: 'twelve',
+  dreizehn: 'thirteen',
+  vierzehn: 'fourteen',
+  fünfzehn: 'fifteen',
+  zwanzig: 'twenty',
+  dreißig: 'thirty',
+  vierzig: 'forty',
+  fünfzig: 'fifty',
+  sechzig: 'sixty',
+  siebzig: 'seventy',
+  achtzig: 'eighty',
+  neunzig: 'ninety',
+  hundert: 'hundred',
+  tausend: 'thousand',
+  erste: 'first',
+  zweite: 'second',
+  dritte: 'third',
+  uhr: "o'clock",
+  minuten: 'minutes',
+  minute: 'minute',
+  stunde: 'hour',
+  stunden: 'hours',
+  tag: 'day',
+  tage: 'days',
+  woche: 'week',
+  monat: 'month',
+  jahr: 'year',
+  jahre: 'years',
+  heute: 'today',
+  morgen: 'tomorrow',
+  gestern: 'yesterday',
+  jetzt: 'now',
+  nun: 'now',
+  sofort: 'right away',
+  bald: 'soon',
+  später: 'later',
+  früh: 'early',
+  spät: 'late',
+
+  // Connectors, adverbs & particles
   und: 'and',
   oder: 'or',
   aber: 'but',
-  doch: 'however / after all',
+  doch: 'however',
   sondern: 'but rather',
-  denn: 'because / then',
+  denn: 'because',
   weil: 'because',
   da: 'since / there',
   dass: 'that',
   ob: 'whether',
   wenn: 'when / if',
-  als: 'when / as / than',
+  als: 'when / as',
   wie: 'how / like',
   wo: 'where',
   wann: 'when',
@@ -151,16 +216,16 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   weshalb: 'why',
   obwohl: 'although',
   obgleich: 'although',
-  sofern: 'provided that',
+  sofern: 'provided',
   sobald: 'as soon as',
   solange: 'as long as',
   bevor: 'before',
   nachdem: 'after',
-  damit: 'so that / with it',
+  damit: 'so that',
   sodass: 'so that',
-  indem: 'by (doing)',
+  indem: 'by doing',
   deshalb: 'therefore',
-  darum: 'that is why',
+  darum: 'therefore',
   deswegen: 'therefore',
   daher: 'hence',
   folglich: 'consequently',
@@ -168,28 +233,27 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   dennoch: 'nevertheless',
   trotzdem: 'nevertheless',
   jedoch: 'however',
-  allerdings: 'however / indeed',
+  allerdings: 'however',
   hingegen: 'by contrast',
-  dagegen: 'on the other hand',
-  indessen: 'meanwhile / however',
+  dagegen: 'by contrast',
+  indessen: 'meanwhile',
   gleichwohl: 'even so',
   außerdem: 'besides',
   zudem: 'moreover',
   ferner: 'furthermore',
   schließlich: 'finally',
-  zwar: 'admittedly / indeed',
-  erst: 'only / first',
+  zwar: 'indeed',
+  erst: 'first / only',
   zuerst: 'first',
   danach: 'afterward',
   dann: 'then',
-  dabei: 'thereby / at it',
-  dazu: 'in addition / for it',
-  darauf: 'on it / thereupon',
-  daran: 'at/of it',
+  dabei: 'thereby',
+  dazu: 'with that',
+  darauf: 'on it',
+  daran: 'at it',
   darin: 'therein',
   damals: 'back then',
   plötzlich: 'suddenly',
-  sofort: 'immediately',
   schon: 'already',
   noch: 'still / yet',
   immer: 'always',
@@ -202,39 +266,48 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   nichts: 'nothing',
   niemand: 'nobody',
   jemand: 'someone',
-  etwas: 'something',
+  etwas: 'a bit / some',
+  bisschen: 'little bit',
   sehr: 'very',
-  ganz: 'quite / whole',
-  auch: 'also / too',
+  ganz: 'quite',
+  auch: 'also',
   nur: 'only',
-  bloß: 'merely / just',
-  eben: 'just / simply',
-  halt: 'simply / just',
-  wohl: 'presumably / well',
+  bloß: 'merely',
+  eben: 'just',
+  halt: 'simply',
+  wohl: 'probably',
   ja: 'yes / indeed',
   nein: 'no',
-  mal: 'once / just',
+  mal: 'just / once',
   hier: 'here',
   dort: 'there',
-  jetzt: 'now',
-  nun: 'now / well',
-  heute: 'today',
-  morgen: 'tomorrow',
-  gestern: 'yesterday',
   vielleicht: 'perhaps',
   wahrscheinlich: 'probably',
-  natürlich: 'naturally / of course',
+  natürlich: 'of course',
   wirklich: 'really',
   eigentlich: 'actually',
   besonders: 'especially',
-  gerade: 'right now / just',
+  gerade: 'right now',
   fast: 'almost',
-  etwa: 'about / roughly',
+  etwa: 'about',
   kaum: 'hardly',
   sogar: 'even',
   bereits: 'already',
   inzwischen: 'meanwhile',
-  // High-frequency verbs & auxiliaries
+  wieder: 'again',
+  zusammen: 'together',
+  gemeinsam: 'together',
+  bitte: 'please',
+  danke: 'thanks',
+  hallo: 'hello',
+  tschüss: 'bye',
+  guten: 'good',
+  gute: 'good',
+  gutes: 'good',
+  gut: 'good / well',
+  super: 'great',
+
+  // Common verbs & conjugated forms
   bin: 'am',
   bist: 'are',
   ist: 'is',
@@ -244,98 +317,176 @@ const CORE_FUNCTION_GLOSSES: Record<string, string> = {
   warst: 'were',
   waren: 'were',
   wäre: 'would be',
-  sei: 'be (subj.)',
+  sei: 'be',
   habe: 'have',
   hast: 'have',
   hat: 'has',
-  haben: 'to have',
+  haben: 'have',
   habt: 'have',
   hatte: 'had',
   hatten: 'had',
   hätte: 'would have',
-  wird: 'becomes / will',
-  werden: 'to become / will',
-  wurde: 'became / was',
-  wurden: 'became / were',
+  wird: 'becomes',
+  werden: 'become',
+  wurde: 'became',
+  wurden: 'became',
   würde: 'would',
   kann: 'can',
   kannst: 'can',
-  können: 'can / to be able',
+  können: 'can',
   konnte: 'could',
   konnten: 'could',
   könnte: 'could',
   muss: 'must',
   musst: 'must',
-  müssen: 'must / have to',
+  müssen: 'must',
   musste: 'had to',
-  müsste: 'would have to',
+  müsste: 'should',
   will: 'want',
   willst: 'want',
-  wollen: 'to want',
+  wollen: 'want',
   wollte: 'wanted',
   möchte: 'would like',
   möchtest: 'would like',
   möchten: 'would like',
   soll: 'should',
   sollen: 'should',
-  sollte: 'should / ought to',
-  darf: 'may / allowed',
+  sollte: 'ought to',
+  darf: 'may',
   dürfen: 'may',
-  dürfte: 'might / likely',
-  geht: 'goes',
-  gehen: 'to go',
+  dürfte: 'might',
+  geht: 'goes / doing',
+  gehe: 'go',
+  gehen: 'go',
   ging: 'went',
   kommt: 'comes',
-  kommen: 'to come',
+  komme: 'come',
+  kommen: 'come',
   kam: 'came',
-  macht: 'makes / does',
-  machen: 'to make / do',
+  macht: 'makes / costs',
+  machen: 'make / do',
   sagt: 'says',
-  sagen: 'to say',
+  sage: 'say',
+  sagen: 'say',
   sagte: 'said',
   fragt: 'asks',
-  fragen: 'to ask',
+  frage: 'ask',
+  fragen: 'ask',
   fragte: 'asked',
   gibt: 'gives',
-  geben: 'to give',
+  geben: 'give',
   gab: 'gave',
   nimmt: 'takes',
-  nehmen: 'to take',
+  nehmen: 'take',
   nahm: 'took',
   sieht: 'sees',
-  sehen: 'to see',
+  sehen: 'see',
   sah: 'saw',
   steht: 'stands',
-  stehen: 'to stand',
+  stehen: 'stand',
   stand: 'stood',
   bleibt: 'stays',
-  bleiben: 'to stay',
+  bleiben: 'stay',
   blieb: 'stayed',
   liegt: 'lies',
-  liegen: 'to lie',
+  liegen: 'lie',
   lag: 'lay',
   weiß: 'knows',
-  wissen: 'to know',
+  wissen: 'know',
   wusste: 'knew',
   lässt: 'lets',
-  lassen: 'to let',
+  lassen: 'leave / let',
   ließ: 'let',
   braucht: 'needs',
-  brauchen: 'to need',
+  brauchen: 'need',
   findet: 'finds',
-  finden: 'to find',
+  finden: 'find',
   fand: 'found',
   glaubt: 'believes',
-  glauben: 'to believe',
+  glauben: 'believe',
   denkt: 'thinks',
-  denken: 'to think',
+  denken: 'think',
   dachte: 'thought',
   zeigt: 'shows',
-  zeigen: 'to show',
+  zeigen: 'show',
   zeigte: 'showed',
   hilft: 'helps',
-  helfen: 'to help',
+  helfen: 'help',
   half: 'helped',
+  riecht: 'smells',
+  öffnet: 'opens',
+  schüttelt: 'shakes',
+  heiße: 'am called',
+  heißt: 'is called',
+  wohne: 'live',
+  wohnt: 'lives',
+  arbeitest: 'work',
+  arbeitet: 'works',
+  suche: 'look for',
+  sucht: 'looks for',
+  gehst: 'go',
+  geh: 'go',
+  schaut: 'looks',
+  bezahlt: 'pays',
+  kostet: 'costs',
+  zahlst: 'pay',
+  zahle: 'pay',
+  stimmt: 'is right',
+  komme_spät: 'arrive',
+  schmeckt: 'tastes',
+  probiert: 'tries',
+
+  // Common story nouns, foods & adjectives missing from notes2 or inflected
+  brot: 'bread',
+  käsebrötchen: 'cheese roll',
+  milch: 'milk',
+  wasser: 'water',
+  tee: 'tea',
+  frau: 'Ms. / woman',
+  herr: 'Mr. / gentleman',
+  junge: 'young',
+  jungen: 'young',
+  ecke: 'corner',
+  tür: 'door',
+  luft: 'air',
+  straße: 'street',
+  vielen: 'many',
+  dank: 'thanks',
+  willkommen: 'welcome',
+  viertel: 'quarter / hood',
+  zentrum: 'center',
+  kasse: 'register',
+  rest: 'rest',
+  euro: 'euro',
+  taschen: 'bags',
+  regen: 'rain',
+  station: 'station',
+  problem: 'problem',
+  lächeln: 'smile',
+  müde: 'tired',
+  frisch: 'fresh',
+  frischem: 'fresh',
+  frischen: 'fresh',
+  frisches: 'fresh',
+  frische: 'fresh',
+  frischer: 'fresh',
+  warmem: 'warm',
+  warmen: 'warm',
+  kleine: 'small',
+  kleinen: 'small',
+  großen: 'large',
+  nassen: 'wet',
+  leichten: 'light',
+  freundlich: 'friendly',
+  langsam: 'slowly',
+  langesames: 'slow',
+  langsames: 'slow',
+  englisch: 'English',
+  deutsch: 'German',
+  einfach: 'simple',
+  schnell: 'quickly',
+  sicher: 'sure / safe',
+  fertig: 'ready',
 };
 
 const TRIM_PUNCTUATION_RE =
@@ -360,42 +511,61 @@ export function tokenizeSentenceForInterlinear(sentence: string): StoryToken[] {
   });
 }
 
+function isEchoedGermanGloss(english: string, germanLower: string, stemLower?: string): boolean {
+  const e = english.trim().toLowerCase();
+  if (!e) return true;
+  if (e === germanLower) return true;
+  if (stemLower && e === stemLower) return true;
+  return false;
+}
+
 export function buildVocabGlossIndex(vocab: VocabItem[]): Map<string, VocabItem> {
   const map = new Map<string, VocabItem>();
   for (const item of vocab) {
-    const normalized = item.german.trim().toLowerCase();
-    if (!normalized) continue;
-    if (!map.has(normalized)) {
-      map.set(normalized, item);
+    const rawGerman = item.german.trim().toLowerCase();
+    if (!rawGerman) continue;
+    // Skip multi-word phrases/preposition collocations from single-word lookup so short tokens like "an"/"mit" never collide
+    if (item.type === 'phrase' || rawGerman.includes(' ')) {
+      continue;
     }
-    const withoutArticle = normalized.replace(/^(der|die|das|ein|eine)\s+/i, '');
-    if (withoutArticle && !map.has(withoutArticle)) {
-      map.set(withoutArticle, item);
-    }
-    const target = item.targetWord?.trim().toLowerCase();
-    if (target && !map.has(target)) {
-      map.set(target, item);
+
+    const stripped = rawGerman.replace(/^(der|die|das|ein|eine)\s+/i, '');
+    if (!stripped || stripped.includes(' ')) continue;
+
+    // Never index entries whose English field merely echoes the German word (e.g. "Fresh" -> "frisch")
+    if (isEchoedGermanGloss(item.english, stripped)) continue;
+
+    if (!map.has(stripped)) {
+      map.set(stripped, item);
     }
   }
   return map;
 }
 
-function compactEnglishGloss(english: string): string {
-  const firstClause = english.split(/[;/]/)[0]?.trim() ?? english;
-  return firstClause.length > 26 ? `${firstClause.slice(0, 24).trimEnd()}…` : firstClause;
+/**
+ * Cap inline glosses to short 1-2 word meanings so interlinear columns stay compact.
+ */
+export function compactInlineGloss(gloss: string): string {
+  const noParens = gloss.replace(/\s*\([^)]*\)/g, '').trim();
+  const primary = noParens.split(/[;/,]/)[0]?.trim() || noParens || gloss;
+  const words = primary.split(/\s+/).filter(Boolean);
+  if (words.length <= 2) {
+    return words.join(' ');
+  }
+  return words.slice(0, 2).join(' ');
 }
 
 function findStemMatch(
   lower: string,
   vocabIndex: Map<string, VocabItem>,
 ): VocabItem | null {
-  if (lower.length < 4) return null;
+  // Disable stem/substring matching for short words (<= 4 chars) to avoid false matches
+  if (lower.length <= 4) return null;
 
   const candidates: string[] = [];
-  // Common German inflected noun/adj/verb endings
-  const suffixes = ['en', 'ern', 'em', 'es', 'er', 'te', 'ten', 'tet', 'st', 'e', 'n', 's', 't'];
+  const suffixes = ['ern', 'ten', 'tet', 'en', 'em', 'es', 'er', 'te', 'st', 'e', 'n', 's', 't'];
   for (const suf of suffixes) {
-    if (lower.endsWith(suf) && lower.length - suf.length >= 3) {
+    if (lower.length - suf.length >= 4 && lower.endsWith(suf)) {
       const stem = lower.slice(0, -suf.length);
       candidates.push(stem, `${stem}en`, `${stem}n`);
     }
@@ -403,7 +573,9 @@ function findStemMatch(
 
   for (const c of candidates) {
     const hit = vocabIndex.get(c);
-    if (hit) return hit;
+    if (hit && !isEchoedGermanGloss(hit.english, lower, c)) {
+      return hit;
+    }
   }
   return null;
 }
@@ -414,28 +586,41 @@ export function resolveWordGloss(
   vocabIndex: Map<string, VocabItem>,
 ): ResolvedWordGloss {
   const lower = cleanWord.trim().toLowerCase();
-  if (!lower) return { gloss: null, vocabMatch: null };
+  if (!lower) return { gloss: null, inlineGloss: null, vocabMatch: null };
 
-  const exactVocab = vocabIndex.get(lower) ?? findStemMatch(lower, vocabIndex);
+  const vocabMatch = vocabIndex.get(lower) ?? findStemMatch(lower, vocabIndex);
 
+  // 1. Story-level / AI-contextual glosses take highest priority
   if (storyGlosses) {
     const storyHit = storyGlosses[lower];
-    if (storyHit) {
-      return { gloss: storyHit, vocabMatch: exactVocab };
+    if (storyHit && !isEchoedGermanGloss(storyHit, lower)) {
+      return {
+        gloss: storyHit,
+        inlineGloss: compactInlineGloss(storyHit),
+        vocabMatch,
+      };
     }
   }
 
-  if (exactVocab) {
+  // 2. Priority exact-match table of core high-frequency German words
+  const coreHit = PRIORITY_CORE_GLOSSES[lower];
+  if (coreHit && !isEchoedGermanGloss(coreHit, lower)) {
     return {
-      gloss: compactEnglishGloss(exactVocab.english),
-      vocabMatch: exactVocab,
+      gloss: coreHit,
+      inlineGloss: compactInlineGloss(coreHit),
+      vocabMatch,
     };
   }
 
-  const funcHit = CORE_FUNCTION_GLOSSES[lower];
-  if (funcHit) {
-    return { gloss: funcHit, vocabMatch: null };
+  // 3. Offline exact / safe-stem match from vocab.json
+  if (vocabMatch && !isEchoedGermanGloss(vocabMatch.english, lower, vocabMatch.german.toLowerCase())) {
+    const cleanFull = vocabMatch.english.split(/[;]/)[0]?.trim() || vocabMatch.english;
+    return {
+      gloss: cleanFull,
+      inlineGloss: compactInlineGloss(cleanFull),
+      vocabMatch,
+    };
   }
 
-  return { gloss: null, vocabMatch: null };
+  return { gloss: null, inlineGloss: null, vocabMatch: null };
 }

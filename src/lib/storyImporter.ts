@@ -55,16 +55,32 @@ export function buildImportedStoryDetail(params: {
   paragraphTexts: string[];
   cefr?: CefrLevel;
   genre?: StoryGenre;
+  sourceLanguage?: 'de' | 'en';
   chapters?: StoryChapterMarker[];
   summaryEn?: string;
 }): StoryDetail {
+  const sourceLanguage = params.sourceLanguage ?? 'de';
   const paragraphs: StoryParagraph[] = [];
   let wordCount = 0;
   let totalSentences = 0;
   let dialogueSentences = 0;
 
   params.paragraphTexts.forEach((raw, idx) => {
-    const sentences = splitGermanTextIntoSentences(raw);
+    const cleanText = raw.replace(/\s+/g, ' ').trim();
+    if (!cleanText) return;
+
+    if (sourceLanguage === 'en') {
+      wordCount += cleanText.split(/\s+/).filter(Boolean).length;
+      paragraphs.push({
+        id: `p${idx + 1}`,
+        sentences: [],
+        en: cleanText,
+        translatedDe: false,
+      });
+      return;
+    }
+
+    const sentences = splitGermanTextIntoSentences(cleanText);
     if (sentences.length === 0) return;
     for (const s of sentences) {
       totalSentences += 1;
@@ -85,7 +101,7 @@ export function buildImportedStoryDetail(params: {
 
   return {
     id: `upload-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-    title: params.title.trim() || 'Imported German Book',
+    title: params.title.trim() || 'Imported Book',
     cefr: params.cefr ?? 'B1',
     genre: params.genre ?? 'Everyday & Slice of Life',
     wordCount,
@@ -94,8 +110,11 @@ export function buildImportedStoryDetail(params: {
       totalSentences > 0 ? Number((dialogueSentences / totalSentences).toFixed(2)) : 0,
     summaryEn:
       params.summaryEn ??
-      `Imported locally (${paragraphs.length} paragraphs, ${wordCount.toLocaleString()} words). Stored strictly in your browser.`,
+      (sourceLanguage === 'en'
+        ? `English book imported locally (${paragraphs.length} paragraphs) — translates on-demand to ${params.cefr ?? 'B1'} German.`
+        : `Imported locally (${paragraphs.length} paragraphs, ${wordCount.toLocaleString()} words). Stored strictly in your browser.`),
     source: 'upload',
+    sourceLanguage,
     createdAtUtc: new Date().toISOString(),
     paragraphs,
     keyVocab: [],
@@ -117,7 +136,11 @@ function resolveZipPath(baseDir: string, relPath: string): string {
   return segments.join('/');
 }
 
-export function extractEpubFromBytes(bytes: Uint8Array, fallbackTitle: string): StoryDetail {
+export function extractEpubFromBytes(
+  bytes: Uint8Array,
+  fallbackTitle: string,
+  options?: { sourceLanguage?: 'de' | 'en'; cefr?: CefrLevel },
+): StoryDetail {
   const archive = unzipSync(bytes);
   const parser = new DOMParser();
 
@@ -200,11 +223,17 @@ export function extractEpubFromBytes(bytes: Uint8Array, fallbackTitle: string): 
   return buildImportedStoryDetail({
     title,
     paragraphTexts: allParagraphs,
+    cefr: options?.cefr,
+    sourceLanguage: options?.sourceLanguage,
     chapters: chapters.length > 1 ? chapters : undefined,
   });
 }
 
-async function extractPdfFromBuffer(buffer: ArrayBuffer, fileName: string): Promise<StoryDetail> {
+async function extractPdfFromBuffer(
+  buffer: ArrayBuffer,
+  fileName: string,
+  options?: { sourceLanguage?: 'de' | 'en'; cefr?: CefrLevel },
+): Promise<StoryDetail> {
   // Use pre-minified build so the lazy PDF importer chunk stays under Vite's 500 kB threshold
   const pdfjs = (await import(
     // @ts-expect-error pdfjs-dist ships declaration types for build/pdf.mjs rather than build/pdf.min.mjs
@@ -260,11 +289,16 @@ async function extractPdfFromBuffer(buffer: ArrayBuffer, fileName: string): Prom
   return buildImportedStoryDetail({
     title: fileName.replace(/\.pdf$/i, ''),
     paragraphTexts: allParagraphs,
+    cefr: options?.cefr,
+    sourceLanguage: options?.sourceLanguage,
     chapters: chapters.length > 1 ? chapters : undefined,
   });
 }
 
-export async function parseImportedStoryFile(file: File): Promise<StoryDetail> {
+export async function parseImportedStoryFile(
+  file: File,
+  options?: { sourceLanguage?: 'de' | 'en'; cefr?: CefrLevel },
+): Promise<StoryDetail> {
   const lowerName = file.name.toLowerCase();
 
   if (lowerName.endsWith('.txt')) {
@@ -273,17 +307,19 @@ export async function parseImportedStoryFile(file: File): Promise<StoryDetail> {
     return buildImportedStoryDetail({
       title: file.name.replace(/\.txt$/i, ''),
       paragraphTexts: paragraphs,
+      cefr: options?.cefr,
+      sourceLanguage: options?.sourceLanguage,
     });
   }
 
   if (lowerName.endsWith('.epub')) {
     const buf = await file.arrayBuffer();
-    return extractEpubFromBytes(new Uint8Array(buf), file.name);
+    return extractEpubFromBytes(new Uint8Array(buf), file.name, options);
   }
 
   if (lowerName.endsWith('.pdf')) {
     const buf = await file.arrayBuffer();
-    return extractPdfFromBuffer(buf, file.name);
+    return extractPdfFromBuffer(buf, file.name, options);
   }
 
   throw new Error('Unsupported file format. Please choose an .epub, .pdf, or .txt file.');

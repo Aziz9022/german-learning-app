@@ -8,7 +8,7 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppState } from '../../app/AppStateContext';
 import { CEFR_LEVELS, getCefrBadgeClasses, type CefrFilter } from '../../lib/cefrStyle';
@@ -21,7 +21,6 @@ import {
   saveStoryProgress,
 } from '../../lib/storyDb';
 import { buildVocabGlossIndex } from '../../lib/storyGloss';
-import { parseImportedStoryFile } from '../../lib/storyImporter';
 import { getActiveVoiceLabel } from '../../lib/tts';
 import { loadVocab } from '../../lib/vocabData';
 import type { CefrLevel, VocabItem } from '../../types/content';
@@ -35,12 +34,12 @@ import {
 } from '../../types/stories';
 import { CustomStoryModal } from './CustomStoryModal';
 import { StoryReader } from './StoryReader';
+import { UploadBookModal } from './UploadBookModal';
 
 type GenreFilter = 'all' | StoryGenre;
 
 export function StoriesPage() {
   const { state } = useAppState();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [builtinIndex, setBuiltinIndex] = useState<StorySummary[]>([]);
   const [localStories, setLocalStories] = useState<StoryDetail[]>([]);
@@ -49,8 +48,6 @@ export function StoriesPage() {
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [importBusy, setImportBusy] = useState(false);
-  const [importError, setImportError] = useState<string | null>(null);
 
   // Compact dropdown filters
   const [levelFilter, setLevelFilter] = useState<CefrFilter>('all');
@@ -58,6 +55,7 @@ export function StoriesPage() {
   const [sourceFilter, setSourceFilter] = useState<StorySource>('builtin');
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [showLibrary, setShowLibrary] = useState(true);
 
   const [selectedId, setSelectedId] = useState<string>('');
@@ -188,28 +186,20 @@ export function StoriesPage() {
     }
   }, []);
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const handleBookImported = useCallback(async (imported: StoryDetail) => {
+    await saveLocalStory(imported);
+    setLocalStories((prev) => [imported, ...prev]);
+    setSourceFilter('upload');
+    setLevelFilter('all');
+    setGenreFilter('all');
+    setSelectedId(imported.id);
+    setActiveStory(imported);
+  }, []);
 
-    setImportError(null);
-    setImportBusy(true);
-    try {
-      const imported = await parseImportedStoryFile(file);
-      await saveLocalStory(imported);
-      setLocalStories((prev) => [imported, ...prev]);
-      setSourceFilter('upload');
-      setLevelFilter('all');
-      setGenreFilter('all');
-      setSelectedId(imported.id);
-      setActiveStory(imported);
-    } catch (err) {
-      setImportError(err instanceof Error ? err.message : 'Unable to import the selected file.');
-    } finally {
-      setImportBusy(false);
-    }
-  };
+  const handleStoryUpdated = useCallback((updated: StoryDetail) => {
+    setLocalStories((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    setActiveStory(updated);
+  }, []);
 
   const handleCustomStoryCreated = (story: StoryDetail) => {
     setLocalStories((prev) => [story, ...prev]);
@@ -390,7 +380,7 @@ export function StoriesPage() {
                 role="menuitem"
                 onClick={() => {
                   setAddMenuOpen(false);
-                  fileInputRef.current?.click();
+                  setUploadModalOpen(true);
                 }}
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]"
               >
@@ -399,39 +389,8 @@ export function StoriesPage() {
               </button>
             </div>
           )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".epub,.pdf,.txt"
-            aria-label="Upload EPUB, PDF, or TXT file"
-            onChange={(e) => void handleFileChange(e)}
-            className="hidden"
-          />
         </div>
       </section>
-
-      {importBusy && (
-        <p role="status" className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--app-text)]">
-          Decoding book locally in your browser...
-        </p>
-      )}
-
-      {importError && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-2 rounded-xl border border-[var(--die-border)] bg-[var(--die-bg)] px-4 py-2.5 text-xs font-medium text-[var(--die-text)]"
-        >
-          <span>{importError}</span>
-          <button
-            type="button"
-            onClick={() => setImportError(null)}
-            className="underline"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Main Split: Collapsible Library Sidebar + Focused Reader */}
       <div className={showLibrary ? 'grid grid-cols-1 gap-5 lg:grid-cols-12' : 'space-y-5'}>
@@ -505,6 +464,7 @@ export function StoriesPage() {
               vocabIndex={vocabIndex}
               progress={progressMap[activeStory.id]}
               onUpdateProgress={(p) => void handleUpdateProgress(p)}
+              onStoryUpdated={handleStoryUpdated}
               onDeleteLocalStory={(id) => void handleDeleteLocal(id)}
             />
           ) : (
@@ -521,6 +481,13 @@ export function StoriesPage() {
         defaultGenre={defaultModalGenre}
         onClose={() => setCustomModalOpen(false)}
         onCreated={handleCustomStoryCreated}
+      />
+
+      <UploadBookModal
+        open={uploadModalOpen}
+        defaultCefr={defaultModalCefr}
+        onClose={() => setUploadModalOpen(false)}
+        onImported={(imported) => void handleBookImported(imported)}
       />
     </div>
   );

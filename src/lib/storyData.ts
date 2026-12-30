@@ -155,3 +155,111 @@ export async function generateCustomStoryByok(
   await saveLocalStory(story);
   return story;
 }
+
+export async function fetchSmartParagraphGlosses(params: {
+  apiKey: string;
+  model?: string;
+  sentences: string[];
+}): Promise<Record<string, string>> {
+  const apiKey = params.apiKey.trim();
+  if (!apiKey) {
+    throw new Error('Gemini API key required for Smart Gloss.');
+  }
+  const text = params.sentences.join(' ').trim();
+  if (!text) return {};
+
+  const model = params.model || 'gemini-3.5-flash-lite';
+  const prompt = [
+    'Give an accurate, context-aware 1-2 word English gloss for EVERY content word and preposition/verb form in this German paragraph.',
+    'Keep each English gloss concise (1-2 words, e.g., "o\'clock", "corner", "fresh", "with", "goes"). Never echo the German word itself.',
+    'Return ONLY strict JSON mapping lowercase German word (without punctuation) to short English gloss: {"word": "gloss"}',
+    '',
+    `Paragraph: ${text}`,
+  ].join('\n');
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Smart Gloss HTTP ${response.status}`);
+  }
+
+  const data = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '{}';
+  const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+  const normalized: Record<string, string> = {};
+  for (const [k, v] of Object.entries(parsed)) {
+    if (typeof v === 'string' && v.trim()) {
+      normalized[k.trim().toLowerCase()] = v.trim();
+    }
+  }
+  return normalized;
+}
+
+export async function translateEnglishParagraphToGerman(params: {
+  apiKey: string;
+  model?: string;
+  englishParagraph: string;
+  cefr: CefrLevel;
+}): Promise<{ sentences: string[]; wordGlosses: Record<string, string> }> {
+  const apiKey = params.apiKey.trim();
+  if (!apiKey) {
+    throw new Error('Add a Gemini API key in Settings to translate English books into German.');
+  }
+  const model = params.model || 'gemini-3.5-flash-lite';
+  const prompt = [
+    `Translate this English book paragraph into natural German suitable for CEFR level ${params.cefr}.`,
+    'Split the German translation into individual sentences and include concise 1-2 word contextual English glosses for key words.',
+    'Return ONLY strict JSON matching:',
+    '{ "sentences": ["German sentence 1.", "German sentence 2."], "wordGlosses": { "lowercase_german": "short gloss" } }',
+    '',
+    `English: ${params.englishParagraph}`,
+  ].join('\n');
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Translation failed (HTTP ${response.status}).`);
+  }
+
+  const data = (await response.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  const parsed = JSON.parse(rawJson) as {
+    sentences?: unknown;
+    wordGlosses?: Record<string, unknown>;
+  };
+  const sentences = Array.isArray(parsed.sentences)
+    ? parsed.sentences.filter((s): s is string => typeof s === 'string' && Boolean(s.trim()))
+    : [];
+  if (sentences.length === 0) {
+    throw new Error('Gemini returned empty German translation.');
+  }
+  const wordGlosses: Record<string, string> = {};
+  if (parsed.wordGlosses && typeof parsed.wordGlosses === 'object') {
+    for (const [k, v] of Object.entries(parsed.wordGlosses)) {
+      if (typeof v === 'string' && v.trim()) {
+        wordGlosses[k.trim().toLowerCase()] = v.trim();
+      }
+    }
+  }
+  return { sentences, wordGlosses };
+}

@@ -146,15 +146,16 @@ describe('StoriesPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Kaffee um sieben' })).toBeInTheDocument();
 
-    // Wait for lazy sharded a1.json story body to finish loading; EN translation hidden by default
-    const showEnBtn = await screen.findByRole('button', { name: /Show EN/i });
+    // Wait for lazy sharded a1.json story body to finish loading; EN paragraph translation hidden by default
+    const showEnBtn = await screen.findByRole('button', { name: /Show Paragraph EN/i });
     expect(screen.queryByText('Good morning, Lukas! I would like a coffee.')).not.toBeInTheDocument();
     fireEvent.click(showEnBtn);
     expect(screen.getByText('Good morning, Lukas! I would like a coffee.')).toBeInTheDocument();
 
-    // Switch Word Gloss to Interlinear and verify stacked gloss + word popover
+    // Switch Word Gloss to Interlinear and verify stacked gloss + Hide Interlinear toggle + word popover
     fireEvent.click(screen.getByRole('button', { name: 'Interlinear' }));
     expect(await screen.findByText('morning')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide Interlinear' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Kaffee\. coffee/i }));
     const popover = await screen.findByRole('region', { name: /Word lookup popover/i }).catch(() =>
@@ -179,7 +180,7 @@ describe('StoriesPage', () => {
     expect(screen.getByRole('heading', { name: 'Im Nachtzug', level: 2 })).toBeInTheDocument();
   });
 
-  it('opens Custom Story (BYOK) modal with friendly Settings guidance when no API key is set', async () => {
+  it('opens Custom Story (BYOK) modal and Upload Book modal with Source Language selector', async () => {
     render(
       <MemoryRouter>
         <AppStateProvider>
@@ -197,5 +198,13 @@ describe('StoriesPage', () => {
       'href',
       '/settings',
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /\+ Add Story/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Upload EPUB \/ PDF \/ TXT/i }));
+    const langSelect = await screen.findByLabelText(/Source Language/i);
+    expect(langSelect).toHaveValue('de');
+    fireEvent.change(langSelect, { target: { value: 'en' } });
+    expect(screen.getByText(/BYOK Gemini Key needed for on-demand English/i)).toBeInTheDocument();
   });
 });

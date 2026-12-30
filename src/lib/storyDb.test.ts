@@ -5,7 +5,9 @@ import {
   deleteLocalStory,
   getAllLocalStories,
   getAllStoryProgress,
+  getStoryAiGlosses,
   saveLocalStory,
+  saveParagraphAiGlosses,
   saveStoryProgress,
 } from './storyDb';
 import { extractEpubFromBytes, parseImportedStoryFile } from './storyImporter';
@@ -14,11 +16,12 @@ function makeMockIndexedDb() {
   const stores: Record<string, Map<string, unknown>> = {
     stories: new Map(),
     readingProgress: new Map(),
+    paragraphGlosses: new Map(),
   };
 
   const makeStore = (name: string) => ({
     put: (value: Record<string, unknown>) => {
-      const key = (value.id ?? value.storyId) as string;
+      const key = (value.id ?? value.storyId ?? value.key) as string;
       stores[name].set(key, value);
     },
     delete: (key: string) => {
@@ -115,6 +118,10 @@ describe('storyDb persistence & local EPUB/TXT importers', () => {
       const progMap = await getAllStoryProgress();
       expect(progMap['upload-1']?.completed).toBe(true);
 
+      await saveParagraphAiGlosses('upload-1', 'p1', { welt: 'world' });
+      const cachedGlosses = await getStoryAiGlosses('upload-1');
+      expect(cachedGlosses.p1).toEqual({ welt: 'world' });
+
       await deleteLocalStory('upload-1');
       expect(await getAllLocalStories()).toHaveLength(0);
     } finally {
@@ -156,5 +163,19 @@ describe('storyDb persistence & local EPUB/TXT importers', () => {
     expect(parsedEpub.title).toBe('Berliner Morgen');
     expect(parsedEpub.chapters?.map((c) => c.title)).toEqual(['Kapitel 1', 'Kapitel 2']);
     expect(parsedEpub.paragraphs).toHaveLength(2);
+
+    const enTxtFile = {
+      name: 'english-story.txt',
+      text: async () => 'Hello world! This is an English paragraph.',
+    } as unknown as File;
+    const parsedEn = await parseImportedStoryFile(enTxtFile, {
+      sourceLanguage: 'en',
+      cefr: 'A2',
+    });
+    expect(parsedEn.sourceLanguage).toBe('en');
+    expect(parsedEn.cefr).toBe('A2');
+    expect(parsedEn.paragraphs[0].sentences).toEqual([]);
+    expect(parsedEn.paragraphs[0].en).toBe('Hello world! This is an English paragraph.');
+    expect(parsedEn.paragraphs[0].translatedDe).toBe(false);
   });
 });

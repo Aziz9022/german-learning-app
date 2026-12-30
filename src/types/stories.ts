@@ -27,6 +27,7 @@ export interface StorySummary {
   dialogueRatio: number;
   summaryEn: string;
   source?: StorySource;
+  sourceLanguage?: 'de' | 'en';
   createdAtUtc?: string;
 }
 
@@ -34,6 +35,7 @@ export interface StoryParagraph {
   id: string;
   sentences: string[];
   en?: string;
+  translatedDe?: boolean;
   wordGlosses?: Record<string, string>;
 }
 

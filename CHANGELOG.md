@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [1.8.0] - 2026-12-30
 ### Added
-- **German Stories Reader (`/stories`):** Sharded `A1`–`C2` graded story library (`public/data/stories/`), Interlinear word-by-word glossing (`Off` | `Tap/Hover` | `Interlinear`) backed by `vocab.json` + word popover `Save to Flashcards`, hidden-by-default `Show EN` paragraph toggles, tiered TTS (`A1–A2` sentence-by-sentence Auto-Advance vs `B1–C2` paragraph playback + Highlight-to-Read), local browser IndexedDB **My Library** importer for `.epub` (`fflate`), `.pdf` (`pdfjs-dist` with scanned-PDF detection), and `.txt`, BYOK Custom Story Generator modal, and `scripts/generate-stories.ts` batch generator.
+- **German Stories Reader (`/stories`):** Sharded `A1`–`C2` graded story library (`public/data/stories/`), Interlinear word-by-word glossing (`Off` | `Tap/Hover` | `Interlinear`) backed by priority core glosses + `vocab.json` + word popover `Save to Flashcards`, optional **Smart Gloss (AI)** BYOK paragraph caching (`IndexedDB`), clear `Show Paragraph EN` / `Hide Interlinear` toggles, tiered TTS (`A1–A2` sentence-by-sentence Auto-Advance vs `B1–C2` paragraph playback + Highlight-to-Read), local browser IndexedDB **My Library** importer for `.epub` (`fflate`), `.pdf` (`pdfjs-dist` with scanned-PDF detection), and `.txt` (supporting `German (Original)` or on-demand `English → Translate to German`), BYOK Custom Story Generator modal, and `scripts/generate-stories.ts` batch generator.
 
 ## [1.7.0] - 2026-12-30
 ### Added
