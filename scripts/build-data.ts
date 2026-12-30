@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type {
   CefrCounts,
+  CefrLevel,
   CollectionId,
   DataQaReport,
   DomainTrack,
@@ -12,6 +13,7 @@ import type {
   VocabItem,
   VocabType,
 } from '../src/types/content.ts';
+import type { StoryDetail, StorySummary } from '../src/types/stories.ts';
 import { ALL_BOT_SCENARIOS } from './data/botScenarios/index.ts';
 import { ADVANCED_QUIZZES_SEED } from './data/c1C2QuizzesSeed.ts';
 import { ADVANCED_VOCAB_SEED } from './data/c1C2VocabSeed.ts';
@@ -20,6 +22,7 @@ import { GRAMMAR_UNIT_EXTRA_NOTES } from './data/grammarUnitNotesSeed.ts';
 import { GRAMMAR_UNITS_SEED } from './data/grammarUnitsSeed.ts';
 import { PHRASES_A1_TO_C2_SEED } from './data/phrasesA1ToC2Seed.ts';
 import { emptyCefrCounts } from './lib/cefrTagger.ts';
+import { toStorySummary, validateStoryDetail } from './lib/storySchema.ts';
 import {
   extractNotes3ClozeDrills,
   parseFrontmatter,
@@ -357,7 +360,53 @@ async function main(): Promise<void> {
     grammarUnits: countByCefr(grammarUnits),
     quizzes: countByCefr(quizzes),
     botScenarios: botCounts,
+    stories: emptyCefrCounts(),
   };
+
+  // 7. Build sharded story library under public/data/stories/
+  const seedStoriesDir = path.join(ROOT, 'scripts', 'data', 'stories');
+  const publicStoriesDir = path.join(PUBLIC_DATA_DIR, 'stories');
+  await fs.mkdir(publicStoriesDir, { recursive: true });
+  const storyIndex: StorySummary[] = [];
+  const storyLevels: readonly CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+  for (const lvl of storyLevels) {
+    const shardPath = path.join(seedStoriesDir, `${lvl.toLowerCase()}.json`);
+    let validatedStories: StoryDetail[] = [];
+    try {
+      const rawShard = await fs.readFile(shardPath, 'utf8');
+      const parsedShard = JSON.parse(rawShard) as unknown[];
+      const validList: StoryDetail[] = [];
+      for (const candidate of parsedShard) {
+        const res = validateStoryDetail(candidate);
+        if (res.ok) {
+          validList.push(res.story);
+          storyIndex.push(toStorySummary(res.story));
+        } else {
+          malformedEntries.push({
+            source: `scripts/data/stories/${lvl.toLowerCase()}.json`,
+            reason: res.error,
+            rawLine: JSON.stringify(candidate).slice(0, 120),
+          });
+        }
+      }
+      validatedStories = validList;
+    } catch {
+      validatedStories = [];
+    }
+    cefrBreakdown.stories[lvl] = validatedStories.length;
+    await fs.writeFile(
+      path.join(publicStoriesDir, `${lvl.toLowerCase()}.json`),
+      JSON.stringify(validatedStories, null, 2),
+      'utf8',
+    );
+  }
+
+  await fs.writeFile(
+    path.join(publicStoriesDir, 'index.json'),
+    JSON.stringify(storyIndex, null, 2),
+    'utf8',
+  );
 
   const report: DataQaReport = {
     generatedAt: new Date().toISOString(),
@@ -377,6 +426,7 @@ async function main(): Promise<void> {
       quizzesGenerated: quizzes.length,
       advancedQuizzesAdded: curatedQuizCount,
       botScenariosGenerated: ALL_BOT_SCENARIOS.length,
+      storiesGenerated: storyIndex.length,
       strippedHtmlLinks: totalStrippedHtml,
       filteredDecorativeIconRefs: 0,
       uniqueDecorativeIconsFiltered: 0,
@@ -432,7 +482,7 @@ async function main(): Promise<void> {
   console.log(`Data pipeline completed in ${elapsed}s (zero raw .md/.webp exported)`);
   console.log(`- Vocab entries: ${vocabItems.length} (Topics vocab: ${note6TopicVocabAdded}, Phrases: ${phraseItems.length}, C2: ${cefrBreakdown.vocab.C2})`);
   console.log(`- Topic Sets: ${topicSets.length} | Grammar Units: ${grammarUnits.length} | Course Modules: ${totalCourseModules}`);
-  console.log(`- Bot Scenarios: ${ALL_BOT_SCENARIOS.length} | Quizzes: ${quizzes.length}`);
+  console.log(`- Bot Scenarios: ${ALL_BOT_SCENARIOS.length} | Quizzes: ${quizzes.length} | Stories: ${storyIndex.length}`);
 }
 
 main().catch((err) => {

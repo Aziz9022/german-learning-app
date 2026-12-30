@@ -183,6 +183,7 @@ export interface DataQaReport {
     quizzesGenerated: number;
     advancedQuizzesAdded: number;
     botScenariosGenerated: number;
+    storiesGenerated?: number;
     strippedHtmlLinks: number;
     filteredDecorativeIconRefs: number;
     uniqueDecorativeIconsFiltered: number;
@@ -196,6 +197,7 @@ export interface DataQaReport {
     grammarUnits: CefrCounts;
     quizzes: CefrCounts;
     botScenarios: CefrCounts;
+    stories?: CefrCounts;
   };
   domainBreakdown: Record<DomainTrack, number>;
   collections: Record<

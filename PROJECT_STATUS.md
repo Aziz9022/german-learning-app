@@ -86,6 +86,11 @@ Last updated: 2026-12-30
   - Built `src/lib/aiTutor.ts` (scenario/CEFR/Tricky-word `buildTutorSystemPrompt`, structured JSON `sendAiTutorTurn`, `summarizeAiTutorVocab`, and `16 kHz`/`24 kHz` PCM resampling & chunking helpers) and `src/lib/geminiLive.ts` (`BidiGenerateContent` WebSocket client with gapless `24 kHz` playback, barge-in interruption, live transcripts, and graceful fallback).
   - Built `src/features/practice/AiTutorPanel.tsx` and added the **Live AI Tutor (BYOK)** tab inside `PracticePage.tsx`, preserving zero-key Preset Bot and STT Reading Practice as defaults.
 
+- **German Stories Reader (`/stories`):**
+  - Added sharded story library under `scripts/data/stories/` (`a1.json`–`c2.json`, 14 starter stories across all 8 genres) + `scripts/lib/storySchema.ts`, `scripts/generate-stories.ts` (env `GEMINI_API_KEY` batch scaler toward 105-story quota), and `scripts/build-data.ts` emission into `public/data/stories/{index,a1..c2}.json`.
+  - Built `src/lib/storyGloss.ts` (punctuation-preserving interlinear tokenizer + offline `vocab.json`/inflection/function-word glossing), `src/lib/storyData.ts` (lazy shard loader + BYOK custom story generator), `src/lib/storyDb.ts` (IndexedDB `de_stories_db_v1` persistence for uploaded/AI stories and reading progress), and `src/lib/storyImporter.ts` (client-side `.epub` via `fflate`, text-based `.pdf` via `pdfjs-dist` with scanned-PDF warning, and `.txt`).
+  - Built `src/features/stories/StoriesPage.tsx`, `StoryReader.tsx`, and `CustomStoryModal.tsx`, wired lazily in `App.tsx` and linked in `AppShell.tsx`, plus unit/component tests (`storyGloss.test.ts`, `storyDb.test.ts`, `StoriesPage.test.tsx`).
+
 ## In Progress
 - None (Phase 8 complete).
 

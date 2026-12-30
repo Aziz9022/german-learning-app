@@ -1,3 +1,5 @@
+import type { VocabItem } from './content';
+
 export type ThemeMode = 'paper' | 'forest' | 'slate' | 'terracotta';
 
 export type VoiceEngine = 'local' | 'gemini';
@@ -53,6 +55,7 @@ export interface AppState {
   settings: UserSettings;
   srs: Record<string, SrsCardState>;
   starredVocabIds: string[];
+  customVocab?: VocabItem[];
   flashcardSession: FlashcardSessionState;
   completedLessons: string[];
   bookmarks: string[];

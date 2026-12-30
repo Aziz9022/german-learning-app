@@ -15,7 +15,9 @@
     "build:data": "tsx scripts/build-data.ts"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "lucide-react": "^0.475.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",

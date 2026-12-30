@@ -108,6 +108,11 @@
 }
 
 @layer base {
+  :root {
+    --text-primary: var(--app-text);
+    --text-secondary: var(--app-text-muted);
+  }
+
   html {
     background-color: var(--app-bg);
     color: var(--app-text);

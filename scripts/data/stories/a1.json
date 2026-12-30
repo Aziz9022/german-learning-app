@@ -1,0 +1,310 @@
+[
+  {
+    "id": "story-a1-kaffee-am-morgen",
+    "title": "Kaffee und Croissants um sieben Uhr",
+    "cefr": "A1",
+    "genre": "Everyday & Slice of Life",
+    "wordCount": 335,
+    "readingMinutes": 3,
+    "dialogueRatio": 0.72,
+    "summaryEn": "Lukas stops at his neighborhood bakery before work, chats with baker Frau Meier, and meets a new neighbor looking for the U-Bahn.",
+    "source": "builtin",
+    "wordGlosses": {
+      "bäckerei": "bakery",
+      "morgen": "morning",
+      "kaffee": "coffee",
+      "brötchen": "bread roll",
+      "nachbarin": "neighbor (f.)",
+      "straßenbahn": "tram",
+      "regenschirm": "umbrella",
+      "gerne": "gladly",
+      "spät": "late",
+      "links": "left",
+      "rechts": "right",
+      "bar": "cash",
+      "karte": "card",
+      "trinkgeld": "tip",
+      "büro": "office"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Es ist sieben Uhr am Morgen und Lukas geht in die kleine Bäckerei an der Ecke.",
+          "Die Luft riecht nach frischem Brot und warmem Kaffee.",
+          "„Guten Morgen, Frau Meier! Wie geht es Ihnen heute?“",
+          "„Guten Morgen, Lukas! Mir geht es sehr gut, danke. Und dir?“",
+          "„Ich bin noch ein bisschen müde, aber ein Kaffee hilft sofort.“",
+          "„Möchtest du heute wieder einen großen Kaffee mit Milch?“",
+          "„Ja, sehr gerne, und bitte zwei Käsebrötchen dazu.“"
+        ],
+        "en": "It is seven o'clock in the morning and Lukas walks into the small bakery on the corner. The air smells of fresh bread and warm coffee. \"Good morning, Frau Meier! How are you today?\" \"Good morning, Lukas! I am doing very well, thank you. And you?\" \"I am still a little tired, but a coffee helps right away.\" \"Would you like a large coffee with milk again today?\" \"Yes, very gladly, and please two cheese rolls with that.\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Plötzlich öffnet eine junge Frau die Tür und schüttelt ihren nassen Regenschirm aus.",
+          "„Entschuldigung, sprechen Sie vielleicht Englisch oder langsames Deutsch?“, fragt sie freundlich.",
+          "„Kein Problem, wir sprechen gern langsam!“, sagt Frau Meier mit einem warmen Lächeln.",
+          "„Ich heiße Sofia und wohne seit gestern hier in der Parkstraße.“",
+          "„Willkommen im Viertel!“, ruft Lukas.",
+          "„Ich bin Lukas. Arbeitest du heute im Zentrum?“",
+          "„Ja, ich suche die U-Bahn-Station. Wo ist sie bitte?“",
+          "„Das ist ganz einfach: Geh hier links und dann die zweite Straße rechts.“"
+        ],
+        "en": "Suddenly a young woman opens the door and shakes out her wet umbrella. \"Excuse me, do you perhaps speak English or slow German?\" she asks politely. \"No problem, we are happy to speak slowly!\" says Frau Meier with a warm smile. \"My name is Sofia and I have lived here on Parkstraße since yesterday.\" \"Welcome to the neighborhood!\" Lukas calls out. \"I am Lukas. Are you working in the center today?\" \"Yes, I am looking for the subway station. Where is it, please?\" \"That is very simple: go left here and then the second street on the right.\""
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Lukas schaut auf seine Uhr und bezahlt schnell an der Kasse.",
+          "„Was macht das zusammen, Frau Meier?“",
+          "„Das kostet sechs Euro fünfzig. Zahlst du bar oder mit Karte?“",
+          "„Ich zahle mit Karte. Stimmt so, der Rest ist Trinkgeld!“",
+          "„Vielen Dank, Lukas! Bis morgen früh!“",
+          "„Sofia, ich gehe auch zur U-Bahn. Wollen wir zusammen gehen?“",
+          "„Oh ja, super! Dann komme ich sicher nicht zu spät ins Büro.“",
+          "Beide nehmen ihre Taschen und gehen gemeinsam durch den leichten Regen zur Station."
+        ],
+        "en": "Lukas looks at his watch and quickly pays at the register. \"How much is that altogether, Frau Meier?\" \"That costs six euros fifty. Are you paying cash or by card?\" \"I'll pay by card. Keep the change, the rest is a tip!\" \"Thank you very much, Lukas! See you tomorrow morning!\" \"Sofia, I'm going to the subway too. Shall we walk together?\" \"Oh yes, great! Then I definitely won't arrive late at the office.\" Both pick up their bags and walk together through the light rain to the station."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Bäckerei", "article": "die", "english": "bakery" },
+      { "german": "Regenschirm", "article": "der", "english": "umbrella" },
+      { "german": "Brötchen", "article": "das", "english": "bread roll" },
+      { "german": "Trinkgeld", "article": "das", "english": "tip" }
+    ],
+    "idioms": [
+      { "phraseDe": "Stimmt so!", "meaningEn": "Keep the change!", "note": "Used directly when paying at cafés, bakeries, or taxis." },
+      { "phraseDe": "Kein Problem!", "meaningEn": "No problem!", "note": "Everyday reassuring phrase." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Was bestellt Lukas bei Frau Meier?",
+        "options": [
+          "Einen großen Kaffee mit Milch und zwei Käsebrötchen",
+          "Einen Tee und ein Schokoladenbrot",
+          "Nur eine Flasche Wasser"
+        ],
+        "answer": "Einen großen Kaffee mit Milch und zwei Käsebrötchen",
+        "explanation": "In paragraph 1, Lukas orders a large coffee with milk and two cheese rolls."
+      },
+      {
+        "id": "q2",
+        "prompt": "Seit wann wohnt Sofia in der Parkstraße?",
+        "options": ["Seit gestern", "Seit fünf Jahren", "Seit letztem Monat"],
+        "answer": "Seit gestern",
+        "explanation": "Sofia says: 'Ich wohne seit gestern hier in der Parkstraße.'"
+      },
+      {
+        "id": "q3",
+        "prompt": "Wie bezahlt Lukas?",
+        "options": ["Mit Karte", "Mit Münzen", "Gar nicht"],
+        "answer": "Mit Karte",
+        "explanation": "Lukas answers Frau Meier: 'Ich zahle mit Karte.'"
+      }
+    ]
+  },
+  {
+    "id": "story-a1-fahrkarte-am-bahnhof",
+    "title": "Eine Fahrkarte nach München",
+    "cefr": "A1",
+    "genre": "Travel & City",
+    "wordCount": 330,
+    "readingMinutes": 3,
+    "dialogueRatio": 0.71,
+    "summaryEn": "Hannah buys a train ticket at the station counter, asks about seat reservations and the platform, and shares a snack on the train.",
+    "source": "builtin",
+    "wordGlosses": {
+      "bahnhof": "train station",
+      "fahrkarte": "ticket",
+      "gleis": "platform / track",
+      "koffer": "suitcase",
+      "fenster": "window",
+      "abfahrt": "departure",
+      "umsteigen": "to transfer / change trains",
+      "pünktlich": "on time",
+      "schaffner": "conductor",
+      "platz": "seat"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Hannah steht mit ihrem roten Koffer am Hauptbahnhof in Nürnberg.",
+          "Sie geht zum Schalter, weil sie heute ihre Schwester in München besucht.",
+          "„Guten Tag! Ich möchte bitte eine Fahrkarte nach München.“",
+          "„Sehr gern. Möchten Sie heute hin und zurück oder nur einfach?“",
+          "„Nur einfach, bitte. Ich fahre am Sonntag wieder zurück.“",
+          "„Möchten Sie einen Platz am Fenster reservieren?“",
+          "„Ja, ein Fensterplatz ist perfekt! Wann fährt der nächste Zug?“",
+          "„Der ICE fährt um zehn Uhr zwanzig auf Gleis vier ab.“"
+        ],
+        "en": "Hannah stands with her red suitcase at the central station in Nuremberg. She walks to the counter because she is visiting her sister in Munich today. \"Hello! I would like a ticket to Munich, please.\" \"With pleasure. Would you like a round-trip today or just one-way?\" \"Just one-way, please. I am returning on Sunday.\" \"Would you like to reserve a window seat?\" \"Yes, a window seat is perfect! When does the next train leave?\" \"The ICE departs at ten twenty on platform four.\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Hannah schaut auf die große Uhr und fragt noch schnell nach dem Weg.",
+          "„Muss ich unterwegs umsteigen oder fährt der Zug direkt?“",
+          "„Keine Sorge, der Zug fährt direkt ohne Umstieg bis München Hauptbahnhof.“",
+          "„Super, danke! Wo finde ich denn Gleis vier?“",
+          "„Gehen Sie einfach hier durch die Halle und nehmen Sie die Rolltreppe nach oben.“",
+          "„Vielen Dank und einen schönen Tag noch!“",
+          "Hannah nimmt ihren Rucksack, kauft noch eine Flasche Wasser am Kiosk und geht zum Gleis."
+        ],
+        "en": "Hannah looks at the big clock and quickly asks for directions. \"Do I have to transfer on the way or does the train go direct?\" \"Don't worry, the train goes directly without transfers to Munich Central Station.\" \"Great, thanks! Where do I find platform four?\" \"Just go through the hall here and take the escalator up.\" \"Thank you very much and have a nice day!\" Hannah takes her backpack, buys a bottle of water at the kiosk, and walks to the platform."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Der Zug kommt ganz pünktlich an und Hannah findet sofort ihren Platz dreiunddreißig.",
+          "Neben ihr sitzt ein älterer Herr mit einer großen Zeitung.",
+          "„Entschuldigung, ist dieser Platz hier am Fenster frei?“",
+          "„Ja, bitte sehr! Möchten Sie vielleicht ein Stück Apfelkuchen?“",
+          "„Oh, wie nett! Danke schön!“",
+          "Nach fünf Minuten kommt der Schaffner: „Die Fahrkarten, bitte!“",
+          "Hannah zeigt ihr Ticket, trinkt einen Schluck Wasser und freut sich auf das Wochenende."
+        ],
+        "en": "The train arrives completely on time and Hannah immediately finds her seat thirty-three. Next to her sits an older gentleman with a big newspaper. \"Excuse me, is this window seat free?\" \"Yes, please go ahead! Would you like a piece of apple cake?\" \"Oh, how kind! Thank you!\" After five minutes the conductor arrives: \"Tickets, please!\" Hannah shows her ticket, drinks a sip of water, and looks forward to the weekend."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Fahrkarte", "article": "die", "english": "ticket" },
+      { "german": "Gleis", "article": "das", "english": "platform / track" },
+      { "german": "Fensterplatz", "article": "der", "english": "window seat" },
+      { "german": "umsteigen", "article": null, "english": "to transfer trains" }
+    ],
+    "idioms": [
+      { "phraseDe": "Keine Sorge!", "meaningEn": "Don't worry!", "note": "Common friendly reassurance." },
+      { "phraseDe": "Bitte sehr!", "meaningEn": "Here you go / You're welcome!", "note": "Polite phrase when offering something." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Auf welchem Gleis fährt Hannahs Zug ab?",
+        "options": ["Auf Gleis vier", "Auf Gleis zehn", "Auf Gleis eins"],
+        "answer": "Auf Gleis vier",
+        "explanation": "The agent says: 'Der ICE fährt um zehn Uhr zwanzig auf Gleis vier ab.'"
+      },
+      {
+        "id": "q2",
+        "prompt": "Muss Hannah unterwegs umsteigen?",
+        "options": ["Nein, der Zug fährt direkt", "Ja, zweimal", "Nur am Sonntag"],
+        "answer": "Nein, der Zug fährt direkt",
+        "explanation": "The agent confirms: 'der Zug fährt direkt ohne Umstieg bis München Hauptbahnhof.'"
+      },
+      {
+        "id": "q3",
+        "prompt": "Was bietet der ältere Herr neben Hannah ihr an?",
+        "options": ["Ein Stück Apfelkuchen", "Eine Zeitung", "Einen Kaffee"],
+        "answer": "Ein Stück Apfelkuchen",
+        "explanation": "He asks: 'Möchten Sie vielleicht ein Stück Apfelkuchen?'"
+      }
+    ]
+  },
+  {
+    "id": "story-a1-der-verlorene-schluessel",
+    "title": "Wo ist mein Wohnungsschlüssel?",
+    "cefr": "A1",
+    "genre": "Humor",
+    "wordCount": 325,
+    "readingMinutes": 3,
+    "dialogueRatio": 0.69,
+    "summaryEn": "Jonas frantically searches his entire apartment with his roommate Ben before finding his keys in a hilarious spot.",
+    "source": "builtin",
+    "wordGlosses": {
+      "schlüssel": "key",
+      "kühlschrank": "fridge",
+      "jacke": "jacket",
+      "sofa": "sofa",
+      "mitbewohner": "roommate",
+      "tasche": "bag / pocket",
+      "milch": "milk",
+      "vergessen": "to forget",
+      "kalt": "cold",
+      "lachen": "to laugh"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Es ist zwanzig vor neun und Jonas sucht hektisch im Flur.",
+          "Sein Kurs beginnt um neun Uhr, aber sein Schlüssel ist weg.",
+          "„Ben! Hast du vielleicht meinen Wohnungsschlüssel gesehen?“",
+          "Ben sitzt in der Küche und trinkt ruhig seinen Orangensaft.",
+          "„Nein, Jonas. Schaust du immer erst in deine Jackentasche?“",
+          "„Ja, natürlich! In der Jacke ist nur mein Handy und ein Taschentuch.“",
+          "„Liegt er vielleicht auf dem Schreibtisch neben deinem Buch?“",
+          "„Leider nicht. Und unter dem Sofa liegt auch nichts.“"
+        ],
+        "en": "It is twenty to nine and Jonas searches frantically in the hallway. His class starts at nine, but his key is gone. \"Ben! Have you maybe seen my apartment key?\" Ben sits in the kitchen calmly drinking his orange juice. \"No, Jonas. Do you always look in your jacket pocket first?\" \"Yes, of course! In the jacket there is only my phone and a tissue.\" \"Maybe it's lying on the desk next to your book?\" \"Unfortunately not. And there's nothing under the sofa either.\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Ben steht auf und hilft seinem Mitbewohner beim Suchen.",
+          "„Wann kommst du gestern Abend nach Hause?“",
+          "„Spät! Um halb elf. Ich bringe noch frische Milch aus dem Supermarkt mit.“",
+          "„Moment mal! Gehst du zuerst ins Wohnzimmer oder direkt in die Küche?“",
+          "„Ich gehe direkt in die Küche, weil ich Durst habe.“",
+          "„Gut! Was machst du danach mit der Milch?“",
+          "„Ich stelle die Milch in den... Oh nein, warte!“"
+        ],
+        "en": "Ben stands up and helps his roommate search. \"What time did you come home last night?\" \"Late! At ten thirty. I also brought fresh milk from the supermarket.\" \"Wait a second! Do you go into the living room first or straight into the kitchen?\" \"I go straight into the kitchen because I'm thirsty.\" \"Good! What do you do with the milk after that?\" \"I put the milk in the... Oh no, wait!\""
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Jonas läuft schnell zum Kühlschrank und öffnet die Tür weit.",
+          "Neben der Milch und der Butter liegt tatsächlich ein glänzender Metallschlüssel.",
+          "„Ist das dein Ernst, Jonas?! Dein Schlüssel schläft im Kühlschrank!“",
+          "Jonas nimmt den eiskalten Schlüssel heraus und muss laut lachen.",
+          "„Wenigstens bleibt er hier schön frisch!“",
+          "„Schnell jetzt, sonst verpasst du die Straßenbahn!“",
+          "„Danke, Ben! Heute Abend koche ich Spaghetti für uns beide.“"
+        ],
+        "en": "Jonas runs quickly to the fridge and opens the door wide. Next to the milk and butter there actually lies a shiny metal key. \"Are you serious, Jonas?! Your key is sleeping in the fridge!\" Jonas takes out the ice-cold key and has to laugh out loud. \"At least it stays nice and fresh in here!\" \"Hurry now, or you'll miss the tram!\" \"Thanks, Ben! Tonight I'll cook spaghetti for both of us.\""
+      }
+    ],
+    "keyVocab": [
+      { "german": "Wohnungsschlüssel", "article": "der", "english": "apartment key" },
+      { "german": "Kühlschrank", "article": "der", "english": "refrigerator" },
+      { "german": "Mitbewohner", "article": "der", "english": "roommate" },
+      { "german": "Jackentasche", "article": "die", "english": "jacket pocket" }
+    ],
+    "idioms": [
+      { "phraseDe": "Ist das dein Ernst?!", "meaningEn": "Are you serious?!", "note": "Common surprised expression with friends." },
+      { "phraseDe": "Moment mal!", "meaningEn": "Wait a second!", "note": "Used when an idea suddenly clicks." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Was findet Jonas in seiner Jackentasche?",
+        "options": [
+          "Sein Handy und ein Taschentuch",
+          "Seinen Schlüssel und Geld",
+          "Eine Flasche Orangensaft"
+        ],
+        "answer": "Sein Handy und ein Taschentuch",
+        "explanation": "Jonas says: 'In der Jacke ist nur mein Handy und ein Taschentuch.'"
+      },
+      {
+        "id": "q2",
+        "prompt": "Wo findet Jonas den Schlüssel am Ende?",
+        "options": ["Im Kühlschrank", "Unter dem Sofa", "Auf dem Schreibtisch"],
+        "answer": "Im Kühlschrank",
+        "explanation": "The key was lying next to the milk and butter inside the refrigerator."
+      },
+      {
+        "id": "q3",
+        "prompt": "Was möchte Jonas heute Abend für Ben kochen?",
+        "options": ["Spaghetti", "Kartoffelsuppe", "Käsebrot"],
+        "answer": "Spaghetti",
+        "explanation": "Jonas promises: 'Heute Abend koche ich Spaghetti für uns beide.'"
+      }
+    ]
+  }
+]

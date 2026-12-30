@@ -1,0 +1,272 @@
+[
+  {
+    "id": "story-c1-signale-vom-europa-mond",
+    "title": "Die ungewöhnliche Signatur unter dem Eispanzer",
+    "cefr": "C1",
+    "genre": "Sci-Fi",
+    "wordCount": 1450,
+    "readingMinutes": 10,
+    "dialogueRatio": 0.24,
+    "summaryEn": "During an autonomous ocean-probe mission beneath Jupiter's moon Europa, mission lead Dr. Henrik Lindemann evaluates competing scientific reports—rendered in Konjunktiv I—about an anomalous acoustic pattern.",
+    "source": "builtin",
+    "wordGlosses": {
+      "eispanzer": "ice shell",
+      "messwert": "measurement reading",
+      "sonde": "probe",
+      "auswertung": "evaluation / analysis",
+      "wahrscheinlichkeit": "probability",
+      "störung": "interference",
+      "befund": "finding",
+      "annahme": "assumption",
+      "schlussfolgerung": "conclusion",
+      "beobachtung": "observation",
+      "ursprung": "origin",
+      "veröffentlichung": "publication"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "In der nächtlichen Leitstelle des Europäischen Planetologischen Instituts warfen die drei großen Wandmonitore ein fahles blaues Licht auf die schmalen Schreibtische der Nachtschicht.",
+          "Seit neunzehn Tagen trieb die mit hochauflösenden Hydrophonen ausgestattete Tauchsonde ‚Nereus IV‘ in einer Tiefe von fast siebzehn Kilometern unter dem gefrorenen Ozean des Jupitermondes Europa.",
+          "Die ursprünglich zur Erfassung tektonischer Eisverschiebungen konzipierte Messreihe hatte bis zum späten Dienstagabend ausschließlich erwartbare Hintergrundgeräusche geliefert: das langsame Knarren wandernder Eisplatten sowie vereinzelte Ausbrüche warmer Meeresquellen.",
+          "Um 02:14 Uhr mitteleuropäischer Zeit jedoch registrierte das am nördlichen Rand des Tiefseegrabens verankerte Sensorfeld eine periodisch wiederkehrende Frequenzfolge, die sich keinem bekannten geologischen Modell zuordnen ließ.",
+          "Als Missionsleiter Henrik Lindemann gegen fünf Uhr morgens den Raum betrat, lagen bereits zwei einander deutlich widersprechende Vorberichte auf seinem Tisch.",
+          "In dem vom Münchner Akustikteam eingereichten Vermerk hieß es, es handle sich höchstwahrscheinlich um eine bisher unbeschriebene Resonanzwirkung zwischen salzhaltigen Strömungen und überhängenden Eishöhlen.",
+          "Demgegenüber erklärte die Hamburger Datenanalyse, die gemessene Taktung weise eine Regelmäßigkeit auf, wie sie unter natürlichen Umweltbedingungen nahezu ausgeschlossen sei."
+        ],
+        "en": "In the nighttime control center of the European Planetary Institute, the three large wall monitors cast a pale blue light onto the narrow desks of the night shift. For nineteen days the diving probe 'Nereus IV,' equipped with high-resolution hydrophones, had been drifting at a depth of nearly seventeen kilometers beneath the frozen ocean of Jupiter's moon Europa. The measurement series, originally designed to record tectonic ice shifts, had delivered solely expected background noises until late Tuesday evening: the slow creaking of drifting ice sheets as well as isolated eruptions of warm oceanic vents. At 02:14 CET, however, the sensor array anchored at the northern rim of the deep-sea trench registered a periodically recurring frequency sequence that could not be attributed to any known geological model. When mission director Henrik Lindemann entered the room around five in the morning, two clearly contradicting preliminary reports were already lying on his desk. In the memo submitted by the Munich acoustics team, it was stated that this was most likely a previously undescribed resonance effect between saline currents and overhanging ice caverns. By contrast, the Hamburg data analysis declared that the measured cadence exhibited a regularity such as was virtually ruled out under natural environmental conditions."
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Henrik nahm beide Ausdrucke sorgfältig zur Hand und verglich die beigefügten Spektrogramme miteinander, bevor er sich an seine stellvertretende Leiterin Miriam Brandt wandte.",
+          "„Wann genau wurden diese Rohdaten durch den bordeigenen Filter geschickt?“, fragte er sachlich.",
+          "„Unmittelbar vor der Übertragung an unsere Bodenstation in Darmstadt“, antwortete Miriam, während sie auf dem Hauptbildschirm das bereinigte Frequenzband einblendete.",
+          "„Die Hamburger Gruppe behauptet, das Signal habe sich über volle vierzig Minuten hinweg exakt im Abstand von dreizehn Sekunden wiederholt.“",
+          "„Und was wendet München dagegen ein?“, erkundigte sich Henrik ruhig.",
+          "„Münchner Kollegen betonen, ein defekter Taktgeber im Verstärker könne ebensolche künstlichen Muster erzeugen, sofern bestimmte Temperaturschwankungen einträten.“",
+          "Diese nüchterne Gegenüberstellung spiegelte ein Dilemma wider, das in der Tiefraumforschung keineswegs selten auftritt: Je spektakulärer eine mögliche Entdeckung anmutet, desto rigoroser muss zunächst jedes denkbare technische Artefakt ausgeschlossen werden."
+        ],
+        "en": "Henrik carefully picked up both printouts and compared the attached spectrograms before turning to his deputy director, Miriam Brandt. \"When exactly was this raw data passed through the onboard filter?\" he asked matter-of-factly. \"Immediately prior to transmission to our ground station in Darmstadt,\" Miriam answered while displaying the cleaned frequency band on the main screen. \"The Hamburg group claims the signal repeated over forty full minutes at exact intervals of thirteen seconds.\" \"And what does Munich object to that?\" Henrik inquired calmly. \"Munich colleagues emphasize that a faulty clock generator in the amplifier could generate just such artificial patterns provided certain temperature fluctuations occurred.\" This sober juxtaposition reflected a dilemma by no means rare in deep-space research: the more spectacular a potential discovery appears, the more rigorously every conceivable technical artifact must first be ruled out."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Im anschließenden Morgenbriefing schaltete Henrik per verschlüsselter Leitung beide externen Arbeitsgruppen zu.",
+          "Der aus München zugeschaltete Geophysiker Prof. Becker führte aus, seine Auswertung zeige eine auffällige Übereinstimmung mit den während eines früheren Polartests aufgetretenen Elektronikstörungen.",
+          "Damals sei die Kältedichtung eines Vorverstärkers gerissen, sodass Feuchtigkeit über mehrere Stunden hinweg rhythmische Entladungen ausgelöst habe.",
+          "Dem hielt die Hamburger Signaltheoretikerin Dr. Albers entgegen, bei ‚Nereus IV‘ lägen keinerlei Anzeichen eines Druckabfalls vor; vielmehr bestätige die völlig unveränderte Betriebstemperatur sämtlicher Platinen die Integrität der Sonde.",
+          "Darüber hinaus weiche die gemessene Wellenform in einem wesentlichen Detail von elektronischem Rauschen ab: Sie besitze eine abfallende Obertonstruktur, die sich im offenen Wasser entsprechend der dort herrschenden Dichte verändere.",
+          "Mit anderen Worten: Das beobachtete Echo stamme nachweislich aus dem flüssigen Medium außerhalb der Titan-Außenhülle und könne folglich kein bloßes Produkt der internen Schaltung sein."
+        ],
+        "en": "In the subsequent morning briefing, Henrik patched in both external working groups via encrypted line. Geophysicist Prof. Becker, joining from Munich, explained that his evaluation showed a striking match with electronic interference that had occurred during an earlier polar test. Back then, the cold seal of a preamplifier had cracked, causing moisture to trigger rhythmic discharges over several hours. Countering this, Hamburg signal theorist Dr. Albers contended that aboard 'Nereus IV' there were no signs whatsoever of a pressure drop; rather, the completely unchanged operating temperature of all circuit boards confirmed the probe's integrity. Furthermore, the measured waveform diverged from electronic noise in one crucial detail: it possessed a decaying overtone structure that shifted inside open water in accordance with the density prevailing there. In other words: the observed echo demonstrably originated from the liquid medium outside the titanium outer hull and therefore could not merely be a product of internal circuitry."
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "Nach dieser präzisen Darlegung breitete sich im Kontrollraum eine gespannte Konzentration aus.",
+          "Henrik war sich darüber im Klaren, dass die kleinste vorschnelle Formulierung in einem internen Rundschreiben binnen Stunden unkontrolliert an die Öffentlichkeit dringen würde.",
+          "Bereits bei früheren Raummissionen hatten überhastete Pressekonferenzen das wissenschaftliche Ansehen ganzer Institute nachhaltig beschädigt, sobald sich vermeintliche Sensationen später als schlichte Messfehler entpuppten.",
+          "„Wir müssen die Sonde umgehend zu einem aktiven Gegentest veranlassen“, entschied Henrik schließlich.",
+          "„Wie soll ein solcher Test genau aussehen, ohne wertvolle Batteriekapazität zu verschwenden?“, fragte Miriam skeptisch.",
+          "„Wir senden einen kurzen akustischen Impuls auf halber Frequenz in Richtung des östlichen Eishangs und beobachten, ob das entfernte Phänomen darauf reagiert oder unbeeindruckt in seinem Dreizehn-Sekunden-Takt verharrt.“",
+          "Alle Anwesenden erkannten sofort den methodischen Wert dieses Ansatzes: Während eine geologische Quelle stur ihren physikalischen Gesetzen folgte, würde ein verändertes Echo völlig neue Fragen aufwerfen."
+        ],
+        "en": "After this precise exposition, tense concentration spread across the control room. Henrik was fully aware that the slightest premature wording in an internal circular would leak uncontrollably to the public within hours. Already on earlier space missions, hasty press conferences had lastingly damaged the scientific reputation of entire institutes as soon as putative sensations later turned out to be simple measurement errors. \"We must promptly instruct the probe to conduct an active counter-test,\" Henrik finally decided. \"What exactly is such a test supposed to look like without wasting valuable battery capacity?\" Miriam asked skeptically. \"We send a short acoustic pulse at half frequency toward the eastern ice slope and observe whether the distant phenomenon responds to it or persists unimpressed in its thirteen-second beat.\" Everyone present immediately recognized the methodological value of this approach: while a geological source would stubbornly follow its physical laws, an altered echo would raise completely new questions."
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Wegen der gewaltigen Entfernung zwischen Erde und Jupiter benötigte das codierte Steuersignal beinahe fünfzig Minuten, um die Relaisstation im Orbit zu erreichen, und ebenso lange dauerte die Rückmeldung.",
+          "Während dieser scheinbar endlosen Wartezeit herrschte in der Leitstelle eine fast feierliche Disziplin; selbst die sonst unermüdlich surrenden Kaffeemaschinen wurden kaum beachtet.",
+          "Um 08:42 Uhr blinkte endlich der grüne Statusbalken auf dem mittleren Pult auf, gefolgt von einer aktualisierten Kurve, die sofort von drei Analyserechnern parallel zerlegt wurde.",
+          "Die ursprüngliche Dreizehn-Sekunden-Taktung setzte nach dem eigenen Kontrollimpuls der Sonde für exakt zwei Minuten aus — nur um anschließend auf der exakten doppelten Frequenz zurückzukehren.",
+          "Niemand im Raum wagte im ersten Augenblick ein lautes Wort auszusprechen, denn das Ergebnis überstieg selbst die kühnsten Spekulationen des Hamburger Teams.",
+          "Dennoch blieb Henrik seiner wissenschaftlichen Grundhaltung treu und diktierte für das offizielle Logbuch einen betont zurückhaltenden Eintrag.",
+          "Darin hieß es schlicht, eine bislang unbekannte physikalische oder anderweitig komplexe Wechselwirkung im subglazialen Ozean sei dokumentiert worden und erfordere nun eine umfassende internationale Begutachtung.",
+          "Denn manchmal beginnt ein neues Kapitel der Erkenntnis gerade dort, wo vorschnelle Gewissheit bewusst durch geduldige Neugier ersetzt wird."
+        ],
+        "en": "Because of the immense distance between Earth and Jupiter, the encoded control signal required almost fifty minutes to reach the relay station in orbit, and the return telemetry took just as long. During this seemingly endless waiting period, an almost solemn discipline prevailed in the control room; even the otherwise tirelessly humming coffee machines were barely touched. At 08:42 the green status bar finally flashed on the central console, followed by an updated curve that was immediately decomposed in parallel by three analysis computers. Following the probe's own control pulse, the original thirteen-second cadence paused for exactly two minutes — only to return afterward at precisely double the frequency. Nobody in the room dared utter a loud word in the first instant, for the result exceeded even the boldest speculations of the Hamburg team. Nevertheless, Henrik remained true to his scientific ethos and dictated a deliberately restrained entry for the official logbook. It stated simply that a hitherto unknown physical or otherwise complex interaction in the subglacial ocean had been documented and now required comprehensive international peer review. Because sometimes a new chapter of knowledge begins precisely where premature certainty is consciously replaced by patient curiosity."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Messreihe", "article": "die", "english": "measurement series" },
+      { "german": "Gegenüberstellung", "article": "die", "english": "juxtaposition / comparison" },
+      { "german": "Anzeichen", "article": "das", "english": "sign / indication" },
+      { "german": "Wechselwirkung", "article": "die", "english": "interaction" },
+      { "german": "Begutachtung", "article": "die", "english": "peer review / expert evaluation" }
+    ],
+    "idioms": [
+      { "phraseDe": "sich über etwas im Klaren sein", "meaningEn": "to be fully aware of / clear about something", "note": "Essential C1 formal expression." },
+      { "phraseDe": "etwas zur Hand nehmen", "meaningEn": "to pick up / take in hand", "note": "Elevated written register." },
+      { "phraseDe": "demgegenüber + Konjunktiv I", "meaningEn": "by contrast (reported speech)", "note": "Standard academic reporting transition." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Welchen Einwand erhob Prof. Becker aus München gegen die Hamburger Deutung?",
+        "options": [
+          "Ein defekter Taktgeber oder eindringende Feuchtigkeit bei Kälte könnten ähnliche Muster erzeugen",
+          "Das Signal sei eindeutig ein Funkspruch von Touristen",
+          "Die Batterie der Sonde sei bereits vor zehn Tagen ausgefallen"
+        ],
+        "answer": "Ein defekter Taktgeber oder eindringende Feuchtigkeit bei Kälte könnten ähnliche Muster erzeugen",
+        "explanation": "Prof. Becker pointed to an earlier polar electronics fault where moisture caused rhythmic discharges."
+      },
+      {
+        "id": "q2",
+        "prompt": "Warum schloss Dr. Albers einen rein internen Elektronikfehler aus?",
+        "options": [
+          "Es gab keinen Druckabfall und die Obertonstruktur veränderte sich entsprechend der Wasserdichte außerhalb der Hülle",
+          "Weil die Sonde an der Oberfläche des Mondes stand",
+          "Weil sie das Signal selbst programmiert hatte"
+        ],
+        "answer": "Es gab keinen Druckabfall und die Obertonstruktur veränderte sich entsprechend der Wasserdichte außerhalb der Hülle",
+        "explanation": "Dr. Albers noted stable board temperatures, zero pressure drop, and external water density effects on the overtone structure."
+      },
+      {
+        "id": "q3",
+        "prompt": "Was geschah nach dem aktiven Gegentest der Sonde?",
+        "options": [
+          "Das Signal pausierte zwei Minuten und kehrte dann auf exakt doppelter Frequenz zurück",
+          "Die Verbindung zur Erde brach dauerhaft ab",
+          "Das Signal verschwand für immer ohne jede Reaktion"
+        ],
+        "answer": "Das Signal pausierte zwei Minuten und kehrte dann auf exakt doppelter Frequenz zurück",
+        "explanation": "Paragraph 5 describes a two-minute pause followed by a return at double the original frequency."
+      }
+    ]
+  },
+  {
+    "id": "story-c1-stadtwaerme-und-schwammstadt",
+    "title": "Wenn Asphalt atmet: Umbau zur Schwammstadt",
+    "cefr": "C1",
+    "genre": "Science & Research Essays",
+    "wordCount": 1440,
+    "readingMinutes": 10,
+    "dialogueRatio": 0.22,
+    "summaryEn": "An urban climatology essay with field commentary exploring how European municipalities replace heat-trapping asphalt with sponge-city retention basins and shaded green corridors.",
+    "source": "builtin",
+    "wordGlosses": {
+      "starkregen": "heavy rainfall",
+      "versiegelung": "soil sealing",
+      "verdunstung": "evaporation",
+      "grundwasser": "groundwater",
+      "stadtklima": "urban climate",
+      "begrünung": "greening / vegetation cover",
+      "maßnahme": "measure",
+      "nachrüstung": "retrofitting",
+      "widerstandsfähigkeit": "resilience",
+      "untergrund": "subsurface",
+      "kühlung": "cooling",
+      "infrastruktur": "infrastructure"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Wer an einem heißen Julinachmittag durch einen dicht bebauten Innenstadtblock geht, bemerkt nicht selten einen Temperaturunterschied von bis zu acht Grad Celsius gegenüber den umliegenden Wäldern.",
+          "Dieses als städtische Wärmeinsel bekannte Phänomen resultiert keineswegs allein aus mangelnder Luftzirkulation, sondern vor allem aus jener großflächigen Bodenversiegelung, die das europäische Stadtbild über Jahrzehnte hinweg geprägt hat.",
+          "Dunkler Asphalt sowie massiv ausgeführte Steinfassaden speichern tagsüber erhebliche Mengen Sonnenenergie und strahlen diese noch weit bis in die Nacht hinein ungemindert ab.",
+          "Zugleich verhindert dieselbe undurchlässige Oberfläche bei plötzlichen Sommergewittern das natürliche Versickern des Niederschlagswassers.",
+          "Statt dem örtlichen Grundwasserspeicher zugutezukommen, schießen riesige Wassermengen binnen Minuten über überlastete Mischkanäle ab, was vielerorts zu kostspieligen Überschwemmungen in Kellern und Unterführungen führt.",
+          "Genau an diesem doppelten Missstand setzt das mittlerweile in mehreren Großstädten erprobte Konzept der sogenannten Schwammstadt an."
+        ],
+        "en": "Anyone walking through a densely built inner-city block on a hot July afternoon not infrequently notices a temperature difference of up to eight degrees Celsius compared with the surrounding forests. This phenomenon, known as the urban heat island, results by no means solely from insufficient air circulation, but above all from that large-scale soil sealing that has shaped the European cityscape for decades. Dark asphalt as well as solidly constructed stone facades store substantial amounts of solar energy during the day and radiate it undiminished well into the night. At the same time, that very same impermeable surface prevents the natural percolation of rainwater during sudden summer thunderstorms. Instead of benefiting the local groundwater reservoir, vast volumes of water shoot off within minutes through overloaded combined sewers, leading in many places to costly flooding in basements and underpasses. Precisely at this twofold flaw begins the concept of the so-called sponge city, now being tested in several major cities."
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Im Kern verfolgt eine wasserbewusste Stadtplanung das Ziel, Regenwasser exakt dort aufzunehmen, zu speichern und verzögert wieder abzugeben, wo es niedergeht.",
+          "Anstelle geschlossener Teerdecken kommen offenporige Pflasterbeläge, bepflanzte Versickerungsmulden sowie tiefwurzelnde Baumrigolen zum Einsatz, unter denen grobkörnige Schotterschichten als unterirdische Zisternen dienen.",
+          "Bei einem Rundgang durch ein umgestaltetes Quartier in Mannheim erklärt Projektingenieur Stefan Kähler die oft übersehene Logik unter dem Straßenpflaster.",
+          "„Viele Passanten sehen zunächst nur drei schmale Grünstreifen und einige junge Platanen“, erläutert Kähler und zeigt auf eine leicht abgesenkte Bordsteinkante.",
+          "„Tatsächlich aber befindet sich unterhalb dieser Gehwege ein miteinander verbundenes Rückhaltevolumen von mehr als tausend Kubikmetern.“",
+          "Durch diese konstruktive Verknüpfung bleibt das Wurzelwerk selbst während längerer Trockenperioden zuverlässig versorgt, während überschüssiges Wasser im Extremfall kontrolliert verdunstet und so aktiv die Umgebungsluft kühlt."
+        ],
+        "en": "At its core, water-sensitive urban planning pursues the goal of capturing, storing, and releasing rainwater with delay right where it falls. In place of closed tarmac surfaces, open-pore paving, planted infiltration swales, and deep-rooting tree trenches are deployed, beneath which coarse-grained gravel layers serve as underground cisterns. During a walk through a redesigned district in Mannheim, project engineer Stefan Kähler explains the often overlooked logic beneath the street paving. \"Many passersby initially see only three narrow green strips and a few young plane trees,\" Kähler explains, pointing to a slightly lowered curbstone. \"In reality, however, beneath these sidewalks lies an interconnected retention volume of more than one thousand cubic meters.\" Through this structural linkage, the root system stays reliably supplied even during extended dry spells, while excess water in extreme events evaporates in a controlled way and thus actively cools the ambient air."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "In jüngsten Begleitstudien verschiedener Umweltinstitute wird allerdings davor gewarnt, Einzelmaßnahmen isoliert zu betrachten oder gar als rasches Allheilmittel misszuverstehen.",
+          "Ein vielzitierter Bericht des Karlsruher Bauforschungsverbunds hält fest, dass begrünte Dachflächen zwar zwischen fünfzig und siebzig Prozent der jährlichen Regenmenge zurückhalten könnten, ihre Wirkung bei katastrophalen Starkregenereignissen jedoch ohne unterirdische Speicher rasch an Grenzen stoße.",
+          "Zudem bedürfe die Pflege artenreicher Straßenbepflanzung einer langfristig gesicherten Finanzierung, da vernachlässigte Böden im Laufe weniger Jahre verdichten und ihre Saugfähigkeit einbüßen würden.",
+          "„Die eigentliche Herausforderung liegt selten in der Technik, sondern vielmehr in der Abstimmung zwischen Tiefbauamt, Verkehrsplanung und Denkmalschutz“, bestätigt Stadtplanerin Nadia Al-Mansoor in einem Fachgespräch.",
+          "„Sobald unter einer schmalen Altstadtstraße bereits Fernwärme-, Glasfaser- und Wasserleitungen verlaufen, zählt buchstäblich jeder Zentimeter im Erdreich.“"
+        ],
+        "en": "In recent accompanying studies by various environmental institutes, however, researchers warn against viewing individual measures in isolation or even misunderstanding them as a quick cure-all. A widely cited report by the Karlsruhe building research consortium states that green roofs could retain between fifty and seventy percent of annual rainfall, yet during catastrophic cloudbursts their effect would quickly reach limits without underground storage. Moreover, maintaining biodiverse street planting requires long-term secured funding, because neglected soils compact within a few years and forfeit their absorbency. \"The real challenge rarely lies in technology, but rather in coordination between civil engineering, traffic planning, and heritage conservation,\" confirms urban planner Nadia Al-Mansoor in an expert interview. \"As soon as district-heating, fiber-optic, and water pipes already run beneath a narrow old-town street, literally every centimeter underground counts.\""
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "Umso aufschlussreicher sind jene Pilotprojekte, die bestehende Infrastruktur ohne vollständige Straßensperrungen schrittweise umrüsten.",
+          "In Kopenhagen, Wien und Zürich wurden beispielsweise kleine Kreuzungsinseln entsiegelt und in leicht vertiefte Regengärten verwandelt, deren Bewässerung ausschließlich über ablaufendes Dachwasser benachbarter Wohnhäuser erfolgt.",
+          "Thermische Messungen über zwei Sommer hinweg belegten, dass bereits eine um fünfzehn Prozent erhöhte Verschattung in Verbindung mit feuchten Substratschichten die gefühlte nächtliche Abkühlung deutlich beschleunigt.",
+          "Gleichzeitig profitieren Anwohner von ruhigeren Aufenthaltszonen, da verkehrsberuhigte Grünräume automatisch den Durchgangsverkehr reduzieren und die Aufenthaltsqualität im öffentlichen Raum sichtbar anheben.",
+          "So verschränken sich ökologische Anpassung und alltägliche Lebensqualität in einer Weise, die weit über reine Hochwasserprävention hinausgeht."
+        ],
+        "en": "All the more illuminating are those pilot projects that gradually retrofit existing infrastructure without total street closures. In Copenhagen, Vienna, and Zurich, for instance, small intersection islands were unsealed and transformed into slightly recessed rain gardens whose irrigation occurs exclusively via runoff roof water from neighboring apartment buildings. Thermal measurements across two summers demonstrated that even a fifteen percent increase in shading combined with moist substrate layers noticeably accelerates perceived nighttime cooling. At the same time, residents benefit from quieter social spaces, since traffic-calmed green zones automatically reduce through-traffic and visibly elevate the quality of public space. Ecological adaptation and everyday quality of life thus interlock in a manner extending far beyond pure flood prevention."
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Dennoch bleibt die Frage virulent, wie Städte mit knappen Haushalten die notwendigen Anfangsinvestitionen schultern können.",
+          "Befürworter argumentieren mit Recht, dass jeder heute in entsiegelte Flächen investierte Euro künftige Sanierungskosten nach Unwetterschäden um ein Vielfaches übertrifft.",
+          "Kritiker verweisen wiederum darauf, dass sich präventive Erträge im kommunalen Jahresbudget kaum unmittelbar als sichtbarer Gewinn verbuchen lassen, weshalb kurzfristige Bauprojekte im politischen Alltag oft Vorrang erhalten.",
+          "Gerade hier erweist sich eine transparente Kosten-Nutzen-Rechnung als unentbehrlich: Wo versicherungsstatistische Daten und Gesundheitskosten durch Hitzetage konsequent einbezogen werden, verschiebt sich das wirtschaftliche Gleichgewicht eindeutig zugunsten klimaresilienter Umbauten.",
+          "Die Stadt der kommenden Jahrzehnte wird folglich nicht durch spektakuläre Glaspaläste definiert werden, sondern durch die unscheinbare Intelligenz ihres lebendigen Bodens."
+        ],
+        "en": "Nevertheless, the question remains acute as to how cities with tight budgets can shoulder the necessary upfront investments. Proponents rightly argue that every euro invested today in unsealed surfaces outweighs future repair costs after storm damage many times over. Critics point out in turn that preventive returns can scarcely be booked immediately as visible profit in a municipal annual budget, which is why short-term construction projects often take priority in day-to-day politics. Precisely here, transparent cost-benefit accounting proves indispensable: wherever insurance statistics and healthcare costs caused by extreme heat days are consistently factored in, the economic balance shifts unmistakably in favor of climate-resilient redesigns. The city of coming decades will consequently not be defined by spectacular glass palaces, but by the inconspicuous intelligence of its living soil."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Bodenversiegelung", "article": "die", "english": "soil sealing" },
+      { "german": "Rückhaltevolumen", "article": "das", "english": "retention volume" },
+      { "german": "Allheilmittel", "article": "das", "english": "cure-all / panacea" },
+      { "german": "Aufenthaltsqualität", "article": "die", "english": "amenity / livability quality of public space" },
+      { "german": "Saugfähigkeit", "article": "die", "english": "absorbency" }
+    ],
+    "idioms": [
+      { "phraseDe": "an Grenzen stoßen", "meaningEn": "to reach one's limits", "note": "High-frequency academic/journalistic phrase." },
+      { "phraseDe": "mit Recht argumentieren", "meaningEn": "to argue rightly / with good reason", "note": "Formal argumentative connector." },
+      { "phraseDe": "um ein Vielfaches übertreffen", "meaningEn": "to exceed many times over", "note": "C1 quantitative comparison idiom." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Welches doppelte Problem verursacht großflächige Bodenversiegelung laut dem Essay?",
+        "options": [
+          "Stärkere Aufheizung der Innenstadt sowie unkontrollierter Wasserabfluss mit Überschwemmungen",
+          "Zu kalte Winter und trockene Wälder",
+          "Steigende Ticketpreise im Nahverkehr"
+        ],
+        "answer": "Stärkere Aufheizung der Innenstadt sowie unkontrollierter Wasserabfluss mit Überschwemmungen",
+        "explanation": "Paragraph 1 links soil sealing to both the urban heat island effect and overloaded sewers during storms."
+      },
+      {
+        "id": "q2",
+        "prompt": "Wo liegt laut Stadtplanerin Nadia Al-Mansoor die größte Schwierigkeit beim Umbau?",
+        "options": [
+          "In der Abstimmung zwischen Ämtern und im knappen Platz wegen bestehender Leitungen im Erdreich",
+          "Im Mangel an Regen im Sommer",
+          "In der Ablehnung von Bäumen durch Anwohner"
+        ],
+        "answer": "In der Abstimmung zwischen Ämtern und im knappen Platz wegen bestehender Leitungen im Erdreich",
+        "explanation": "She emphasizes coordination across city offices and competing underground utility pipes."
+      },
+      {
+        "id": "q3",
+        "prompt": "Wodurch verschiebt sich laut Schlussabsatz die Kosten-Nutzen-Rechnung zugunsten der Schwammstadt?",
+        "options": [
+          "Wenn Unwetter-Sanierungskosten und Hitzegesundheitskosten konsequent einbezogen werden",
+          "Durch den Bau hoher Glaspaläste",
+          "Durch die Schließung kommunaler Schwimmbäder"
+        ],
+        "answer": "Wenn Unwetter-Sanierungskosten und Hitzegesundheitskosten konsequent einbezogen werden",
+        "explanation": "Including insurance storm data and heat-related health costs tilts the economic balance toward climate-resilient design."
+      }
+    ]
+  }
+]

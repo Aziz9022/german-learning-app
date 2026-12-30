@@ -1,0 +1,328 @@
+[
+  {
+    "id": "story-a2-erster-marathon-trainingsplan",
+    "title": "Regen im Stadtpark und ein neuer Plan",
+    "cefr": "A2",
+    "genre": "Sports & Fitness",
+    "wordCount": 515,
+    "readingMinutes": 4,
+    "dialogueRatio": 0.62,
+    "summaryEn": "After skipping workouts for a week, Mira meets her friend Tariq at the park track and builds a realistic training routine together.",
+    "source": "builtin",
+    "wordGlosses": {
+      "stadtpark": "city park",
+      "turnschuhe": "sneakers",
+      "ausdauer": "endurance",
+      "aufwärmen": "to warm up",
+      "muskelkater": "muscle soreness",
+      "schließlich": "finally / after all",
+      "aufgeben": "to give up",
+      "fortschritt": "progress",
+      "dehnung": "stretching",
+      "ziel": "goal"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Am Samstagmorgen hat es schon um sechs Uhr leicht geregnet, aber Mira hat trotzdem ihre Laufjacke angezogen.",
+          "Sie hatte in der letzten Woche viel Stress bei der Arbeit und ist deshalb kein einziges Mal gelaufen.",
+          "Am Eingang zum Stadtpark wartet bereits ihr Freund Tariq mit zwei Trinkflaschen.",
+          "„Hallo Mira! Ich dachte schon, du bleibst wegen des Wetters lieber im Bett.“",
+          "„Ehrlich gesagt war ich kurz davor!“, lacht Mira und schnürt ihre Turnschuhe fester.",
+          "„Mein Wecker hat geklingelt und ich habe sofort überlegt, ob ich weiterschlafen soll.“",
+          "„Gut, dass du gekommen bist. Heute starten wir langsam, weil du eine Pause hattest.“",
+          "„Danke! Mein Problem ist nämlich, dass ich immer zu schnell losrenne und nach zehn Minuten außer Atem bin.“",
+          "„Das kenne ich nur zu gut“, sagt Tariq. „Wärmen wir erst fünf Minuten die Knie und Schultern auf.“"
+        ],
+        "en": "On Saturday morning it was already raining lightly at six o'clock, but Mira put on her running jacket anyway. She had a lot of stress at work last week and therefore hadn't gone running a single time. At the entrance to the city park, her friend Tariq is already waiting with two water bottles. \"Hi Mira! I already thought you'd rather stay in bed because of the weather.\" \"Honestly, I was close to it!\" laughs Mira and ties her sneakers tighter. \"My alarm rang and I immediately thought about whether I should keep sleeping.\" \"Good thing you came. Today we'll start slowly because you had a break.\" \"Thanks! My problem is actually that I always sprint off too fast and am out of breath after ten minutes.\" \"I know that all too well,\" says Tariq. \"Let's warm up our knees and shoulders for five minutes first.\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Nach dem Aufwärmen laufen beide in einem ruhigen Tempo rund um den kleinen See.",
+          "Anfangs waren Miras Beine noch schwer, doch nach dem ersten Kilometer hat sie ihren Rhythmus gefunden.",
+          "„Wie schaffst du es eigentlich, dreimal pro Woche zu trainieren?“, fragt sie unterwegs.",
+          "„Ich lege meine Sportsachen immer schon am Abend neben die Tür“, erklärt Tariq.",
+          "„Außerdem schreibe ich jeden Lauf in meinen Kalender, genau wie einen wichtigen Termin.“",
+          "„Das klingt clever! Ich habe oft gewartet, bis ich plötzlich Lust hatte — und die kam meistens nicht.“",
+          "„Motivation kommt oft erst beim Laufen“, meint Tariq und zeigt auf die letzte Kurve.",
+          "„Schau mal, das waren schon vier Kilometer! Wie fühlen sich deine Beine jetzt an?“",
+          "„Überraschend gut! Ich glaube, morgen bekomme ich keinen starken Muskelkater.“"
+        ],
+        "en": "After warming up, both run at a steady pace around the small lake. At first Mira's legs were still heavy, yet after the first kilometer she found her rhythm. \"How do you actually manage to train three times a week?\" she asks along the way. \"I always lay my workout clothes next to the door the evening before,\" explains Tariq. \"Besides, I write every run in my calendar, just like an important appointment.\" \"That sounds clever! I often waited until I suddenly felt like it — and that usually never came.\" \"Motivation often arrives only while running,\" Tariq says and points to the final bend. \"Look, that was already four kilometers! How do your legs feel now?\" \"Surprisingly good! I don't think I'll get bad muscle soreness tomorrow.\""
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Am Ende dehnen sie sich unter dem kleinen Dach beim Café, während der Regen langsam aufhört.",
+          "Mira schaut stolz auf ihre Uhr und notiert sofort drei kurze Einheiten für nächste Woche.",
+          "„Wollen wir uns für den Fünf-Kilometer-Lauf im Mai anmelden?“, fragt Tariq neugierig.",
+          "„Machen wir das!“, antwortet Mira ohne Zögern. „Mit einem festen Ziel macht das Training doppelt so viel Spaß.“",
+          "„Perfekt. Dann holen wir uns jetzt erst einmal zwei heiße Tees zum Aufwärmen.“",
+          "Beide merken zufrieden, dass ein kleiner Schritt am Morgen oft die ganze Woche verändert."
+        ],
+        "en": "At the end they stretch under the small roof by the café while the rain slowly stops. Mira looks proudly at her watch and immediately notes down three short sessions for next week. \"Shall we sign up for the five-kilometer run in May?\" Tariq asks curiously. \"Let's do it!\" Mira answers without hesitation. \"With a concrete goal, training is twice as much fun.\" \"Perfect. Then let's grab two hot teas to warm up first.\" Both notice happily that one small step in the morning often changes the whole week."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Ausdauer", "article": "die", "english": "endurance / stamina" },
+      { "german": "Muskelkater", "article": "der", "english": "muscle soreness" },
+      { "german": "Fortschritt", "article": "der", "english": "progress" },
+      { "german": "aufwärmen", "article": null, "english": "to warm up" }
+    ],
+    "idioms": [
+      { "phraseDe": "außer Atem sein", "meaningEn": "to be out of breath", "note": "Useful sports & daily phrase." },
+      { "phraseDe": "Das kenne ich nur zu gut.", "meaningEn": "I know that all too well.", "note": "Natural empathetic agreement." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Warum ist Mira letzte Woche nicht gelaufen?",
+        "options": [
+          "Sie hatte viel Stress bei der Arbeit",
+          "Ihre Turnschuhe waren kaputt",
+          "Der Stadtpark war geschlossen"
+        ],
+        "answer": "Sie hatte viel Stress bei der Arbeit",
+        "explanation": "Paragraph 1 notes: 'Sie hatte in der letzten Woche viel Stress bei der Arbeit.'"
+      },
+      {
+        "id": "q2",
+        "prompt": "Welchen Tipp gibt Tariq für regelmäßiges Training?",
+        "options": [
+          "Sportsachen abends bereitlegen und Läufe in den Kalender schreiben",
+          "Jeden Tag zehn Kilometer rennen",
+          "Immer auf plötzliche Lust warten"
+        ],
+        "answer": "Sportsachen abends bereitlegen und Läufe in den Kalender schreiben",
+        "explanation": "Tariq prepares his gear the evening before and schedules runs like appointments."
+      },
+      {
+        "id": "q3",
+        "prompt": "Wofür wollen sich die beiden im Mai anmelden?",
+        "options": [
+          "Für einen Fünf-Kilometer-Lauf",
+          "Für einen Schwimmkurs",
+          "Für eine Radtour durch die Alpen"
+        ],
+        "answer": "Für einen Fünf-Kilometer-Lauf",
+        "explanation": "Tariq asks: 'Wollen wir uns für den Fünf-Kilometer-Lauf im Mai anmelden?'"
+      }
+    ]
+  },
+  {
+    "id": "story-a2-der-geheimnisvolle-koffer",
+    "title": "Der fremde Rucksack in der S-Bahn",
+    "cefr": "A2",
+    "genre": "Mystery & Thriller",
+    "wordCount": 520,
+    "readingMinutes": 4,
+    "dialogueRatio": 0.61,
+    "summaryEn": "Clara accidentally swaps her green backpack on the S-Bahn and follows clues inside the wrong bag to return it to a nervous violinist.",
+    "source": "builtin",
+    "wordGlosses": {
+      "rucksack": "backpack",
+      "verwechseln": "to mix up",
+      "notizbuch": "notebook",
+      "geige": "violin",
+      "aufgeregt": "nervous / excited",
+      "adresse": "address",
+      "konzertsaal": "concert hall",
+      "erleichtert": "relieved",
+      "umschauen": "to look around",
+      "zufall": "coincidence"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Als Clara am Dienstagabend aus der S-Bahn gestiegen ist, hat sie sofort gemerkt, dass etwas nicht stimmt.",
+          "Ihr grüner Rucksack fühlte sich plötzlich viel schwerer an als am Morgen.",
+          "Zu Hause hat sie den Reißverschluss geöffnet und ist erschrocken: Darin lagen Notenblätter, ein schwarzes Notizbuch und eine kleine Box mit Kolophonium für eine Geige.",
+          "Sie griff schnell zum Telefon und rief ihren Bruder Felix an.",
+          "„Felix, ich habe im Zug den falschen Rucksack mitgenommen!“, rief sie aufgeregt.",
+          "„Oh nein! Wie konnte das passieren? Waren dort zwei gleiche Taschen?“",
+          "„Genau! Neben mir stand genau dasselbe grüne Modell, und ich hatte Kopfhörer auf.“",
+          "„Steht in dem Notizbuch vielleicht ein Name oder eine Telefonnummer?“",
+          "„Warte, ich blättere kurz nach... Ja! Hier steht Daniel Weber und eine Adresse beim Konzerthaus!“"
+        ],
+        "en": "When Clara got off the S-Bahn on Tuesday evening, she immediately noticed something wasn't right. Her green backpack suddenly felt much heavier than in the morning. At home she opened the zipper and was startled: inside lay sheet music, a black notebook, and a small box with rosin for a violin. She quickly reached for the phone and called her brother Felix. \"Felix, I grabbed the wrong backpack on the train!\" she shouted nervously. \"Oh no! How could that happen? Were there two identical bags?\" \"Exactly! Right next to me stood the exact same green model, and I had headphones on.\" \"Is there maybe a name or phone number written in the notebook?\" \"Wait, let me flip through quickly... Yes! It says Daniel Weber and an address near the concert hall!\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Clara wollte keine Zeit verlieren, deshalb ist sie sofort wieder mit dem Bus ins Zentrum gefahren.",
+          "Auf dem Umschlag des Notenhefts stand außerdem ein wichtiger Vermerk: ‚Probe heute um 19:30 Uhr, Saal B‘.",
+          "Um 19:15 Uhr erreichte sie außer Atem den Eingang des Konzerthauses.",
+          "Am Empfang stand bereits ein junger Mann mit meinem eigenen Rucksack — pardon, mit Claras Rucksack — auf dem Rücken.",
+          "„Entschuldigung, sind Sie zufällig Daniel Weber?“, fragte Clara hoffnungsvoll.",
+          "Der junge Mann drehte sich blitzschnell um und seine Augen wurden groß.",
+          "„Ja, der bin ich! Und Sie haben sicher meine Noten für das Abendkonzert?“",
+          "„Zum Glück habe ich alles heil mitgebracht! Hier ist Ihr grüner Rucksack.“",
+          "„Sie glauben gar nicht, wie erleichtert ich bin! Ich dachte schon, meine ganze Probe fällt ins Wasser.“"
+        ],
+        "en": "Clara didn't want to lose any time, so she immediately took the bus back to the city center. On the cover of the music folder there was also an important note: 'Rehearsal today at 7:30 PM, Hall B.' At 7:15 PM she reached the concert hall entrance out of breath. At reception stood a young man already wearing Clara's backpack on his shoulders. \"Excuse me, are you by any chance Daniel Weber?\" asked Clara hopefully. The young man spun around fast and his eyes went wide. \"Yes, I am! And you surely have my sheet music for tonight's concert?\" \"Luckily I brought everything safe and sound! Here is your green backpack.\" \"You won't believe how relieved I am! I already thought my whole rehearsal was ruined.\""
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Daniel hat ihr zum Dank zwei Freikarten für das nächste Orchesterkonzert geschenkt.",
+          "„Wie haben Sie mich überhaupt so schnell gefunden?“, fragte er neugierig, während sie die Taschen tauschten.",
+          "„Ihr Notizbuch hatte einen kleinen Zettel mit dem Probentermin“, lächelte Clara.",
+          "„Und außerdem klebt an meinem Reißverschluss jetzt bald ein großes rotes Band!“",
+          "„Das ist eine geniale Idee“, lachte Daniel. „Viel Erfolg beim Heimweg, und vielleicht bis Freitag im Saal!“",
+          "Auf dem Rückweg hat Clara ihren Rucksack sicher auf dem Schoß gehalten und musste über diesen glücklichen Zufall schmunzeln."
+        ],
+        "en": "In gratitude, Daniel gave her two free tickets for the next orchestra concert. \"How did you even find me so quickly?\" he asked curiously as they swapped bags. \"Your notebook had a little slip with the rehearsal time,\" smiled Clara. \"And besides, soon there will be a big red ribbon tied to my zipper!\" \"That's a brilliant idea,\" laughed Daniel. \"Safe trip home, and maybe see you Friday in the hall!\" On the way back, Clara kept her backpack safely on her lap and had to smile at this lucky coincidence."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Reißverschluss", "article": "der", "english": "zipper" },
+      { "german": "Notenblätter", "article": "die", "english": "sheet music (pl.)" },
+      { "german": "Zufall", "article": "der", "english": "coincidence" },
+      { "german": "verwechseln", "article": null, "english": "to mix up / confuse" }
+    ],
+    "idioms": [
+      { "phraseDe": "ins Wasser fallen", "meaningEn": "to fall through / be ruined", "note": "Used when plans or events have to be canceled." },
+      { "phraseDe": "zum Glück", "meaningEn": "fortunately / luckily", "note": "High-frequency everyday connector." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Warum merkte Clara sofort, dass sie den falschen Rucksack hatte?",
+        "options": [
+          "Er fühlte sich viel schwerer an als am Morgen",
+          "Er hatte eine blaue statt grüne Farbe",
+          "Sein Reißverschluss war kaputt"
+        ],
+        "answer": "Er fühlte sich viel schwerer an als am Morgen",
+        "explanation": "Clara noticed right away: 'Ihr grüner Rucksack fühlte sich plötzlich viel schwerer an.'"
+      },
+      {
+        "id": "q2",
+        "prompt": "Wie hat Clara Daniel rechtzeitig gefunden?",
+        "options": [
+          "Über seinen Namen im Notizbuch und den Zettel mit der Probe im Konzerthaus",
+          "Die Polizei hat ihn angerufen",
+          "Er wohnte in derselben Straße"
+        ],
+        "answer": "Über seinen Namen im Notizbuch und den Zettel mit der Probe im Konzerthaus",
+        "explanation": "She found Daniel Weber's name in the notebook and the rehearsal note for Hall B."
+      },
+      {
+        "id": "q3",
+        "prompt": "Was bekommt Clara von Daniel als Dankeschön?",
+        "options": [
+          "Zwei Freikarten für das nächste Orchesterkonzert",
+          "Eine neue Geige",
+          "Ein rotes Band"
+        ],
+        "answer": "Zwei Freikarten für das nächste Orchesterkonzert",
+        "explanation": "Paragraph 3 mentions: 'Daniel hat ihr zum Dank zwei Freikarten für das nächste Orchesterkonzert geschenkt.'"
+      }
+    ]
+  },
+  {
+    "id": "story-a2-kochen-mit-oma-gerda",
+    "title": "Geheimes Rezept für Kartoffelsuppe",
+    "cefr": "A2",
+    "genre": "Everyday & Slice of Life",
+    "wordCount": 505,
+    "readingMinutes": 4,
+    "dialogueRatio": 0.63,
+    "summaryEn": "Leo visits his grandmother Gerda on a chilly Sunday to learn her unwritten potato soup recipe and discovers why patience makes it special.",
+    "source": "builtin",
+    "wordGlosses": {
+      "rezept": "recipe",
+      "kartoffeln": "potatoes",
+      "zwiebeln": "onions",
+      "topf": "pot",
+      "geduld": "patience",
+      "gewürz": "spice",
+      "schneiden": "to cut / chop",
+      "probieren": "to taste / try",
+      "gemütlich": "cozy",
+      "erinnerung": "memory"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "An diesem kalten Sonntag hat Leo beschlossen, endlich das Familienrezept für Kartoffelsuppe zu lernen.",
+          "Seine Großmutter Gerda stand schon mit einer blauen Schürze am Herd, als er geklingelt hat.",
+          "„Hallo Leo! Hast du auch ordentlich Hunger mitgebracht?“, fragte sie und umarmte ihn fest.",
+          "„Auf jeden Fall, Oma! Aber heute möchte ich jeden einzelnen Schritt genau aufschreiben.“",
+          "„Ach, das steht gar nicht auf Papier — das misst man mit dem Herzen!“, lachte Gerda.",
+          "„Versuch es trotzdem in Gramm und Löffeln für mich, bitte. Sonst schmeckt meine Suppe nächste Woche wie Wasser!“",
+          "„Na gut“, schmunzelte sie. „Dann schnapp dir das Brett und schneide zuerst sechs große Kartoffeln und zwei Möhren klein.“"
+        ],
+        "en": "On this cold Sunday, Leo decided to finally learn the family recipe for potato soup. His grandmother Gerda was already standing at the stove in a blue apron when he rang the bell. \"Hello Leo! Did you bring a proper appetite with you?\" she asked and hugged him tightly. \"Definitely, Grandma! But today I want to write down every single step carefully.\" \"Oh, that isn't written on paper at all — you measure it with your heart!\" laughed Gerda. \"Try it in grams and spoons for me anyway, please. Otherwise my soup will taste like water next week!\" \"Alright then,\" she smiled. \"Grab the cutting board and chop six big potatoes and two carrots first.\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Während Leo konzentriert das Gemüse schnitt, hat Gerda Butter in einem großen Topf geschmolzen.",
+          "Der süße Duft von angebratenen Zwiebeln und Lauch füllte bald die ganze warme Küche.",
+          "„Warum brätst du die Zwiebeln so lange auf kleiner Flamme?“, wollte Leo wissen.",
+          "„Weil sie sonst nicht süß werden, mein Lieber. Viele junge Leute haben beim Kochen einfach zu viel Eile.“",
+          "„Stimmt, ich drehe die Hitze zu Hause immer auf das Maximum.“",
+          "„Das dachte ich mir! Gib jetzt die Kartoffeln dazu und rühre drei Minuten um, bevor die Brühe hineinkommt.“",
+          "Leo notierte alles eifrig in sein kleines Heft: ‚Kleine Hitze, Geduld, dann Gemüsebrühe‘.",
+          "Nach zwanzig Minuten durfte er zum ersten Mal vorsichtig mit dem Holzlöffel probieren."
+        ],
+        "en": "While Leo focused on chopping the vegetables, Gerda melted butter in a large pot. The sweet aroma of sautéed onions and leek soon filled the entire warm kitchen. \"Why do you fry the onions for so long on a low flame?\" Leo wanted to know. \"Because otherwise they don't turn sweet, my dear. Many young people are simply in too much of a hurry when cooking.\" \"True, I always turn the heat up to maximum at home.\" \"I thought as much! Now add the potatoes and stir for three minutes before the broth goes in.\" Leo eagerly jotted everything down in his little notebook: 'Low heat, patience, then vegetable broth.' After twenty minutes he was allowed to carefully taste for the first time with the wooden spoon."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "„Hm, sehr gut, aber irgendetwas fehlt noch! Ist das Muskatnuss oder Majoran?“",
+          "„Gute Nase! Eine Prise Majoran und etwas frische Petersilie machen den Unterschied“, verriet Gerda.",
+          "„Und ganz zum Schluss noch einen kleinen Löffel Senf — das ist unser Familiengeheimnis.“",
+          "„Senf in der Kartoffelsuppe?! Das hätte ich niemals erraten!“",
+          "„Probier erst einmal, bevor du lachst“, sagte Gerda und füllte zwei tiefe Teller.",
+          "Als Leo den ersten Löffel aß, war die Suppe samtig, würzig und unglaublich gemütlich.",
+          "Sie saßen noch lange am Küchentisch und merkten, dass Kochen oft die schönste Art ist, Geschichten weiterzugeben."
+        ],
+        "en": "\"Hmm, very good, but something is still missing! Is that nutmeg or marjoram?\" \"Good nose! A pinch of marjoram and some fresh parsley make the difference,\" Gerda revealed. \"And right at the end a small spoon of mustard — that's our family secret.\" \"Mustard in potato soup?! I would never have guessed that!\" \"Try it first before you laugh,\" said Gerda and filled two deep bowls. When Leo ate the first spoonful, the soup was velvety, savory, and unbelievably cozy. They sat at the kitchen table for a long time and realized that cooking is often the nicest way to pass down stories."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Schürze", "article": "die", "english": "apron" },
+      { "german": "Geduld", "article": "die", "english": "patience" },
+      { "german": "Gemüsebrühe", "article": "die", "english": "vegetable broth" },
+      { "german": "Geheimnis", "article": "das", "english": "secret" }
+    ],
+    "idioms": [
+      { "phraseDe": "Auf jeden Fall!", "meaningEn": "Definitely! / In any case!", "note": "Strong affirmative reply." },
+      { "phraseDe": "Das dachte ich mir!", "meaningEn": "I thought as much!", "note": "Natural conversational response." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Warum brät Oma Gerda die Zwiebeln lange auf kleiner Flamme?",
+        "options": [
+          "Damit sie süß werden",
+          "Damit der Topf nicht schmutzig wird",
+          "Weil der Herd kaputt ist"
+        ],
+        "answer": "Damit sie süß werden",
+        "explanation": "Gerda explains: 'Weil sie sonst nicht süß werden, mein Lieber.'"
+      },
+      {
+        "id": "q2",
+        "prompt": "Was ist das Familiengeheimnis ganz am Ende der Suppe?",
+        "options": ["Ein kleiner Löffel Senf", "Eine Zitrone", "Schokolade"],
+        "answer": "Ein kleiner Löffel Senf",
+        "explanation": "Gerda reveals: 'Und ganz zum Schluss noch einen kleinen Löffel Senf — das ist unser Familiengeheimnis.'"
+      },
+      {
+        "id": "q3",
+        "prompt": "Welche zwei Kräuter nennt Gerda noch?",
+        "options": ["Majoran und Petersilie", "Basilikum und Minze", "Pfeffer und Zimt"],
+        "answer": "Majoran und Petersilie",
+        "explanation": "She says a pinch of marjoram and fresh parsley make the difference."
+      }
+    ]
+  }
+]

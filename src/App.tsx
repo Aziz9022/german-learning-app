@@ -18,6 +18,9 @@ const DictionaryPage = lazy(() =>
 const GrammarPage = lazy(() =>
   import('./features/grammar/GrammarPage').then((m) => ({ default: m.GrammarPage })),
 );
+const StoriesPage = lazy(() =>
+  import('./features/stories/StoriesPage').then((m) => ({ default: m.StoriesPage })),
+);
 const QuizzesPage = lazy(() =>
   import('./features/quizzes/QuizzesPage').then((m) => ({ default: m.QuizzesPage })),
 );
@@ -49,6 +52,7 @@ export function AppRoutes() {
           <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/dictionary" element={<DictionaryPage />} />
           <Route path="/grammar" element={<GrammarPage />} />
+          <Route path="/stories" element={<StoriesPage />} />
           <Route path="/quizzes" element={<QuizzesPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/settings" element={<SettingsPage />} />

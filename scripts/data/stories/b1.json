@@ -1,0 +1,287 @@
+[
+  {
+    "id": "story-b1-der-erste-tag-im-produktteam",
+    "title": "Fehlermeldung kurz vor dem Release",
+    "cefr": "B1",
+    "genre": "Tech & Career",
+    "wordCount": 900,
+    "readingMinutes": 7,
+    "dialogueRatio": 0.5,
+    "summaryEn": "On her first full week as a junior developer in Hamburg, Nora spots a subtle timezone bug right before a Friday release and navigates the fix with her senior mentor.",
+    "source": "builtin",
+    "wordGlosses": {
+      "fehlermeldung": "error message",
+      "zeitzone": "time zone",
+      "besprechung": "meeting",
+      "entwicklerin": "developer (f.)",
+      "ursache": "root cause",
+      "verantwortung": "responsibility",
+      "nervös": "nervous",
+      "erleichterung": "relief",
+      "zusammenarbeit": "collaboration",
+      "hinweis": "clue / hint",
+      "überprüfen": "to double-check",
+      "veröffentlichen": "to release / publish"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Als Nora am Freitagmorgen ihren Laptop im Hamburger Büro aufklappte, hatte sie eigentlich auf einen ruhigen Wochenausklang gehofft.",
+          "Es war erst ihre zweite Woche in dem jungen Softwareunternehmen, das digitale Fahrpläne für regionale Busse entwickelte.",
+          "Die ganze Abteilung freute sich bereits auf den gemeinsamen Feierabend, nachdem das große Herbst-Update am Nachmittag online gehen sollte.",
+          "Doch während Nora noch ihren ersten Kaffee trank, fiel ihr im Testprotokoll eine merkwürdige Zahl auf, die niemand zuvor bemerkt hatte.",
+          "Bei allen Fahrten, die genau um Mitternacht begannen, verschob das System das Datum plötzlich um einen ganzen Tag nach hinten.",
+          "Sie blickte hinüber zum Schreibtisch von Lukas, der ihr als erfahrener Mentor zugeteilt worden war.",
+          "„Hast du kurz zwei Minuten, Lukas?“, fragte sie etwas zögernd.",
+          "„Klar, Nora!“, sagte Lukas und rollte seinen Stuhl herüber. „Was ist dir denn ins Auge gefallen?“",
+          "„Schau dir mal diesen Datensatz an, den die Testumgebung heute Nacht ausgespuckt hat“, erklärte Nora und zeigte auf die rote Markierung."
+        ],
+        "en": "When Nora opened her laptop in the Hamburg office on Friday morning, she had actually hoped for a quiet end to the week. It was only her second week at the young software company that developed digital timetables for regional buses. The entire department was already looking forward to wrapping up together after the big autumn update was scheduled to go live in the afternoon. Yet while Nora was still drinking her first coffee, she noticed an odd number in the test log that nobody had spotted before. For all trips starting right at midnight, the system suddenly shifted the date backward by an entire day. She glanced over at Lukas's desk, who had been assigned as her senior mentor. \"Do you have two quick minutes, Lukas?\" she asked somewhat hesitantly. \"Sure, Nora!\" said Lukas and rolled his chair over. \"What caught your eye?\" \"Take a look at this dataset that the test environment spat out last night,\" Nora explained and pointed to the red highlight."
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Lukas beugte sich über den Bildschirm und runzelte nachdenklich die Stirn.",
+          "„Hm, das sieht tatsächlich verdächtig aus“, murmelte er.",
+          "„Bist du sicher, dass das nicht nur alte Testdaten aus der letzten Woche sind?“",
+          "„Ganz sicher, weil ich denselben Fall gerade lokal noch einmal nachgestellt habe“, antwortete Nora entschlossen.",
+          "„Sobald ein Bus um 23:55 Uhr losfährt und um 00:10 Uhr ankommt, rechnet unsere Funktion mit der falschen Zeitzone.“",
+          "In diesem Moment kam Katrin, die Teamleiterin, aus dem Konferenzraum und bemerkte sofort die ernsten Gesichter der beiden.",
+          "„Na, ihr zwei? Alles bereit für den Launch um vierzehn Uhr, oder brennt irgendwo die Hütte?“",
+          "Nora spürte, wie ihr Herz etwas schneller schlug, denn sie wollte am Ende ihrer Probezeit auf keinen Fall überempfindlich wirken.",
+          "Trotzdem nahm sie ihren Mut zusammen und schilderte offen das Problem, das zu verpassten Anschlüssen für hunderte Fahrgäste hätte führen können."
+        ],
+        "en": "Lukas leaned over the screen and furrowed his brow thoughtfully. \"Hm, that really does look suspicious,\" he murmured. \"Are you sure this isn't just old test data from last week?\" \"Quite sure, because I just reproduced the exact same case locally,\" Nora answered firmly. \"As soon as a bus departs at 23:55 and arrives at 00:10, our function calculates with the wrong time zone.\" At that moment Katrin, the team lead, walked out of the conference room and immediately noticed their serious faces. \"Well, you two? Everything ready for the two o'clock launch, or is anything on fire?\" Nora felt her heart beat a little faster, because she definitely didn't want to seem overly sensitive near the start of her probation period. Even so, she gathered her courage and openly described the bug that could have caused missed connections for hundreds of passengers."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Katrin lehnte sich an den Schreibtischrahmen und hörte aufmerksam zu, ohne Nora ein einziges Mal zu unterbrechen.",
+          "„Gut, dass du genau hingeschaut hast, Nora“, sagte sie ruhig.",
+          "„Ein Fehler, den wir vor dem Release entdecken, spart uns am Wochenende eine Menge Nerven.“",
+          "„Glaubt ihr denn, wir kriegen die Korrektur bis Mittag sauber getestet, oder sollten wir den Termin besser auf Montag verschieben?“",
+          "„Wenn wir die Datumsumwandlung konsequent auf UTC umstellen, lässt sich die Ursache in zwanzig Minuten beheben“, überlegte Lukas laut.",
+          "„Nora, willst du den Fix schreiben, während ich parallel die automatischen Prüfungen ergänze?“",
+          "„Sehr gerne! Ich habe schon eine ziemlich genaue Vorstellung davon, welche Datei die Umrechnung übernimmt.“",
+          "Katrin nickte zufrieden: „Einverstanden. Sagt mir um zwölf Bescheid, wie der Stand ist — bis dahin halte ich dem Support den Rücken frei.“"
+        ],
+        "en": "Katrin leaned against the desk frame and listened attentively without interrupting Nora even once. \"Good thing you looked closely, Nora,\" she said calmly. \"A bug we catch before release saves us a ton of nerves over the weekend.\" \"Do you think we can get the fix cleanly tested by noon, or should we rather postpone the launch to Monday?\" \"If we consistently switch the date conversion to UTC, the root cause can be fixed in twenty minutes,\" Lukas thought aloud. \"Nora, want to write the fix while I add automated checks in parallel?\" \"With pleasure! I already have a pretty clear idea of which file handles the conversion.\" Katrin nodded satisfied: \"Agreed. Let me know the status at twelve — until then I'll keep support off your backs.\""
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "Die nächsten zwei Stunden vergingen wie im Flug, während Nora und Lukas konzentriert Zeile für Zeile durchgingen.",
+          "Zuerst tauchte noch eine kleine Überraschung auf, weil ein älteres Modul, das schon vor drei Jahren geschrieben worden war, das Datum als einfachen Text speicherte.",
+          "Nora erinnerte sich an ein Projekt aus ihrem Studium und schlug eine elegante Hilfsfunktion vor, die beide Formate sicher verarbeiten konnte.",
+          "„Gar nicht schlecht für jemanden, der erst zehn Tage hier sitzt!“, grinste Lukas anerkennend.",
+          "„Danke! Allein hätte ich mich wahrscheinlich nicht so schnell getraut, das alte Modul anzufassen.“",
+          "„Genau dafür arbeiten wir ja im Team, und nicht jeder still für sich allein“, erwiderte Lukas.",
+          "Kurz vor zwölf liefen sämtliche siebzig Tests fehlerfrei durch, und selbst der kritische Mitternachtsfall zeigte jetzt das exakte Datum an."
+        ],
+        "en": "The next two hours flew by while Nora and Lukas went through the code line by line with focus. First, one more small surprise surfaced because an older module that had been written three years ago stored the date as plain text. Nora remembered a project from university and suggested an elegant helper function capable of handling both formats safely. \"Not bad at all for someone who has only been sitting here for ten days!\" Lukas grinned appreciatively. \"Thanks! Alone I probably wouldn't have dared touch the old module so quickly.\" \"That's exactly why we work as a team, instead of everyone quietly on their own,\" Lukas replied. Shortly before twelve all seventy tests passed without errors, and even the critical midnight case now displayed the exact date."
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Um dreizehn Uhr drückten sie schließlich gemeinsam auf den grünen Button, und innerhalb weniger Minuten erschienen die aktualisierten Fahrpläne auf den Infotafeln.",
+          "Als Nora am späten Nachmittag den Mantel anzog, legte Katrin ihr noch eine dampfende Tasse Tee auf den Tisch.",
+          "„Nochmals danke für deinen scharfen Blick heute Morgen, Nora“, sagte Katrin herzlich.",
+          "„Ich glaube, am Anfang traut sich fast niemand, wegen eines komischen Gefühls den ganzen Plan aufzuhalten.“",
+          "„Ich hatte ehrlich gesagt kurz Angst, dass ich völlig übertreibe“, gab Nora lachend zu.",
+          "„Überhaupt nicht — genau solche Leute brauchen wir hier“, versicherte ihr die Teamleiterin.",
+          "Auf dem Heimweg durch den Hamburger Abendregen fühlte sich Nora zum ersten Mal nicht mehr wie die Neue, sondern wie ein echter Teil des Teams."
+        ],
+        "en": "At one o'clock they finally pressed the green button together, and within a few minutes the updated schedules appeared on the display boards. When Nora put on her coat late in the afternoon, Katrin set a steaming cup of tea on her table. \"Thanks again for your sharp eye this morning, Nora,\" Katrin said warmly. \"I think at the beginning almost nobody dares pause an entire plan because of a strange hunch.\" \"To be honest, I was briefly afraid I was totally overreacting,\" Nora admitted with a laugh. \"Not at all — people like you are exactly who we need here,\" the team lead assured her. On the walk home through the Hamburg evening rain, Nora no longer felt like the new hire for the first time, but like a genuine part of the team."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Fehlermeldung", "article": "die", "english": "error message" },
+      { "german": "Ursache", "article": "die", "english": "root cause" },
+      { "german": "Probezeit", "article": "die", "english": "probation period" },
+      { "german": "Zeitzone", "article": "die", "english": "time zone" },
+      { "german": "Verantwortung", "article": "die", "english": "responsibility" }
+    ],
+    "idioms": [
+      { "phraseDe": "jemandem ins Auge fallen", "meaningEn": "to catch someone's eye", "note": "Great B1/B2 phrase for noticing details." },
+      { "phraseDe": "den Rücken freihalten", "meaningEn": "to have someone's back / shield someone from distractions", "note": "Very common in German workplaces." },
+      { "phraseDe": "wie im Flug vergehen", "meaningEn": "to fly by (time)", "note": "Everyday narrative idiom." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Welchen Fehler entdeckte Nora morgens im Testprotokoll?",
+        "options": [
+          "Bei Fahrten um Mitternacht verschob das System das Datum um einen Tag",
+          "Alle Busse fielen sonntags aus",
+          "Der Drucker im Büro funktionierte nicht"
+        ],
+        "answer": "Bei Fahrten um Mitternacht verschob das System das Datum um einen Tag",
+        "explanation": "Paragraph 1 states that trips starting around midnight shifted the date backward by a full day."
+      },
+      {
+        "id": "q2",
+        "prompt": "Wie hat das Team das Problem gelöst?",
+        "options": [
+          "Datumsumwandlung auf UTC umgestellt und beide Formate in einer Hilfsfunktion verarbeitet",
+          "Das Herbst-Update komplett abgesagt",
+          "Alle Nachtbusse aus dem System gelöscht"
+        ],
+        "answer": "Datumsumwandlung auf UTC umgestellt und beide Formate in einer Hilfsfunktion verarbeitet",
+        "explanation": "Nora and Lukas switched conversion to UTC and added a helper function supporting old and new formats."
+      },
+      {
+        "id": "q3",
+        "prompt": "Wie reagierte Teamleiterin Katrin auf Noras Hinweis?",
+        "options": [
+          "Sie dankte ihr für den scharfen Blick und gab Zeit für den Fix",
+          "Sie war verärgert über die Verzögerung",
+          "Sie ignorierte die Warnung bis Montag"
+        ],
+        "answer": "Sie dankte ihr für den scharfen Blick und gab Zeit für den Fix",
+        "explanation": "Katrin praised Nora's attention to detail and shielded the team from support requests until noon."
+      }
+    ]
+  },
+  {
+    "id": "story-b1-nachtzug-nach-wien",
+    "title": "Abenteuer im Nachtzug nach Wien",
+    "cefr": "B1",
+    "genre": "Travel & City",
+    "wordCount": 910,
+    "readingMinutes": 7,
+    "dialogueRatio": 0.51,
+    "summaryEn": "Two friends take an overnight sleeper train from Frankfurt to Vienna, share a compartment with a talkative pastry chef, and solve a last-minute platform switch.",
+    "source": "builtin",
+    "wordGlosses": {
+      "nachtzug": "night train",
+      "abteil": "train compartment",
+      "durchsage": "announcement",
+      "verspätung": "delay",
+      "bäckermeister": "master baker",
+      "landschaft": "landscape",
+      "grenze": "border",
+      "kaffeehaus": "coffeehouse",
+      "schlafwagen": "sleeper car",
+      "umleitung": "detour",
+      "gepäck": "luggage",
+      "empfehlung": "recommendation"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Als Samira und Julian mit ihren zwei schweren Rucksäcken durch die Frankfurter Bahnhofshalle eilten, zeigte die Anzeigetafel plötzlich eine Gleisänderung an.",
+          "Eigentlich hatten sie ihren Nachtzug nach Wien ganz entspannt nehmen wollen, doch fünf Minuten vor Abfahrt blinkte über Gleis neun eine gelbe Laufschrift.",
+          "„Julian, schau mal nach oben!“, rief Samira und deutete auf den Monitor.",
+          "„Da steht, dass der Nightjet heute von Gleis vierzehn abfährt, nicht von neun!“",
+          "„Bist du sicher?“, keuchte Julian, während er bereits den großen Riemen seines Gepäcks zurechtrückte.",
+          "„Ja, ganz sicher! Wenn wir uns jetzt beeilen, schaffen wir den Wechsel noch vor der Abfahrt.“",
+          "Unterwegs durch den langen Tunnel fragten sie einen Schaffner, der ihnen mit einem schnellen Handzeichen den direkten Weg zur Treppe wies.",
+          "Keine zwei Minuten später stiegen sie erleichtert in den blauen Schlafwagen ein, genau bevor sich die schweren Türen mit einem leisen Zischen schlossen."
+        ],
+        "en": "As Samira and Julian hurried through the Frankfurt station concourse with their two heavy backpacks, the display board suddenly showed a platform change. They had actually wanted to catch their night train to Vienna calmly, yet five minutes before departure yellow scrolling text flashed above platform nine. \"Julian, look up there!\" Samira called out and pointed at the monitor. \"It says the Nightjet departs from platform fourteen today, not nine!\" \"Are you sure?\" panted Julian while already adjusting the large strap of his luggage. \"Yes, completely sure! If we hurry now, we'll still make the switch before departure.\" Along the long underpass they asked a conductor, who pointed out the direct way to the stairs with a quick hand gesture. Less than two minutes later they stepped relieved into the blue sleeper car just before the heavy doors closed with a soft hiss."
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "In ihrem kleinen Abteil saß bereits ein freundlicher Mann Anfang sechzig, der sorgfältig eine karierte Thermoskanne auspackte.",
+          "„Guten Abend die Herrschaften! Kommen Sie nur herein, oben ist noch reichlich Platz für das Gepäck.“",
+          "„Vielen Dank!“, sagte Samira und hob ihren Rucksack in das breite Netz über der Tür.",
+          "„Wir hätten den Zug wegen der Durchsage fast verpasst — fahren Sie auch bis ganz nach Wien?“",
+          "„Ja, bis zum Hauptbahnhof“, antwortete der Mann mit einem weichen österreichischen Akzent.",
+          "„Ich heiße übrigens Anton und komme gerade von einer kleinen Bäckereimesse in Köln zurück.“",
+          "„Eine Bäckereimesse? Das klingt ja köstlich!“, lachte Julian, der sich sofort neben das dunkle Fenster setzte.",
+          "„Sie hätten meinen Koffer sehen sollen, bevor meine Kollegen mir die Hälfte der Zimtschnecken abgenommen haben“, scherzte Anton.",
+          "Binnen weniger Minuten entwickelte sich ein lebhaftes Gespräch, bei dem der Stress des Bahnhofs völlig vergessen war."
+        ],
+        "en": "In their small compartment a friendly man in his early sixties was already sitting and carefully unpacking a checkered thermos. \"Good evening, folks! Come right in, there is still plenty of space for luggage up top.\" \"Thank you very much!\" said Samira and lifted her backpack into the wide rack above the door. \"We almost missed the train because of the announcement — are you going all the way to Vienna too?\" \"Yes, to the main station,\" the man replied with a soft Austrian accent. \"My name is Anton, by the way, and I'm just coming back from a small bakery trade fair in Cologne.\" \"A bakery fair? That sounds delicious!\" laughed Julian, who immediately sat down beside the dark window. \"You should have seen my suitcase before my colleagues took half the cinnamon rolls off my hands,\" Anton joked. Within a few minutes a lively conversation developed in which the stress of the station was completely forgotten."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Während der Zug durch die stille Nacht entlang des Mains rollte, erzählte Anton von alten Wiener Rezepten, die in seiner Familie seit Generationen weitergegeben wurden.",
+          "Samira und Julian wiederum berichteten von ihren Plänen für die nächsten vier Tage, die sie größtenteils zu Fuß in der Altstadt verbringen wollten.",
+          "„Verraten Sie uns doch einen Geheimtipp, der nicht in jedem Reiseführer steht!“, bat Samira neugierig.",
+          "Anton überlegte kurz und kramte einen kleinen Bleistift sowie eine alte Serviette hervor.",
+          "„Also gut: Wenn alle Touristen in den großen Cafés im ersten Bezirk Schlange stehen, gehen Sie lieber frühmorgens in die kleine Konditorei hinter der Votivkirche.“",
+          "„Und was sollte man dort unbedingt probieren?“, hakte Julian nach.",
+          "„Frische Topfengolatschen, die noch warm aus dem Ofen kommen — dagegen kommt kein Souvenir der Welt an!“",
+          "Samira steckte die beschriftete Serviette sorgfältig in ihr Notizbuch, als hätte sie gerade eine wertvolle Schatzkarte erhalten."
+        ],
+        "en": "While the train rolled through the quiet night along the Main river, Anton told stories of old Viennese recipes that had been passed down in his family for generations. Samira and Julian in turn spoke about their plans for the next four days, which they wanted to spend mostly on foot in the old town. \"Do tell us an insider tip that isn't in every guidebook!\" Samira asked curiously. Anton thought briefly and rummaged out a small pencil as well as an old napkin. \"Alright then: while all the tourists stand in line at the grand cafés in the first district, you're better off going early in the morning to the small pastry shop behind the Votivkirche.\" \"And what should one definitely try there?\" Julian pressed. \"Fresh curd-cheese pastries that come still warm out of the oven — no souvenir in the world beats that!\" Samira tucked the written-on napkin carefully into her notebook as if she had just received a valuable treasure map."
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "Gegen elf Uhr schalteten sie das helle Deckenlicht aus und ließen nur noch das schwache blaue Nachtlicht brennen.",
+          "Das rhythmische Rattern der Schienen wirkte beruhigend, obwohl ein kurzes Gewitter bei Passau den Himmel für einige Minuten erhellte.",
+          "Als Samira gegen sechs Uhr wach wurde, glitt der Zug bereits an grünen Hügeln und kleinen Dörfern vorbei.",
+          "Anton saß schon angezogen da und hatte aus seiner Thermoskanne heißen Kaffee in drei kleine Becher gegossen.",
+          "„Guten Morgen, die Herrschaften! Die Donau liegt schon neben uns, in zwanzig Minuten laufen wir ein.“",
+          "„Das ist aber aufmerksam von Ihnen — danke für den Kaffee!“, sagte Samira verschlafen, aber glücklich.",
+          "„Kein Thema! Wer nachts gut reist, braucht morgens einen vernünftigen Start.“"
+        ],
+        "en": "Around eleven o'clock they switched off the bright ceiling light and left only the dim blue night light burning. The rhythmic clatter of the rails felt soothing, even though a brief thunderstorm near Passau lit up the sky for several minutes. When Samira woke up around six, the train was already gliding past green hills and small villages. Anton was already sitting dressed and had poured hot coffee from his thermos into three small cups. \"Good morning, folks! The Danube is already beside us; we pull in in twenty minutes.\" \"How thoughtful of you — thanks for the coffee!\" said Samira sleepily yet happily. \"No bother! Anyone who travels well at night needs a proper start in the morning.\""
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Auf dem Bahnsteig in Wien verabschiedeten sie sich herzlich mit einem kräftigen Händedruck von ihrem Reisebekannten.",
+          "„Falls Sie am Samstagvormittag wirklich bei meiner Cousine hinter der Kirche vorbeischauen, bestellen Sie ihr schöne Grüße von Anton!“",
+          "„Das machen wir auf jeden Fall“, versprach Julian lachend, während er die frische Morgenluft tief einatmete.",
+          "Schon eine Stunde später saßen die beiden tatsächlich mit zwei warmen Gebäckstücken auf einer sonnigen Bank und schauten dem erwachenden Straßenbahnverkehr zu.",
+          "Es stellte sich heraus, dass der knappe Sprint über Gleis vierzehn der beste Beginn gewesen war, den diese Reise hätte nehmen können."
+        ],
+        "en": "On the platform in Vienna they said a warm farewell to their travel acquaintance with a firm handshake. \"If you really stop by my cousin's place behind the church on Saturday morning, send her warm greetings from Anton!\" \"We'll definitely do that,\" Julian promised with a laugh while breathing in the crisp morning air deeply. Just an hour later the two were indeed sitting with two warm pastries on a sunny bench watching the waking tram traffic. It turned out that the tight sprint to platform fourteen had been the best beginning this trip could possibly have had."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Gleisänderung", "article": "die", "english": "platform change" },
+      { "german": "Abteil", "article": "das", "english": "train compartment" },
+      { "german": "Geheimtipp", "article": "der", "english": "insider tip" },
+      { "german": "Bahnsteig", "article": "der", "english": "platform" },
+      { "german": "Empfehlung", "article": "die", "english": "recommendation" }
+    ],
+    "idioms": [
+      { "phraseDe": "Schlange stehen", "meaningEn": "to stand in line / queue", "note": "Standard everyday expression." },
+      { "phraseDe": "Kein Thema!", "meaningEn": "No worries / No problem at all!", "note": "Relaxed conversational German." },
+      { "phraseDe": "gegen etwas nicht ankommen", "meaningEn": "nothing can beat / compete with something", "note": "Common evaluative idiom." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Warum mussten Samira und Julian in Frankfurt plötzlich rennen?",
+        "options": [
+          "Der Nachtzug fuhr von Gleis 14 statt von Gleis 9 ab",
+          "Sie hatten ihre Koffer im Taxi vergessen",
+          "Die Bahnhofshalle wurde geschlossen"
+        ],
+        "answer": "Der Nachtzug fuhr von Gleis 14 statt von Gleis 9 ab",
+        "explanation": "Five minutes before departure, the board announced a platform change from 9 to 14."
+      },
+      {
+        "id": "q2",
+        "prompt": "Welchen Geheimtipp gab Anton den beiden für Wien?",
+        "options": [
+          "Frühmorgens in eine kleine Konditorei hinter der Votivkirche zu gehen",
+          "Nur im ersten Bezirk Souvenirs zu kaufen",
+          "Am Abend ein Taxi zum Schloss zu nehmen"
+        ],
+        "answer": "Frühmorgens in eine kleine Konditorei hinter der Votivkirche zu gehen",
+        "explanation": "Anton recommended avoiding long tourist lines and visiting his cousin's pastry shop behind Votivkirche for warm Topfengolatschen."
+      },
+      {
+        "id": "q3",
+        "prompt": "Was tat Anton am nächsten Morgen kurz vor der Ankunft?",
+        "options": [
+          "Er schenkte allen heißen Kaffee aus seiner Thermoskanne ein",
+          "Er stieg bereits in Passau aus",
+          "Er kaufte drei Fahrkarten für die Straßenbahn"
+        ],
+        "answer": "Er schenkte allen heißen Kaffee aus seiner Thermoskanne ein",
+        "explanation": "Paragraph 4 describes Anton pouring hot coffee into three small cups twenty minutes before arriving in Vienna."
+      }
+    ]
+  }
+]

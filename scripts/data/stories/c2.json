@@ -1,0 +1,269 @@
+[
+  {
+    "id": "story-c2-gedaechtnis-der-sprache",
+    "title": "Vom Verschwinden der Präzision in der digitalen Eile",
+    "cefr": "C2",
+    "genre": "Science & Research Essays",
+    "wordCount": 1495,
+    "readingMinutes": 11,
+    "dialogueRatio": 0.14,
+    "summaryEn": "A C2 linguistic essay analyzing how algorithmic brevity reshapes written German, balancing Nominalstil precision with pragmatic modal particles.",
+    "source": "builtin",
+    "wordGlosses": {
+      "begrifflichkeit": "terminology / conceptual precision",
+      "verdichtung": "condensation",
+      "nuance": "nuance",
+      "leserschaft": "readership",
+      "gedankengang": "train of thought",
+      "flüchtigkeit": "fleetingness / hastiness",
+      "sprachgefühl": "linguistic intuition",
+      "auseinandersetzung": "critical engagement",
+      "kennzeichnung": "characterization",
+      "erkenntnisgewinn": "gain in insight",
+      "unmittelbarkeit": "immediacy",
+      "entfaltung": "unfolding / development"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Die gegenwärtige Debatte über den Sprachwandel unter dem Vorzeichen permanenter digitaler Erreichbarkeit leidet nicht selten unter einer bemerkenswerten Einseitigkeit.",
+          "Während kulturpessimistische Stimmen mit Vorliebe den drohenden Verfall syntaktischer Komplexität beklagen, preisen technikaffine Kommentatoren genau jene lakonische Knappheit, die im Sekundentakt über Bildschirme flimmert.",
+          "Beide Sichtweisen greifen indessen zu kurz, sofern sie übersehen, dass sich schriftliche Kommunikation keineswegs bloß verkürzt, sondern strukturell umlagert.",
+          "Unter dem Druck algorithmisch belohnter Sofortverständlichkeit gerät zwar der mehrgliedrige Nebensatz mit sorgfältig abgestufter Konzession zunehmend unter Rechtfertigungsdruck.",
+          "Gleichwohl entstehen im alltäglichen Austausch neuartige Mischformen aus mündlicher Spontaneität und schriftlicher Fixierung, die eigenen pragmatischen Regeln gehorchen.",
+          "Wer dieses Spannungsfeld angemessen erfassen möchte, tut gut daran, zunächst zwischen bloßer Oberflächlichkeit und funktionaler Verdichtung zu unterscheiden."
+        ],
+        "en": "The current debate on language change under the banner of permanent digital availability not infrequently suffers from a remarkable one-sidedness. While culturally pessimistic voices fondly lament the looming decline of syntactic complexity, tech-savvy commentators praise precisely that laconic brevity that flickers across screens by the second. Both perspectives fall short, however, insofar as they overlook that written communication by no means merely shortens, but structurally realigns. Under the pressure of algorithmically rewarded instant comprehensibility, the multi-clause subordinate sentence with carefully graded concession indeed comes under growing pressure to justify itself. Even so, novel hybrid forms of oral spontaneity and written permanence emerge in everyday exchange, obeying pragmatic rules of their own. Anyone wishing to grasp this field of tension adequately does well to distinguish first between mere superficiality and functional condensation."
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Ein aufschlussreicher Prüfstein für diese Verschiebung ist der Umgang mit Abtönungspartikeln, jenen unscheinbaren Wörtern wie ‚doch‘, ‚ja‘, ‚halt‘ oder ‚eben‘, die im Deutschen beiläufig ganze Beziehungsgeflechte markieren.",
+          "In gedruckten Leitartikeln galten derartige Partikeln lange als zu kolloquial, da man vermeintliche Objektivität durch den Rückzug hinter unpersönliche Passivkonstruktionen und einen straffen Nominalstil zu wahren suchte.",
+          "Gerade im geschriebenen Kurzaustausch hingegen übernehmen genau diese Partikeln plötzlich eine unersetzliche Schutzfunktion gegen Missverständnisse.",
+          "Ohne ein abfederndes ‚mal‘ oder ein einlenkendes ‚wohl‘ wirkt eine sachlich gemeinte Rückfrage auf dem Display rasch schroff oder gar vorwurfsvoll.",
+          "Man möchte meinen, die Sprache habe sich auf diesem Weg heimlich das zurückgeholt, was ihr die stumme Tastatur an Tonfall genommen hat.",
+          "Somit erweist sich der scheinbare Verzicht auf schmückendes Beiwerk bei näherem Hinsehen als eine erstaunlich feine Verlagerung sozialer Signalwirkung."
+        ],
+        "en": "An illuminating touchstone for this shift is the handling of modal particles — those inconspicuous words such as 'doch,' 'ja,' 'halt,' or 'eben' that casually mark entire webs of social relation in German. In printed editorials such particles were long considered too colloquial, since writers sought to preserve putative objectivity by retreating behind impersonal passive constructions and a taut nominal style. Precisely in brief written exchange, by contrast, those very particles suddenly assume an irreplaceable protective function against misunderstandings. Without a softening 'mal' or a conciliatory 'wohl,' an objectively intended follow-up question on a screen quickly comes across as brusque or even reproachful. One is tempted to think language has covertly reclaimed in this way what the silent keyboard took away from it in tone of voice. Thus the apparent abandonment of ornamental flourish proves on closer inspection to be an astonishingly subtle shift in social signaling."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Anders verhält es sich freilich dort, wo komplexe Sachverhalte — etwa in der Wissenschaft, der Rechtsprechung oder der öffentlichen Verwaltung — zwingend nach begrifflicher Trennschärfe verlangen.",
+          "In diesen Domänen ist die syntaktische Ausdifferenzierung kein Selbstzweck, sondern ein unverzichtbares Erkenntnisinstrument.",
+          "Erst durch die gezielte Gegenüberstellung von Kausal-, Konditional- und Konzessivverhältnissen lässt sich überhaupt präzise bestimmen, ob ein Befund eine notwendige Voraussetzung oder bloß eine begünstigende Randbedingung darstellt.",
+          "Wird ein solcher Gedankengang zugunsten gefälliger Aufzählungspunkte zerschlagen, geht nicht allein rhetorische Eleganz verloren, sondern vor allem das logische Scharnier zwischen Beleg und Folgerung.",
+          "Bei einem Podiumsgespräch in Leipzig brachte die Sprachwissenschaftlerin Prof. Eva Lindner diesen Verlust auf eine einprägsame Formel.",
+          "„Man kann einen komplexen Befund durchaus in drei knappe Kernaussagen zerlegen“, gab sie zu bedenken, „nur darf man sich halt nicht einbilden, dass der Leser die fehlenden Zwischenschritte von selbst mitdenkt.“"
+        ],
+        "en": "Matters stand differently, to be sure, wherever complex states of affairs — for instance in science, jurisprudence, or public administration — imperatively demand conceptual precision. In those domains syntactic differentiation is no end in itself, but an indispensable instrument of cognition. Only through the deliberate juxtaposition of causal, conditional, and concessive relations can one even determine precisely whether a finding constitutes a necessary precondition or merely a conducive boundary condition. If such a train of thought is shattered in favor of pleasing bullet points, not only rhetorical elegance is lost, but above all the logical hinge between evidence and inference. At a panel discussion in Leipzig, linguist Prof. Eva Lindner distilled this loss into a memorable formula. \"One can certainly break down a complex finding into three crisp takeaways,\" she cautioned, \"only one really shouldn't kid oneself that the reader supplies the missing intermediate steps automatically.\""
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "In derselben Diskussion wandte der Redakteur Lukas Wendt ein, klassische Fachprosa habe sich über lange Zeit hinweg ihrerseits durch überladene Schachtelsätze von der allgemeinen Leserschaft abgeschottet.",
+          "„Ist die Rückkehr zu kürzeren Sätzen nicht eher eine längst überfällige Demokratisierung des Wissens?“, fragte er provokant in den Saal.",
+          "Lindner widersprach dieser Diagnose nicht rundweg, differenzierte jedoch beharrlich zwischen Klarheit und Simplifizierung.",
+          "Klarheit entstehe durch präzise Verben, eindeutige Bezüge und einen ruhigen Aufbau vom Bekannten zum Neuen — Eigenschaften, die sowohl einem kurzen Essay als auch einer zweihundertseitigen Monografie gut anstehen.",
+          "Simplifizierung hingegen opfere genau jene Einschränkungen, ohne die eine Aussage faktisch falsch wird: das vorsichtige ‚unter bestimmten Umständen‘, das einschränkende ‚vorbehaltlich weiterer Daten‘ oder das epistemische ‚dürfte‘.",
+          "In einer Medienlandschaft, in der Zuspitzung Aufmerksamkeit garantiert, erscheint Nuance eben leicht als Zaudern."
+        ],
+        "en": "In the same discussion, editor Lukas Wendt objected that classical academic prose had for a long time sealed itself off from the general readership through overloaded nested sentences. \"Isn't the return to shorter sentences rather a long-overdue democratization of knowledge?\" he asked provocatively into the hall. Lindner did not contradict this diagnosis outright, yet persistently differentiated between clarity and oversimplification. Clarity arises from precise verbs, unambiguous references, and a calm progression from the known to the new — qualities that suit a short essay just as well as a two-hundred-page monograph. Oversimplification, by contrast, sacrifices precisely those qualifiers without which a statement becomes factually false: the cautious 'under certain circumstances,' the limiting 'subject to further data,' or the epistemic 'ought to / is likely to.' In a media landscape where polarization guarantees attention, nuance easily appears as hesitation."
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Was folgt nun für Lehrende und Lernende einer Sprache, die zwischen beiden Welten souverän navigieren möchten?",
+          "Erstens bedarf es eines geschulten Bewusstseins dafür, dass Sprachkompetenz heute weniger im starren Beherrschen eines einzigen Bildungsideals liegt als in der bewussten Registerwahl.",
+          "Wer sowohl die unmittelbare Lebendigkeit eines spontanen Einwurfs als auch die kühle Architektur eines sauber begründeten Arguments beherrscht, gewinnt an intellektueller Freiheit.",
+          "Zweitens lohnt sich gerade beim Lesen längerer Sachtexte die bewusste Entschleunigung: das geduldige Nachvollziehen einer vorangestellten Partizipialgruppe oder die Frage, weshalb ein Autor ein bestimmtes Verb durch ein abstraktes Substantiv ersetzt hat.",
+          "Denn hinter jeder sprachlichen Entscheidung verbirgt sich eine Haltung zur Welt — sei es das Bedürfnis nach rascher Nähe oder der Wille zur behutsamen Genauigkeit.",
+          "Wer beide Register zu lesen und zu sprechen vermag, lässt sich von der digitalen Eile nicht treiben, sondern nutzt deren Tempo dort, wo es dient, und verweigert sich ihr dort, wo Nachdenken Zeit braucht."
+        ],
+        "en": "What follows, then, for teachers and learners of a language who wish to navigate confidently between both worlds? First, it calls for trained awareness that linguistic competence today lies less in rigidly mastering a single educational ideal than in deliberate register choice. Anyone who commands both the immediate vitality of a spontaneous interjection and the cool architecture of a cleanly reasoned argument gains intellectual freedom. Second, especially when reading longer non-fiction texts, deliberate deceleration pays off: patiently tracing a preposed participial phrase or asking why an author replaced a given verb with an abstract noun. Because behind every linguistic decision hides a stance toward the world — be it the need for swift closeness or the will toward careful exactitude. Whoever is able to read and speak both registers refuses to be swept along by digital haste, instead harnessing its speed where it serves and withholding compliance where reflection requires time."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Trennschärfe", "article": "die", "english": "conceptual sharpness / discriminative power" },
+      { "german": "Schachtelsatz", "article": "der", "english": "nested / labyrinthine sentence" },
+      { "german": "Zuspitzung", "article": "die", "english": "sharpening / polarization" },
+      { "german": "Registerwahl", "article": "die", "english": "choice of linguistic register" },
+      { "german": "Entschleunigung", "article": "die", "english": "deceleration / slowing down" }
+    ],
+    "idioms": [
+      { "phraseDe": "zu kurz greifen", "meaningEn": "to fall short / be too narrow an explanation", "note": "Standard C1/C2 academic critique verb." },
+      { "phraseDe": "kein Selbstzweck sein", "meaningEn": "not to be an end in itself", "note": "Classic essay/argumentation collocation." },
+      { "phraseDe": "gut daran tun, zu ...", "meaningEn": "to do well to ... / be well advised to ...", "note": "Elevated persuasive construction." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Welche Funktion übernehmen Modalpartikeln laut Absatz 2 im digitalen Kurzaustausch?",
+        "options": [
+          "Sie federn Aussagen ab und schützen vor Missverständnissen oder schroffem Tonfall",
+          "Sie machen Sätze länger für den Druck",
+          "Sie ersetzen sämtliche Verben in der Fachprosa"
+        ],
+        "answer": "Sie federn Aussagen ab und schützen vor Missverständnissen oder schroffem Tonfall",
+        "explanation": "Paragraph 2 shows particles like 'mal' or 'wohl' restore tonal nuance lost in silent typed messages."
+      },
+      {
+        "id": "q2",
+        "prompt": "Wie grenzt Prof. Lindner Klarheit von Simplifizierung ab?",
+        "options": [
+          "Klarheit nutzt präzise Verben und Bezüge, während Simplifizierung notwendige Einschränkungen streicht",
+          "Klarheit vermeidet jede Form von Argumentation",
+          "Simplifizierung ist ausschließlich in Büchern erlaubt"
+        ],
+        "answer": "Klarheit nutzt präzise Verben und Bezüge, während Simplifizierung notwendige Einschränkungen streicht",
+        "explanation": "Paragraph 4 distinguishes clarity from oversimplification, which drops epistemic and conditional qualifiers."
+      },
+      {
+        "id": "q3",
+        "prompt": "Worin liegt nach dem Schlussabsatz heute besondere Sprachkompetenz?",
+        "options": [
+          "In der souveränen, bewussten Wahl zwischen verschiedenen Registern je nach Situation",
+          "Im Verzicht auf jegliche Partizipialkonstruktionen",
+          "Im ausschließlichen Schreiben sehr langer Romane"
+        ],
+        "answer": "In der souveränen, bewussten Wahl zwischen verschiedenen Registern je nach Situation",
+        "explanation": "The conclusion emphasizes intentional register choice between spontaneous immediacy and precise structured prose."
+      }
+    ]
+  },
+  {
+    "id": "story-c2-buero-protokoll-satire",
+    "title": "Zur Optimierung der Kaffeepausen-Effizienz",
+    "cefr": "C2",
+    "genre": "Humor",
+    "wordCount": 1485,
+    "readingMinutes": 11,
+    "dialogueRatio": 0.16,
+    "summaryEn": "A witty C2 corporate satire written in deadpan bureaucratic Nominalstil as a newly appointed efficiency taskforce tries—and hilariously fails—to regulate an office's coffee machine.",
+    "source": "builtin",
+    "wordGlosses": {
+      "rundschreiben": "circular memo",
+      "optimierung": "optimization",
+      "verordnung": "regulation / ordinance",
+      "belegschaft": "workforce",
+      "widerstand": "resistance",
+      "ironie": "irony",
+      "effizienzsteigerung": "efficiency increase",
+      "unmut": "displeasure",
+      "sorgfaltspflicht": "duty of care",
+      "ausnahmefall": "exceptional case",
+      "zufriedenheit": "satisfaction",
+      "ernüchterung": "disillusionment"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Alles begann an jenem ansonsten unauffälligen Dienstagvormittag mit der Versendung eines siebenseitigen Grundsatzpapiers unter dem verheißungsvollen Betreff ‚Neuausrichtung der betrieblichen Mikropausen-Kultur‘.",
+          "Darin legte die erst kürzlich eingesetzte Stabsstelle für Ablauforganisation mit beeindruckender mathematischer Akribie dar, dass durch unkoordinierte Aufenthalte vor dem Vollautomaten im zweiten Obergeschoss jährlich rund vierhundertzwanzig Nettoarbeitsstunden ‚diffus versickerten‘.",
+          "Zwar räumte der Verfasser — ein junger Berater namens Julian Krenn, der seinen grünen Smoothie stets im Laufschritt zu trinken pflegte — einleitend ein, informelle Begegnungen besäßen grundsätzlich einen gewissen sozialen Bindungswert.",
+          "Indessen müsse angesichts verschärfter Wettbewerbsbedingungen nunmehr eine Verlagerung von der spontanen Plauderei hin zu einer ‚ergebnisorientierten Kurzregeneration‘ erfolgen.",
+          "Konkret sah das Papier die Einführung verbindlicher Dreiminuten-Zeitfenster pro Abteilung, die Deaktivierung der Milchaufschäum-Düse vor elf Uhr sowie ein strenges Verbot nicht-projektbezogener Gespräche im Umkreis von fünf Metern um die Maschine vor.",
+          "Was auf dem Papier wie ein Meisterstück schlanker Prozesssteuerung aussah, stieß in der Teeküche binnen weniger Minuten auf eine Mischung aus fassungslosem Schweigen und trockenem Spott."
+        ],
+        "en": "It all began on that otherwise unremarkable Tuesday morning with the dispatch of a seven-page policy paper under the promising subject line 'Realignment of Corporate Micro-Break Culture.' In it, the newly established Staff Unit for Workflow Organization demonstrated with impressive mathematical meticulousness that due to uncoordinated lingering in front of the fully automatic coffee machine on the second floor, roughly four hundred and twenty net working hours 'diffusely seeped away' each year. Admittedly, the author — a young consultant named Julian Krenn, who routinely drank his green smoothie at a brisk trot — conceded by way of introduction that informal encounters possessed in principle a certain social bonding value. Nevertheless, in view of tightened competitive conditions, a shift from spontaneous chatter toward 'results-oriented brief regeneration' now had to take place. Specifically, the paper envisioned introducing binding three-minute time slots per department, deactivating the milk-frothing nozzle prior to eleven o'clock, and strictly prohibiting non-project-related conversations within a five-meter radius of the machine. What looked on paper like a masterpiece of lean process steering met within minutes in the kitchenette with a mixture of stunned silence and dry mockery."
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Bereits am darauffolgenden Mittwochmorgen manifestierte sich die neue Ordnung durch einen akribisch laminierten Ablaufplan neben den Kaffeebechern.",
+          "Dort stand unter Punkt 3c schwarz auf weiß zu lesen, dass bei Überschreitung der vorgesehenen Entnahmezeit von hundertachtzig Sekunden eine selbstständige Meldung an die eigene Teamleitung wünschenswert sei.",
+          "Die Buchhaltung reagierte auf diese Maßgabe erwartungsgemäß mit jener stillen Gründlichkeit, für die sie seit Jahrzehnten ebenso gefürchtet wie bewundert wurde.",
+          "Pünktlich um 09:12 Uhr betraten fünf Sachbearbeiter geschlossen die Küche, führten exakt gestoppte Espressobezüge durch und tauschten dabei mit ausdruckslosen Mienen ausschließlich Kennzahlen des Quartalsabschlusses aus.",
+          "„Wunderbar“, raunte Abteilungsleiterin Frau Brandt ihrem Kollegen zu, nachdem sie demonstrativ auf ihre Stoppuhr geblickt hatte. „Ich habe soeben sieben Sekunden unterhalb unseres Solls abgeschlossen — da bleibt ja glatt Raum für einen spontanen Blick aus dem Fenster.“",
+          "Der arme Praktikant, der versehentlich nach dem Wetter gefragt hatte, wurde sogleich höflich, doch bestimmt auf die Einhaltung der thematischen Richtlinie hingewiesen."
+        ],
+        "en": "Already by the following Wednesday morning, the new order manifested itself through a meticulously laminated schedule beside the coffee mugs. There under Item 3c one could read in black and white that upon exceeding the allotted extraction time of one hundred and eighty seconds, voluntary self-reporting to one's team lead was desirable. Accounting reacted to this directive as expected with that quiet thoroughness for which it had been both feared and admired for decades. Punctually at 09:12, five clerks entered the kitchen in formation, executed precisely timed espresso pulls, and with deadpan expressions exchanged exclusively key figures from the quarterly closing. \"Splendid,\" department head Frau Brandt murmured to her colleague after glancing demonstratively at her stopwatch. \"I just finished seven seconds below our target — why, that positively leaves room for a spontaneous glance out the window.\" The poor intern, who had accidentally asked about the weather, was immediately reminded politely yet firmly to observe the topical guideline."
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Nach knapp einer Woche unter diesem Regiment traten indes unvorhergesehene Nebenwirkungen zutage, die in keinem Effizienzmodell berücksichtigt worden waren.",
+          "Da man am Kaffeeautomaten kein Wort mehr über defekte Drucker, klemmende Genehmigungen oder kleinere Softwareprobleme wechseln durfte, verlagerte sich jede noch so banale Rückfrage in förmliche halbstündige Kalendereinladungen.",
+          "Binnen zehn Tagen explodierte die Zahl interner Besprechungen um fast siebzig Prozent, weil plötzlich niemand mehr wagte, eine zweiminütige Abstimmung stehend mit einer Tasse Filterkaffee zu erledigen.",
+          "Selbst für den simplen Austausch eines fehlenden Zugangsdatums beraumte die Entwicklungsabteilung fortan eine ‚Bilaterale Klärungs-Videokonferenz‘ mit anschließender Protokollierung an.",
+          "Infolgedessen sanken nicht nur die tatsächlichen Projektstunden drastisch ab, sondern auch die Verfügbarkeit der Konferenzräume fiel unter ein kritisches Maß.",
+          "Julian Krenn beobachtete diese Entwicklung zunächst mit ungläubigem Stirnrunzeln und vermutete offenbar noch immer eine bloße Anlaufschwierigkeit der Belegschaft."
+        ],
+        "en": "After barely a week under this regime, however, unforeseen side effects came to light that had not been factored into any efficiency model. Since one was no longer permitted to exchange a single word at the coffee maker about broken printers, stuck approvals, or minor software glitches, even the most trivial follow-up query shifted into formal half-hour calendar invitations. Within ten days the number of internal meetings exploded by nearly seventy percent, because suddenly nobody dared settle a two-minute alignment standing up with a cup of filter coffee. Even for the simple exchange of a missing login detail, the development department henceforth scheduled a 'Bilateral Clarification Video Conference' complete with subsequent minutes. Consequently, not only did actual project hours drop drastically, but conference-room availability also fell below a critical threshold. Julian Krenn watched this development at first with an incredulous frown and evidently still suspected merely a teething problem among the staff."
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "Die Wende wurde schließlich nicht etwa durch offenen Protest, sondern durch eine unvergessliche Vorstandssitzung am Monatsende eingeleitet.",
+          "Als der Vorstandsvorsitzende Herr Lindner die dramatisch eingebrochenen Produktivitätszahlen der Entwicklungs- und Rechtsabteilung zur Sprache brachte, meldete sich die Betriebsrätin mit einer bemerkenswert trockenen Bestandsaufnahme zu Wort.",
+          "Sie legte lediglich zwei Diagramme nebeneinander: die Einsparung von zwölf Minuten Kaffeeküchen-Standzeit pro Tag sowie die Neuanschaffung von vierhundert Stunden Meeting-Zeit wegen ausgebliebener Flurgespräche.",
+          "Im Sitzungssaal herrschte für mehrere Sekunden jene eisige Stille, in der selbst das Summen des Beamers unangenehm laut wirkt.",
+          "„Verstehe ich Sie recht, Herr Krenn“, fragte der Vorstandschef schließlich mit gefährlich ruhiger Stimme, „dass unser Unternehmen seine Mitarbeiter nun offiziell dafür bezahlt, einander wegen einer Milchschaumsperre schriftlich einzuladen?“",
+          "Krenn schluckte hörbar, rückte seine rahmenlose Brille zurecht und räumte ein, man habe die ‚informelle Informationsdiffusion‘ im ursprünglichen Rechenmodell wohl geringfügig unterschätzt."
+        ],
+        "en": "The turnaround was finally initiated not by open protest, but through an unforgettable executive board meeting at month's end. When CEO Herr Lindner brought up the dramatically slumped productivity figures in development and legal, the works council representative spoke up with a remarkably dry stocktaking. She merely laid two charts side by side: the saving of twelve minutes of kitchenette standing time per day versus the newly created four hundred hours of meeting time caused by absent hallway conversations. In the boardroom there reigned for several seconds that icy silence in which even the hum of the projector sounds uncomfortably loud. \"Do I understand you correctly, Herr Krenn,\" the CEO finally asked in a dangerously calm voice, \"that our company now officially pays its employees to send each other written calendar invites on account of a milk-foam ban?\" Krenn swallowed audibly, adjusted his rimless glasses, and conceded that 'informal information diffusion' had presumably been slightly underestimated in the original calculation model."
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Bereits am nächsten Morgen hing anstelle des laminierten Zeitplans ein schlichter handschriftlicher Zettel über dem Bohnenbehälter.",
+          "Darauf stand ohne weitere Fußnoten oder Unterpunkte nur ein einziger Satz: ‚Die Milchaufschäum-Düse ist ab sofort wieder ganztägig freigegeben — gute Ideen entstehen bekanntlich selten im Alleingang.‘",
+          "Kaum hatte die Nachricht die Runde gemacht, füllte sich die Teeküche wieder mit jenem vertrauten Summen leiser Gespräche, in denen binnen neunzig Sekunden drei Missverständnisse geklärt und zwei Fehlerquellen abgestellt wurden.",
+          "Selbst Julian Krenn erschien gegen zehn Uhr mit einem Porzellanbecher statt seines gewohnten Plastikshakers, zögerte einen Augenblick und ließ sich schweigend eine großzügige Haube Cappuccino-Schaum zapfen.",
+          "Man munkelt sogar, er habe am selben Nachmittag sein siebenseitiges Grundsatzpapier stillschweigend in den internen Ordner ‚Lehrreiche Irrtümer‘ verschoben — selbstverständlich unter strikter Einhaltung der betrieblichen Archivierungsfrist."
+        ],
+        "en": "By the very next morning, in place of the laminated timetable, a plain handwritten note hung above the bean hopper. Written on it without further footnotes or sub-items was just a single sentence: 'The milk-frothing nozzle is hereby re-enabled all day effective immediately — as is well known, good ideas rarely emerge in solo isolation.' Scarcely had the message made the rounds than the kitchenette filled once more with that familiar hum of quiet conversations in which within ninety seconds three misunderstandings were cleared up and two sources of error resolved. Even Julian Krenn appeared around ten o'clock with a porcelain mug instead of his usual plastic shaker, hesitated a moment, and silently let himself pour a generous cap of cappuccino foam. Rumor even has it he quietly moved his seven-page policy paper that same afternoon into the internal folder 'Instructive Errors' — naturally in strict compliance with corporate archiving retention rules."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Akribie", "article": "die", "english": "meticulousness / scrupulousness" },
+      { "german": "Stabsstelle", "article": "die", "english": "staff unit (corporate/government)" },
+      { "german": "Maßgabe", "article": "die", "english": "directive / stipulation" },
+      { "german": "Bestandsaufnahme", "article": "die", "english": "stocktaking / status assessment" },
+      { "german": "Archivierungsfrist", "article": "die", "english": "archiving retention period" }
+    ],
+    "idioms": [
+      { "phraseDe": "schwarz auf weiß stehen", "meaningEn": "to be down in black and white", "note": "Classic emphatic phrase for written rules." },
+      { "phraseDe": "etwas zur Sprache bringen", "meaningEn": "to bring something up (for discussion)", "note": "Essential C1/C2 Nomen-Verb-Verbindung." },
+      { "phraseDe": "Man munkelt, dass ...", "meaningEn": "Rumor has it that ...", "note": "Idiomatic narrative/satirical opener." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Welchen unerwarteten Effekt hatte das Verbot privater Gespräche an der Kaffeemaschine?",
+        "options": [
+          "Die Zahl interner Besprechungen stieg um fast 70 Prozent, weil jede Kleinigkeit im Kalender landete",
+          "Alle Mitarbeiter tranken fortan nur noch Tee zu Hause",
+          "Der Stromverbrauch des Gebäudes sank um die Hälfte"
+        ],
+        "answer": "Die Zahl interner Besprechungen stieg um fast 70 Prozent, weil jede Kleinigkeit im Kalender landete",
+        "explanation": "Banning quick two-minute kitchen chats forced trivial coordination into 30-minute formal meetings."
+      },
+      {
+        "id": "q2",
+        "prompt": "Wie stellte die Betriebsrätin das Scheitern des Modells im Vorstand dar?",
+        "options": [
+          "Sie stellte 12 gesparte Minuten pro Tag 400 neu entstandenen Meeting-Stunden gegenüber",
+          "Sie organisierte einen mehrtägigen Streik",
+          "Sie warf das Grundsatzpapier in den Papierkorb"
+        ],
+        "answer": "Sie stellte 12 gesparte Minuten pro Tag 400 neu entstandenen Meeting-Stunden gegenüber",
+        "explanation": "Her dry two-chart comparison exposed the net loss of productive time."
+      },
+      {
+        "id": "q3",
+        "prompt": "Wohin soll Julian Krenn sein Grundsatzpapier am Ende verschoben haben?",
+        "options": [
+          "In den internen Ordner ‚Lehrreiche Irrtümer‘",
+          "Auf das Schwarze Brett im Erdgeschoss",
+          "In den Geschäftsbericht des Jahres"
+        ],
+        "answer": "In den internen Ordner ‚Lehrreiche Irrtümer‘",
+        "explanation": "The final sentence jokingly notes he archived it under 'Instructive Errors'."
+      }
+    ]
+  }
+]

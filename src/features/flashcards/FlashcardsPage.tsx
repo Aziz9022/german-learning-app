@@ -96,7 +96,7 @@ export function FlashcardsPage() {
   } = useAppState();
   const [searchParams] = useSearchParams();
 
-  const [vocab, setVocab] = useState<VocabItem[]>([]);
+  const [baseVocab, setBaseVocab] = useState<VocabItem[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -141,7 +141,7 @@ export function FlashcardsPage() {
     setErrorMsg(null);
     loadVocab()
       .then((data) => {
-        setVocab(data);
+        setBaseVocab(data);
         setStatus('ready');
       })
       .catch((err: unknown) => {
@@ -153,6 +153,12 @@ export function FlashcardsPage() {
   useEffect(() => {
     fetchDeckData();
   }, [fetchDeckData]);
+
+  const vocab = useMemo(() => {
+    const existingIds = new Set(baseVocab.map((v) => v.id));
+    const extras = (state.customVocab ?? []).filter((v) => !existingIds.has(v.id));
+    return [...extras, ...baseVocab];
+  }, [baseVocab, state.customVocab]);
 
   const todayKey = getUtcDateKey();
   const reviewedTodayIds = useMemo(

@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  BookOpenText,
   Compass,
   EyeOff,
   Flame,
@@ -49,6 +50,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/courses', label: 'Courses', shortLabel: 'Courses', icon: Compass, mobilePrimary: true },
   { to: '/flashcards', label: 'Flashcards', shortLabel: 'Cards', icon: Layers, mobilePrimary: true },
   { to: '/grammar', label: 'Grammar Lab', shortLabel: 'Grammar', icon: BookOpen, mobilePrimary: true },
+  { to: '/stories', label: 'Stories', shortLabel: 'Stories', icon: BookOpenText },
   { to: '/quizzes', label: 'Quizzes', shortLabel: 'Quizzes', icon: HelpCircle },
   { to: '/dictionary', label: 'Dictionary', shortLabel: 'Dict', icon: Search },
   { to: '/practice', label: 'Tutor & STT', shortLabel: 'Tutor', icon: MessageSquare },

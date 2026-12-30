@@ -15,6 +15,7 @@ import type {
   UserSettings,
   UserStats,
 } from '../types/appState';
+import type { VocabItem } from '../types/content';
 
 interface AppStateContextValue {
   state: AppState;
@@ -29,6 +30,7 @@ interface AppStateContextValue {
     prevReviewedIds: string[],
   ) => void;
   toggleStarVocab: (vocabId: string) => void;
+  saveCustomFlashcard: (item: VocabItem) => void;
   reshuffleFlashcards: () => void;
   toggleLessonCompleted: (lessonId: string) => void;
   toggleBookmark: (lessonId: string) => void;
@@ -157,6 +159,29 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const saveCustomFlashcard = useCallback((item: VocabItem) => {
+    setState((prev) => {
+      const existingCustom = prev.customVocab ?? [];
+      const alreadyCustom = existingCustom.some(
+        (v) => v.id === item.id || v.german.toLowerCase() === item.german.toLowerCase(),
+      );
+      const matchedId = alreadyCustom
+        ? (existingCustom.find(
+            (v) => v.id === item.id || v.german.toLowerCase() === item.german.toLowerCase(),
+          )?.id ?? item.id)
+        : item.id;
+      const customVocab = alreadyCustom ? existingCustom : [item, ...existingCustom];
+      const starredVocabIds = prev.starredVocabIds.includes(matchedId)
+        ? prev.starredVocabIds
+        : [...prev.starredVocabIds, matchedId];
+      return {
+        ...prev,
+        customVocab,
+        starredVocabIds,
+      };
+    });
+  }, []);
+
   const reshuffleFlashcards = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -239,6 +264,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       recordFlashcardReview,
       undoFlashcardReview,
       toggleStarVocab,
+      saveCustomFlashcard,
       reshuffleFlashcards,
       toggleLessonCompleted,
       toggleBookmark,
@@ -254,6 +280,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       recordFlashcardReview,
       undoFlashcardReview,
       toggleStarVocab,
+      saveCustomFlashcard,
       reshuffleFlashcards,
       toggleLessonCompleted,
       toggleBookmark,

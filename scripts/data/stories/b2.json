@@ -1,0 +1,284 @@
+[
+  {
+    "id": "story-b2-akte-im-archiv",
+    "title": "Der fehlende Bericht im Stadtarchiv",
+    "cefr": "B2",
+    "genre": "Mystery & Thriller",
+    "wordCount": 1155,
+    "readingMinutes": 8,
+    "dialogueRatio": 0.45,
+    "summaryEn": "Historian Dr. Tobias Richter discovers that a crucial 1924 engineering dossier has been quietly removed from the municipal archive, pulling archivist Elena into a tense after-hours trace.",
+    "source": "builtin",
+    "wordGlosses": {
+      "stadtarchiv": "municipal archive",
+      "akte": "file / dossier",
+      "unterschrift": "signature",
+      "aufmerksamkeit": "attention",
+      "beweis": "proof / evidence",
+      "entscheidung": "decision",
+      "zusammenhang": "context / connection",
+      "vermutung": "assumption / suspicion",
+      "auffällig": "conspicuous / striking",
+      "bauplan": "blueprint",
+      "stempel": "stamp",
+      "vorsicht": "caution"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "Im Untergeschoss des alten Stadtarchivs herrschte normalerweise jene trockene Stille, die nur vom Rascheln alter Pergamentordner unterbrochen wird.",
+          "An diesem regnerischen Donnerstagnachmittag jedoch stimmte etwas mit dem Katalogsystem ganz und gar nicht.",
+          "Der Historiker Tobias Richter hatte bereits vor zwei Wochen einen Antrag auf Einsicht in die Bauakten der alten Elbbrücke von 1924 gestellt.",
+          "Als ihm der blaue Karton endlich auf den Lesetisch gelegt wurde, lag darin zwar das Vorwort des damaligen Bauamts, doch die entscheidende Mappe mit den statischen Berechnungen fehlte spurlos.",
+          "Stattdessen fand sich zwischen zwei leeren Schutzblättern nur ein moderner gelber Haftzettel ohne Unterschrift.",
+          "Tobias trat an den hohen Holzschalter, hinter dem die leitende Archivarin Elena Bergmann gerade Mikrofilme einsortierte.",
+          "„Entschuldigen Sie, Frau Bergmann“, begann er leise, um die anderen Gäste nicht zu stören.",
+          "„Mir ist aufgefallen, dass aus dem Karton Nummer 418 genau jene Dokumente entnommen wurden, die im elektronischen Verzeichnis noch als verfügbar geführt werden.“"
+        ],
+        "en": "In the basement of the old municipal archive there normally prevailed that dry silence interrupted only by the rustling of old parchment folders. On this rainy Thursday afternoon, however, something was completely off with the catalog system. Historian Tobias Richter had already submitted a request two weeks earlier to inspect the construction files of the old Elbe bridge from 1924. When the blue box was finally placed on his reading table, it did contain the preface from the building authority of the time, yet the decisive folder with the structural calculations was missing without a trace. Instead, between two empty protective sheets lay only a modern yellow sticky note without a signature. Tobias stepped up to the high wooden counter behind which lead archivist Elena Bergmann was sorting microfilms. \"Excuse me, Frau Bergmann,\" he began quietly so as not to disturb other guests. \"I noticed that from box number 418 the exact documents were removed that are still listed as available in the electronic index.\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Elena hielt inne, nahm ihre Brille ab und warf einen prüfenden Blick in den offenen Karton.",
+          "„Das ist allerdings ungewöhnlich“, entgegnete sie kühl, doch in ihrer Stimme schwang eine leichte Überraschung mit.",
+          "„Eigentlich wird jede Entnahme im Ausleihbuch doppelt gegengezeichnet, selbst wenn ein Band zur Restaurierung gegeben wird.“",
+          "Sie tippte die Signatur in ihren Computer ein, wartete einige Sekunden und zog die Augenbrauen zusammen.",
+          "„Seltsam — laut Datenbank wurde der Bestand zuletzt vor elf Jahren bewegt.“",
+          "„Könnte die Mappe versehentlich in einen benachbarten Karton eingeordnet worden sein?“, fragte Tobias und deutete auf das lange Regal.",
+          "„Unwahrscheinlich, aber nicht ausgeschlossen“, meinte Elena. „Worum geht es denn in Ihrer Untersuchung, wenn ich fragen darf?“",
+          "„Um einen alten Verdacht: In privaten Briefen wird behauptet, dass beim Fundament des Nordpfeilers damals minderwertiger Beton verwendet worden sei — was aus den Prüfprotokollen hervorgehen müsste.“"
+        ],
+        "en": "Elena paused, took off her glasses, and cast a scrutinizing glance into the open box. \"That is unusual indeed,\" she replied coolly, though a slight surprise resonated in her voice. \"Normally every removal is countersigned twice in the loan ledger, even when a volume is sent for restoration.\" She typed the call number into her computer, waited a few seconds, and knitted her eyebrows. \"Strange — according to the database, the holding was last moved eleven years ago.\" \"Could the folder have been filed into a neighboring box by mistake?\" Tobias asked and pointed at the long shelf. \"Unlikely, though not impossible,\" Elena said. \"What is your investigation about, if I may ask?\" \"An old suspicion: in private letters it is claimed that inferior concrete was used back then for the foundation of the north pier — which would have to emerge from the inspection logs.\""
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Bei den Worten ‚Nordpfeiler‘ und ‚Prüfprotokolle‘ veränderte sich Elenas Haltung schlagartig.",
+          "Sie schloss die Datenbankmaske und bat Tobias mit einem knappen Nicken in ihr kleines Glasbüro gleich neben dem Lesesaal.",
+          "„Herr Richter, ich muss Ihnen etwas im Vertrauen sagen“, flüsterte sie, nachdem die Tür ins Schloss gefallen war.",
+          "„Vor etwa drei Wochen hat hier ein Vertreter einer privaten Baufirma sehr nachdrücklich nach demselben Jahrgang gefragt — angeblich für eine Festschrift zum hundertjährigen Jubiläum.“",
+          "„Und? Hat er die Akte in die Hand bekommen?“",
+          "„Offiziell hat er nur allgemeine Fotos eingesehen, weil ihm meine Kollegin den Statikteil verweigerte, da dieser als empfindlich eingestuft wird“, erklärte Elena.",
+          "„Aber am selben Abend fiel um neunzehn Uhr kurz der Strom im Magazin aus, und seither fehlt im Schrank für die Nachtschlüssel ein Ersatzetikett.“",
+          "Tobias spürte, wie ihm ein kalter Schauer über den Rücken lief: Aus einer harmlosen Recherche war plötzlich eine gezielte Vertuschung geworden."
+        ],
+        "en": "At the words 'north pier' and 'inspection logs,' Elena's posture changed abruptly. She closed the database screen and with a crisp nod invited Tobias into her small glass office right next to the reading room. \"Herr Richter, I have to tell you something in confidence,\" she whispered after the door clicked shut. \"About three weeks ago a representative of a private construction firm asked very insistently about that exact year — supposedly for a commemorative brochure for the centenary.\" \"And? Did he get his hands on the file?\" \"Officially he only viewed general photos, because my colleague denied him the structural section since it is classified as fragile,\" Elena explained. \"Yet that same evening at seven o'clock the power briefly went out in the stacks, and ever since then a spare tag has been missing in the night-key cabinet.\" Tobias felt a cold shiver run down his spine: from a harmless research query, this had suddenly turned into a deliberate cover-up."
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "„Warum sollte jemand nach hundert Jahren noch ein Interesse daran haben, alte Baumängel unter den Teppich zu kehren?“, überlegte Tobias laut.",
+          "„Ganz einfach“, erwiderte Elena und zog eine aktuelle Stadtratsvorlage aus ihrer Aktentasche.",
+          "„Dieselbe Unternehmensgruppe bewirbt sich momentan um den millionenschweren Auftrag zur Sanierung der neuen Uferpromenade — und stützt ihr Angebot auf die angeblich makellose historische Tradition ihres Vorgängerbetriebs.“",
+          "„Verstehe! Wenn jetzt bekannt wird, dass diese Firma schon damals Sicherheitsauflagen umgangen hat, steht ihre Glaubwürdigkeit auf dem Spiel.“",
+          "„Genau so sieht es aus“, bestätigte Elena ernst. „Allerdings werden hier keine Behauptungen ohne handfeste Beweise erhoben — sonst machen wir uns selbst angreifbar.“",
+          "„Haben Sie einen Verdacht, wo die Originalmappe geblieben sein könnte, falls sie das Haus gar nicht verlassen hat?“",
+          "„Es gibt nur einen Ort im gesamten Keller, an dem unregistrierte Akten vorübergehend abgelegt werden dürfen: den Raum für Großformate hinter dem Lastenaufzug.“"
+        ],
+        "en": "\"Why would anyone still have an interest after a hundred years in sweeping old construction defects under the rug?\" Tobias wondered aloud. \"Quite simply,\" Elena replied and pulled a current city council proposal from her briefcase. \"The very same corporate group is currently bidding on the multimillion-euro contract to renovate the new riverfront promenade — and bases its pitch on the supposedly spotless historical track record of its predecessor firm.\" \"I see! If it now becomes known that this company bypassed safety regulations even back then, its credibility is at stake.\" \"That is exactly how it looks,\" Elena confirmed seriously. \"However, no claims are made here without solid evidence — otherwise we make ourselves vulnerable.\" \"Do you have a hunch where the original folder might have ended up, in case it never even left the building?\" \"There is only one spot in the entire basement where unregistered files may temporarily be stored: the large-format room behind the freight elevator.\""
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Als das Archiv um achtzehn Uhr für das Publikum geschlossen wurde, blieben beide offiziell für eine Bestandsprüfung im Haus.",
+          "In dem schmalen Raum hinter dem Lastenaufzug stapelten sich dutzende schwere Kartenrollen auf metallenen Gitterregalen.",
+          "Knapp zwanzig Minuten lang durchsuchten sie systematisch die alten Baupläne, bevor Tobias unter einer falsch beschrifteten Brückenzeichnung ein schmales graues Bündel ertastete.",
+          "Auf dem Deckblatt prangte der violette Behördenstempel von 1924: ‚Statische Prüfung Nordpfeiler — Vertraulich‘.",
+          "„Wir haben sie!“, rief Tobias gedämpft und hielt die unverletzte Mappe ins Deckenlicht.",
+          "Elena atmete tief durch und machte sofort mit der dienstlichen Kamera hochauflösende Sicherungsaufnahmen von jeder einzelnen Seite.",
+          "„Damit kann das Dokument nicht mehr einfach verschwinden, selbst wenn jemand noch einmal versucht, in das Magazin einzudringen“, stellte sie fest.",
+          "Am nächsten Morgen wurde der Vorgang sowohl der Archivleitung als auch dem städtischen Prüfungsausschuss gemeldet, und Tobias konnte endlich seine Forschung auf gesicherter Grundlage fortsetzen."
+        ],
+        "en": "When the archive closed to the public at six o'clock, both stayed inside officially for an inventory check. In the narrow room behind the freight elevator, dozens of heavy map rolls were stacked on metal wire racks. For nearly twenty minutes they systematically searched the old blueprints before Tobias felt a slim gray bundle beneath a mislabeled bridge drawing. Across the cover page stood the purple municipal stamp from 1924: 'Structural Inspection North Pier — Confidential.' \"We have it!\" Tobias called out softly and held the intact folder into the overhead light. Elena exhaled deeply and immediately took high-resolution backup photographs of every single page with the official camera. \"With this, the document can no longer simply vanish, even if someone tries once again to break into the stacks,\" she stated. The next morning the incident was reported both to archive management and to the municipal audit committee, and Tobias could finally continue his research on a secured foundation."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Bestand", "article": "der", "english": "holdings / inventory" },
+      { "german": "Glaubwürdigkeit", "article": "die", "english": "credibility" },
+      { "german": "Sicherheitsauflage", "article": "die", "english": "safety regulation" },
+      { "german": "Prüfungsausschuss", "article": "der", "english": "audit committee" },
+      { "german": "Vertuschung", "article": "die", "english": "cover-up" }
+    ],
+    "idioms": [
+      { "phraseDe": "etwas unter den Teppich kehren", "meaningEn": "to sweep something under the rug", "note": "Classic B2 figurative idiom." },
+      { "phraseDe": "auf dem Spiel stehen", "meaningEn": "to be at stake", "note": "High-value workplace/news collocation." },
+      { "phraseDe": "Einsicht in etwas nehmen / einen Antrag auf Einsicht stellen", "meaningEn": "to inspect records / apply for access", "note": "Formal Nomen-Verb-Verbindung." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Warum fehlten die statischen Berechnungen vermutlich im Karton Nummer 418?",
+        "options": [
+          "Jemand wollte alte Baumängel verbergen, weil eine Baufirma sich um einen Stadtauftrag bewirbt",
+          "Sie wurden vor hundert Jahren versehentlich verbrannt",
+          "Das Archiv hatte alle Bauakten digitalisiert und entsorgt"
+        ],
+        "answer": "Jemand wollte alte Baumängel verbergen, weil eine Baufirma sich um einen Stadtauftrag bewirbt",
+        "explanation": "Elena links the corporate bidder for the riverfront promenade to the predecessor company's 1924 safety records."
+      },
+      {
+        "id": "q2",
+        "prompt": "Wo entdeckten Tobias und Elena die verschwundene Mappe schließlich?",
+        "options": [
+          "Im Raum für Großformate hinter dem Lastenaufzug unter einer falsch beschrifteten Zeichnung",
+          "Im Papierkorb des Lesesaals",
+          "Auf dem Dachboden des Rathauses"
+        ],
+        "answer": "Im Raum für Großformate hinter dem Lastenaufzug unter einer falsch beschrifteten Zeichnung",
+        "explanation": "Paragraph 5 describes finding the gray bundle in the large-format room behind the freight elevator."
+      },
+      {
+        "id": "q3",
+        "prompt": "Welche Maßnahme ergriff Elena sofort nach dem Fund?",
+        "options": [
+          "Sie machte Sicherungsaufnahmen jeder Seite und meldete den Vorgang am nächsten Morgen",
+          "Sie nahm die Akte heimlich mit nach Hause",
+          "Sie löschte den Datenbankeintrag vollständig"
+        ],
+        "answer": "Sie machte Sicherungsaufnahmen jeder Seite und meldete den Vorgang am nächsten Morgen",
+        "explanation": "She photographed every page with the official camera and reported it to leadership and the audit committee."
+      }
+    ]
+  },
+  {
+    "id": "story-b2-verhandlung-im-coworking",
+    "title": "Zwischen Ideal und Budget im Start-up",
+    "cefr": "B2",
+    "genre": "Tech & Career",
+    "wordCount": 1165,
+    "readingMinutes": 8,
+    "dialogueRatio": 0.46,
+    "summaryEn": "Product manager Leyla mediates a tense disagreement between engineering and sales over whether to launch an AI translation add-on rapidly or invest in privacy-first local models.",
+    "source": "builtin",
+    "wordGlosses": {
+      "datenschutz": "data privacy",
+      "kompromiss": "compromise",
+      "wettbewerb": "competition",
+      "voraussetzung": "prerequisite",
+      "umsetzung": "implementation",
+      "kostenrahmen": "budget frame",
+      "nachhaltig": "sustainable",
+      "einwand": "objection",
+      "entscheidungsträger": "decision-maker",
+      "anforderung": "requirement",
+      "auswirkung": "impact",
+      "vertrauen": "trust"
+    },
+    "paragraphs": [
+      {
+        "id": "p1",
+        "sentences": [
+          "An einem trüben Novembermontag versammelte sich die Führungsgruppe eines Berliner Bildungs-Start-ups im gläsernen Besprechungsraum im vierten Stock.",
+          "Auf dem großen Whiteboard prangten zwei gegensätzliche Zeitpläne, die im Laufe der letzten Tage zu spürbaren Spannungen geführt hatten.",
+          "Der Vertriebsleiter Marco drängte darauf, noch vor Jahresende ein neues Sprachwerkzeug auf den Markt zu bringen, weil zwei große Volkshochschulen bereits Interesse angemeldet hatten.",
+          "Die leitende Entwicklerin Hannah hingegen bestand darauf, zuvor eine datenschutzkonforme Lösung aufzubauen, bei der sensible Lerndaten vollständig unter der Kontrolle der Kundschaft blieben.",
+          "Zwischen beiden Positionen saß Produktmanagerin Leyla, die heute nicht nur moderieren, sondern eine tragfähige Entscheidung herbeiführen musste.",
+          "„Fangen wir ganz nüchtern bei den Fakten an“, eröffnete Leyla die Runde und schob eine Tasse Espresso beiseite.",
+          "„Marco, welche Erwartungen wurden den Schulen im jüngsten Gespräch genau in Aussicht gestellt?“"
+        ],
+        "en": "On a dreary November Monday, the leadership group of a Berlin education start-up gathered in the glass meeting room on the fourth floor. Across the large whiteboard stood two conflicting timelines that had led to noticeable tensions over the past few days. Sales lead Marco was pushing to bring a new language tool to market before year-end because two large adult-education centers had already signaled interest. Lead developer Hannah, by contrast, insisted on building a privacy-compliant solution beforehand in which sensitive learning data remained completely under customers' control. Between both positions sat product manager Leyla, who today had not only to moderate but also bring about a sustainable decision. \"Let's start completely soberly with the facts,\" Leyla opened the round and pushed a cup of espresso aside. \"Marco, which expectations were specifically held out to the schools in the latest call?\""
+      },
+      {
+        "id": "p2",
+        "sentences": [
+          "Marco lehnte sich nach vorn und blätterte durch seine Notizen auf dem Tablet.",
+          "„Die Lage ist eindeutig: Unsere Konkurrenten werden im Januar ein ähnliches Produkt vorstellen“, betonte er.",
+          "„Wenn wir bis März warten, geraten wir ins Hintertreffen und verlieren den entscheidenden Pilotauftrag.“",
+          "„Verständlich“, warf Hannah sachlich ein, „allerdings wird von öffentlichen Bildungsträgern ausdrücklich verlangt, dass keine Sprachaufnahmen auf fremden Servern gespeichert werden.“",
+          "„Wird diese Anforderung wirklich schon in der Pilotphase geprüft, oder reicht zunächst eine Übergangslösung?“, fragte Marco ungeduldig.",
+          "„In dem Moment, in dem wir eine schnelle Cloud-Schnittstelle provisorisch einbauen, schaffen wir technische Schulden und setzen das Vertrauen unserer Partner aufs Spiel“, gab Hannah zu bedenken.",
+          "Leyla notierte beide Einwände sauber nebeneinander auf dem Whiteboard: Tempo gegen Rechts- und Vertrauensschutz.",
+          "„Niemand hier bestreitet, dass beide Punkte Gewicht haben“, stellte sie fest. „Die eigentliche Frage lautet, ob sich das Problem überhaupt als Entweder-oder darstellen lässt.“"
+        ],
+        "en": "Marco leaned forward and scrolled through his notes on the tablet. \"The situation is clear: our competitors will introduce a similar product in January,\" he emphasized. \"If we wait until March, we fall behind and lose the decisive pilot contract.\" \"Understandable,\" Hannah interjected matter-of-factly, \"however, public education providers explicitly require that no voice recordings are stored on third-party servers.\" \"Is that requirement truly checked already in the pilot phase, or would a transitional solution suffice at first?\" Marco asked impatiently. \"The moment we provisionally wire in a quick cloud interface, we create technical debt and put our partners' trust at risk,\" Hannah cautioned. Leyla wrote both objections neatly side by side on the whiteboard: speed versus legal and trust protection. \"Nobody here disputes that both points carry weight,\" she stated. \"The real question is whether the problem can even be framed as an either-or.\""
+      },
+      {
+        "id": "p3",
+        "sentences": [
+          "Im Raum wurde es für einige Sekunden still, während alle auf die zweigeteilte Skizze schauten.",
+          "„Worauf willst du genau hinaus, Leyla?“, fragte Hannah neugierig.",
+          "„Schauen wir uns doch einmal an, welche Funktionen die Schulen in den ersten acht Wochen tatsächlich nutzen wollen“, erklärte Leyla.",
+          "„Marco, brauchen die Dozenten am ersten Tag schon die komplette freie Dialogbewertung, oder geht es zunächst um verlässliche Ausspracheübungen mit festen Sätzen?“",
+          "Marco zögerte kurz und überprüfte das letzte Protokoll aus dem Verkaufsgespräch.",
+          "„Ehrlich gesagt wurde vor allem ein strukturierter Wortschatz- und Aussprachetrainer gewünscht“, gab er überrascht zu.",
+          "„Die freie Konversationsanalyse haben sie eher als Wunsch für das Sommersemester erwähnt.“",
+          "Hannahs Miene hellte sich augenblicklich auf: „Moment — ein gezieltes Aussprachemodul mit vordefinierten Texten lässt sich komplett lokal im Browser umsetzen, ohne dass ein einziges Byte übertragen wird!“"
+        ],
+        "en": "The room fell quiet for several seconds while everyone stared at the split diagram. \"What exactly are you getting at, Leyla?\" Hannah asked curiously. \"Let's look at which features the schools actually want to use during the first eight weeks,\" Leyla explained. \"Marco, do the instructors need full free-form dialogue evaluation on day one, or is it initially about reliable pronunciation drills with fixed sentences?\" Marco hesitated briefly and checked the latest notes from the sales call. \"Honestly, a structured vocabulary and pronunciation trainer was requested above all,\" he admitted in surprise. \"They mentioned open conversation analysis more as a wish for the summer semester.\" Hannah's expression brightened instantly: \"Wait — a targeted pronunciation module with predefined texts can be implemented completely locally in the browser without a single byte being transmitted!\""
+      },
+      {
+        "id": "p4",
+        "sentences": [
+          "„Wie lange würde eine solche schrittweise Einführung in etwa dauern?“, wollte Leyla sofort wissen.",
+          "„Wenn wir auf die komplexe Serveranbindung zunächst verzichten, könnten wir das erste Paket in drei Wochen stabil ausliefern“, rechnete Hannah rasch durch.",
+          "„Und für das Sommer-Update gewinnen wir ausreichend Zeit, um gemeinsam eine saubere Sicherheitsarchitektur zu entwickeln.“",
+          "Marco atmete hörbar erleichtert aus: „Das heißt, ich kann den Volkshochschulen noch vor Weihnachten eine lauffähige Testversion präsentieren, die sogar mit strengem lokalem Datenschutz punktet?“",
+          "„Ganz genau“, lächelte Leyla. „Statt einer Notlösung machen wir gerade unsere größte Stärke zum Verkaufsargument.“",
+          "In den folgenden zwanzig Minuten wurden Zuständigkeiten präzise verteilt, Meilensteine festgelegt und die nächsten Kundengespräche abgestimmt.",
+          "Jeder Punkt im Budgetrahmen wurde noch einmal kritisch hinterfragt, bis feststand, dass keine Zusatzkosten für externe Rechenzentren anfallen würden."
+        ],
+        "en": "\"Roughly how long would such a phased rollout take?\" Leyla wanted to know immediately. \"If we hold off on the complex server integration at first, we could ship the first package stably in three weeks,\" Hannah calculated rapidly. \"And for the summer update we gain ample time to build a clean security architecture together.\" Marco exhaled audibly with relief: \"That means before Christmas I can present the adult-education centers with a working trial version that even scores points for strict local privacy?\" \"Precisely,\" Leyla smiled. \"Instead of a stopgap, we are turning our greatest strength into the selling point.\" Over the next twenty minutes responsibilities were precisely assigned, milestones set, and upcoming client meetings aligned. Every item within the budget frame was critically examined once more until it was clear that no extra costs for external data centers would arise."
+      },
+      {
+        "id": "p5",
+        "sentences": [
+          "Als das Meeting pünktlich um elf Uhr beendet wurde, wirkte die Atmosphäre im Raum völlig verwandelt.",
+          "Aus zwei verhärteten Fronten war ein gemeinsamer Fahrplan geworden, hinter dem sowohl Entwicklung als auch Vertrieb uneingeschränkt stehen konnten.",
+          "„Danke für die kluge Moderation, Leyla“, sagte Marco im Hinausgehen. „Ich habe mich zu sehr auf die Konkurrenz fixiert und gar nicht mehr nach den eigentlichen Bedürfnissen gefragt.“",
+          "„Und ich war so auf die Risiken fokussiert, dass ich den schrittweisen Start fast übersehen hätte“, ergänzte Hannah lachend.",
+          "Leyla wischte die Trennlinie auf dem Whiteboard sauber ab und lächelte zufrieden über den ersten Sieg der neuen Produktstrategie."
+        ],
+        "en": "When the meeting ended punctually at eleven o'clock, the atmosphere in the room felt completely transformed. Out of two hardened fronts had emerged a shared roadmap behind which both engineering and sales could stand without reservation. \"Thanks for the smart moderation, Leyla,\" Marco said on the way out. \"I fixated too much on competitors and stopped asking about the actual needs.\" \"And I was so focused on the risks that I nearly overlooked the phased launch,\" Hannah added with a laugh. Leyla wiped the dividing line off the whiteboard cleanly and smiled satisfied at the first win of the new product strategy."
+      }
+    ],
+    "keyVocab": [
+      { "german": "Übergangslösung", "article": "die", "english": "transitional solution" },
+      { "german": "Datenschutz", "article": "der", "english": "data privacy" },
+      { "german": "Meilenstein", "article": "der", "english": "milestone" },
+      { "german": "Verkaufsargument", "article": "das", "english": "selling point" },
+      { "german": "Budgetrahmen", "article": "der", "english": "budget frame" }
+    ],
+    "idioms": [
+      { "phraseDe": "ins Hintertreffen geraten", "meaningEn": "to fall behind / be at a disadvantage", "note": "Common business & sports expression." },
+      { "phraseDe": "eine Entscheidung herbeiführen", "meaningEn": "to bring about a decision", "note": "Classic B2/C1 Nomen-Verb-Verbindung." },
+      { "phraseDe": "etwas in Aussicht stellen", "meaningEn": "to hold out the prospect of / promise tentatively", "note": "Formal business & negotiation collocation." }
+    ],
+    "quiz": [
+      {
+        "id": "q1",
+        "prompt": "Worin bestand der ursprüngliche Konflikt zwischen Marco und Hannah?",
+        "options": [
+          "Schneller Marktstart für den Vertrieb gegen strengen Datenschutz in der Entwicklung",
+          "Gehaltserhöhungen gegen neue Büromöbel",
+          "Die Verlegung des Büros von Berlin nach Hamburg"
+        ],
+        "answer": "Schneller Marktstart für den Vertrieb gegen strengen Datenschutz in der Entwicklung",
+        "explanation": "Marco wanted an immediate launch to beat competitors, while Hannah demanded privacy-compliant architecture first."
+      },
+      {
+        "id": "q2",
+        "prompt": "Welche Lösung fand Produktmanagerin Leyla?",
+        "options": [
+          "Zuerst ein lokales Aussprachemodul im Browser ausliefern und die freie Dialoganalyse später bauen",
+          "Die Kooperation mit den Volkshochschulen beenden",
+          "Alle Nutzerdaten dauerhaft auf fremden Servern speichern"
+        ],
+        "answer": "Zuerst ein lokales Aussprachemodul im Browser ausliefern und die freie Dialoganalyse später bauen",
+        "explanation": "Splitting the scope let them ship the requested browser-local pronunciation module in three weeks."
+      },
+      {
+        "id": "q3",
+        "prompt": "Welcher wirtschaftliche Vorteil ergab sich zusätzlich aus dem lokalen Ansatz?",
+        "options": [
+          "Es fielen keine Zusatzkosten für externe Rechenzentren an",
+          "Das Team konnte zehn neue Mitarbeiter einstellen",
+          "Die Miete im vierten Stock wurde halbiert"
+        ],
+        "answer": "Es fielen keine Zusatzkosten für externe Rechenzentren an",
+        "explanation": "Paragraph 4 explicitly states no additional external data-center costs would be incurred."
+      }
+    ]
+  }
+]

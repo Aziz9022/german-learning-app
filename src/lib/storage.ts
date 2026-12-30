@@ -1,3 +1,4 @@
+import type { VocabItem } from '../types/content';
 import type {
   AppBackupPayload,
   AppState,
@@ -74,6 +75,7 @@ export function createDefaultState(): AppState {
     settings: createDefaultSettings(),
     srs: {},
     starredVocabIds: [],
+    customVocab: [],
     flashcardSession: createDefaultFlashcardSession(),
     completedLessons: [],
     bookmarks: [],
@@ -238,6 +240,12 @@ export function validateBackupPayload(
   const starredVocabIds = isStringArray(raw.starredVocabIds)
     ? [...new Set(raw.starredVocabIds)]
     : [];
+  const customVocab = Array.isArray(raw.customVocab)
+    ? raw.customVocab.filter(
+        (v): v is VocabItem =>
+          isPlainObject(v) && typeof v.id === 'string' && typeof v.german === 'string',
+      )
+    : [];
 
   let flashcardSession = createDefaultFlashcardSession(todayKey);
   if (isPlainObject(raw.flashcardSession)) {
@@ -278,6 +286,7 @@ export function validateBackupPayload(
       },
       srs: validatedSrs,
       starredVocabIds,
+      customVocab,
       flashcardSession,
       completedLessons: [...new Set(raw.completedLessons)],
       bookmarks: [...new Set(raw.bookmarks)],
@@ -330,6 +339,7 @@ export function serializeBackup(state: AppState): string {
     settings: safeSettings,
     srs: state.srs,
     starredVocabIds: state.starredVocabIds,
+    customVocab: state.customVocab ?? [],
     flashcardSession: state.flashcardSession,
     completedLessons: state.completedLessons,
     bookmarks: state.bookmarks,
