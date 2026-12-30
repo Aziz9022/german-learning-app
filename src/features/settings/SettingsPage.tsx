@@ -1,16 +1,39 @@
 import {
   AlertTriangle,
   Check,
+  ChevronDown,
+  ChevronRight,
   Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  HelpCircle,
+  KeyRound,
   Palette,
+  RefreshCw,
   RotateCcw,
+  Sparkles,
   Square,
+  Trash2,
   Upload,
   Volume2,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useAppState } from '../../app/AppStateContext';
-import { serializeBackup, validateBackupPayload } from '../../lib/storage';
+import {
+  clearGeminiAudioCache,
+  FALLBACK_GEMINI_VOICES,
+  fetchGeminiVoices,
+  GEMINI_TTS_MODELS,
+  type GeminiVoiceOption,
+} from '../../lib/geminiTts';
+import {
+  clearGeminiApiKey,
+  loadGeminiApiKey,
+  saveGeminiApiKey,
+  serializeBackup,
+  validateBackupPayload,
+} from '../../lib/storage';
 import { THEME_OPTIONS } from '../../lib/theme';
 import {
   getGermanVoices,
@@ -19,7 +42,7 @@ import {
   stopSpeaking,
   subscribeToVoices,
 } from '../../lib/tts';
-import type { AppState } from '../../types/appState';
+import type { AppState, GeminiTtsModel } from '../../types/appState';
 
 export function SettingsPage() {
   const { state, updateSettings, setTheme, replaceStateFromImport, resetProgress } = useAppState();
@@ -31,6 +54,16 @@ export function SettingsPage() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [ttsStatus, setTtsStatus] = useState<string | null>(null);
 
+  // Gemini BYOK TTS state (stored separately from de_app_v1 backup)
+  const [geminiKeyInput, setGeminiKeyInput] = useState(() => loadGeminiApiKey());
+  const [savedGeminiKey, setSavedGeminiKey] = useState(() => loadGeminiApiKey());
+  const [showGeminiKey, setShowGeminiKey] = useState(false);
+  const [showKeyGuide, setShowKeyGuide] = useState(false);
+  const [geminiKeyMessage, setGeminiKeyMessage] = useState<string | null>(null);
+  const [geminiVoices, setGeminiVoices] = useState<GeminiVoiceOption[]>(FALLBACK_GEMINI_VOICES);
+  const [loadingGeminiVoices, setLoadingGeminiVoices] = useState(false);
+  const [geminiVoicesStatus, setGeminiVoicesStatus] = useState<string | null>(null);
+
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<AppState | null>(null);
@@ -39,15 +72,31 @@ export function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const ttsAvailable = isTtsSupported();
 
+  const refreshGeminiVoices = useCallback(async (keyToUse: string) => {
+    setLoadingGeminiVoices(true);
+    setGeminiVoicesStatus(null);
+    const res = await fetchGeminiVoices(keyToUse);
+    setGeminiVoices(res.voices);
+    if (res.error) {
+      setGeminiVoicesStatus(res.error);
+    } else if (res.fromApi) {
+      setGeminiVoicesStatus(`Loaded ${res.voices.length} prebuilt voices from Gemini API.`);
+    }
+    setLoadingGeminiVoices(false);
+  }, []);
+
   useEffect(() => {
     const refresh = () => setVoices(getGermanVoices());
     refresh();
     const unsubscribe = subscribeToVoices(refresh);
+    if (savedGeminiKey) {
+      void refreshGeminiVoices(savedGeminiKey);
+    }
     return () => {
       unsubscribe();
       stopSpeaking();
     };
-  }, []);
+  }, [savedGeminiKey, refreshGeminiVoices]);
 
   useEffect(() => {
     if (!pendingImport && !confirmResetOpen) return;
@@ -66,6 +115,7 @@ export function SettingsPage() {
     const started = speakGerman(testPhrase, state.settings, {
       onStart: () => setIsSpeaking(true),
       onEnd: () => setIsSpeaking(false),
+      onNotice: (msg) => setTtsStatus(msg),
       onError: (msg) => {
         setIsSpeaking(false);
         setTtsStatus(msg);
@@ -73,6 +123,31 @@ export function SettingsPage() {
     });
     if (!started) {
       setIsSpeaking(false);
+    }
+  };
+
+  const handleSaveGeminiKey = () => {
+    const trimmed = geminiKeyInput.trim();
+    if (!trimmed) {
+      setGeminiKeyMessage('Enter a Gemini API key first or click Clear Key.');
+      return;
+    }
+    saveGeminiApiKey(trimmed);
+    setSavedGeminiKey(trimmed);
+    setGeminiKeyMessage('API key saved locally in your browser (excluded from JSON backups).');
+    void refreshGeminiVoices(trimmed);
+  };
+
+  const handleClearGeminiKey = () => {
+    clearGeminiApiKey();
+    clearGeminiAudioCache();
+    setGeminiKeyInput('');
+    setSavedGeminiKey('');
+    setGeminiVoices(FALLBACK_GEMINI_VOICES);
+    setGeminiVoicesStatus(null);
+    setGeminiKeyMessage('Gemini API key cleared from this browser.');
+    if (state.settings.voiceEngine === 'gemini') {
+      updateSettings({ voiceEngine: 'local' });
     }
   };
 
@@ -193,20 +268,285 @@ export function SettingsPage() {
         <div className="flex items-center gap-2">
           <Volume2 className="h-5 w-5 text-[var(--app-accent)]" aria-hidden="true" />
           <h2 className="text-lg font-semibold text-[var(--app-text)]">
-            German Voice (Local TTS)
+            German Voice &amp; Pronunciation (TTS)
           </h2>
         </div>
         <p className="mt-1 text-sm text-[var(--app-text-muted)]">
-          Uses your browser&apos;s built-in Web Speech API—zero servers, zero keys, works offline.
+          Defaults to your browser&apos;s free local German voice, with optional BYOK Gemini
+          Prebuilt Voices.
         </p>
 
+        {/* Voice Engine Toggle */}
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--app-text-muted)]">
+            Voice Engine
+          </p>
+          <div role="group" aria-label="Voice engine selection" className="mt-2 grid gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => updateSettings({ voiceEngine: 'local' })}
+              aria-pressed={state.settings.voiceEngine === 'local'}
+              className={[
+                'rounded-xl border p-3.5 text-left transition-colors',
+                state.settings.voiceEngine === 'local'
+                  ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
+                  : 'border-[var(--app-border)] bg-[var(--app-surface-alt)] hover:opacity-90',
+              ].join(' ')}
+            >
+              <span className="block text-sm font-bold text-[var(--app-text)]">
+                Local Browser TTS (Free, Default)
+              </span>
+              <span className="mt-0.5 block text-xs text-[var(--app-text-muted)]">
+                Web Speech API (<code className="font-mono">de-DE</code>) · Offline, zero API key
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => updateSettings({ voiceEngine: 'gemini' })}
+              aria-pressed={state.settings.voiceEngine === 'gemini'}
+              className={[
+                'rounded-xl border p-3.5 text-left transition-colors',
+                state.settings.voiceEngine === 'gemini'
+                  ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
+                  : 'border-[var(--app-border)] bg-[var(--app-surface-alt)] hover:opacity-90',
+              ].join(' ')}
+            >
+              <span className="flex items-center gap-1.5 text-sm font-bold text-[var(--app-text)]">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--app-accent)]" aria-hidden="true" />
+                Gemini Prebuilt Voices (BYOK)
+              </span>
+              <span className="mt-0.5 block text-xs text-[var(--app-text-muted)]">
+                Bring your own Gemini API key · Auto-falls back to local TTS on error/429
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Optional Gemini BYOK Configuration */}
+        <div className="mt-5 space-y-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-[var(--app-accent)]" aria-hidden="true" />
+              <h3 className="text-sm font-bold text-[var(--app-text)]">
+                Optional Gemini Voice API (BYOK)
+              </h3>
+            </div>
+            <span
+              className={[
+                'rounded-full border px-2.5 py-0.5 text-[11px] font-bold',
+                savedGeminiKey
+                  ? 'border-[var(--das-border)] bg-[var(--das-bg)] text-[var(--das-text)]'
+                  : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text-muted)]',
+              ].join(' ')}
+            >
+              {savedGeminiKey ? 'Key Saved Locally' : 'No Key Set'}
+            </span>
+          </div>
+
+          <p className="text-xs leading-relaxed text-[var(--app-text-muted)]">
+            Your Gemini API key stays strictly in your own browser&apos;s{' '}
+            <code className="rounded bg-[var(--app-surface)] px-1 py-0.5">localStorage</code>, is{' '}
+            <strong>excluded from exported JSON backups</strong>, and falls back to local{' '}
+            <code className="rounded bg-[var(--app-surface)] px-1 py-0.5">de-DE</code> TTS
+            automatically if unset or quota-limited.
+          </p>
+
+          <div>
+            <label
+              htmlFor="gemini-api-key-input"
+              className="block text-xs font-semibold text-[var(--app-text)]"
+            >
+              Gemini API Key
+            </label>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <input
+                  id="gemini-api-key-input"
+                  type={showGeminiKey ? 'text' : 'password'}
+                  autoComplete="off"
+                  value={geminiKeyInput}
+                  onChange={(e) => setGeminiKeyInput(e.target.value)}
+                  placeholder="Paste your AIza... Gemini API key"
+                  className="w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] py-2 pl-3 pr-10 text-sm text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowGeminiKey((s) => !s)}
+                  aria-label={showGeminiKey ? 'Hide Gemini API key' : 'Show Gemini API key'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
+                >
+                  {showGeminiKey ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSaveGeminiKey}
+                className="rounded-xl bg-[var(--app-accent)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--app-accent-hover)]"
+              >
+                Save Key
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClearGeminiKey}
+                disabled={!savedGeminiKey && !geminiKeyInput}
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--die-border)] bg-[var(--die-bg)] px-3 py-2 text-xs font-semibold text-[var(--die-text)] disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Clear Key
+              </button>
+            </div>
+            {geminiKeyMessage && (
+              <p role="status" className="mt-1.5 text-xs font-medium text-[var(--app-accent-text)]">
+                {geminiKeyMessage}
+              </p>
+            )}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="gemini-model-select"
+                className="block text-xs font-semibold text-[var(--app-text)]"
+              >
+                Gemini TTS Model
+              </label>
+              <select
+                id="gemini-model-select"
+                value={state.settings.geminiModel}
+                onChange={(e) =>
+                  updateSettings({ geminiModel: e.target.value as GeminiTtsModel })
+                }
+                className="mt-1.5 w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 text-xs font-medium text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+              >
+                {GEMINI_TTS_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="gemini-voice-select"
+                  className="block text-xs font-semibold text-[var(--app-text)]"
+                >
+                  Prebuilt Voice ({geminiVoices.length})
+                </label>
+                {savedGeminiKey && (
+                  <button
+                    type="button"
+                    onClick={() => void refreshGeminiVoices(savedGeminiKey)}
+                    disabled={loadingGeminiVoices}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--app-accent-text)] hover:underline disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3 w-3 ${loadingGeminiVoices ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                    Refresh
+                  </button>
+                )}
+              </div>
+              <select
+                id="gemini-voice-select"
+                value={state.settings.geminiVoice}
+                onChange={(e) => updateSettings({ geminiVoice: e.target.value })}
+                className="mt-1.5 w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 text-xs font-medium text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+              >
+                {geminiVoices.map((gv) => (
+                  <option key={gv.name} value={gv.name}>
+                    {gv.label}
+                    {gv.description ? ` — ${gv.description}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {geminiVoicesStatus && (
+            <p className="text-[11px] text-[var(--app-text-muted)]">{geminiVoicesStatus}</p>
+          )}
+
+          {/* Collapsed-by-default BYOK Setup Guide */}
+          <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)]">
+            <button
+              type="button"
+              aria-expanded={showKeyGuide}
+              onClick={() => setShowKeyGuide((g) => !g)}
+              className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-[var(--app-accent-text)] hover:bg-[var(--app-surface-alt)]"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                How to get a free key
+              </span>
+              {showKeyGuide ? (
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+
+            {showKeyGuide && (
+              <ol className="list-decimal space-y-2 border-t border-[var(--app-border)] px-8 py-3.5 text-xs leading-relaxed text-[var(--app-text)]">
+                <li>
+                  Open{' '}
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[var(--app-accent-text)] underline"
+                  >
+                    Google AI Studio
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>{' '}
+                  and sign in with your Google account.
+                </li>
+                <li>
+                  Go to <strong>Dashboard → API Keys</strong> and click{' '}
+                  <strong>Create API key</strong> (new keys created in AI Studio are auth keys
+                  restricted to the Gemini API automatically; wait ~1 minute if a brand-new key
+                  gives an HTTP 401 on the very first test).
+                </li>
+                <li>
+                  Copy the key, paste it into the <strong>Gemini API Key</strong> field above, and
+                  click <strong>Save Key</strong>.
+                </li>
+                <li>
+                  Switch <strong>Voice Engine</strong> to{' '}
+                  <strong>Gemini Prebuilt Voices (BYOK)</strong>, pick a voice (e.g.,{' '}
+                  <code className="rounded bg-[var(--app-surface-alt)] px-1">Puck</code>,{' '}
+                  <code className="rounded bg-[var(--app-surface-alt)] px-1">Charon</code>), and
+                  click <strong>Test Voice</strong>.
+                </li>
+                <li className="text-[var(--app-text-muted)]">
+                  <em>Note:</em> Your key is stored only in this browser&apos;s{' '}
+                  <code className="rounded bg-[var(--app-surface-alt)] px-1">localStorage</code>{' '}
+                  and is <strong>never</strong> included in JSON backups or sent to any server
+                  except Google&apos;s API. If you skip this or hit a rate limit, the app
+                  automatically falls back to your browser&apos;s built-in German voice.
+                </li>
+              </ol>
+            )}
+          </div>
+        </div>
+
+        {/* Local Web Speech API Fallback Settings */}
         {!ttsAvailable && (
           <div
             role="alert"
             className="mt-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-warm-soft)] p-4 text-sm text-[var(--app-text)]"
           >
             Your browser does not expose <code className="font-mono">window.speechSynthesis</code>.
-            Audio playback is disabled, but all study features continue working normally.
+            Local speech fallback is unavailable unless you configure a Gemini BYOK voice above.
           </div>
         )}
 
@@ -217,10 +557,9 @@ export function SettingsPage() {
           >
             <p className="font-semibold">No German (de-DE) system voices detected yet.</p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--app-text-muted)]">
-              The app will fall back to your browser&apos;s default voice without errors. For the
-              best pronunciation, install a German voice pack in Windows Settings (Time &amp;
-              Language → Speech), macOS System Settings (Accessibility → Spoken Content), or use
-              Microsoft Edge / Chrome natural voices.
+              The app falls back cleanly to your browser&apos;s default voice (or Gemini BYOK if
+              enabled). For local OS pronunciation, install a German voice pack in Windows / macOS
+              Settings or use Chrome / Microsoft Edge.
             </p>
           </div>
         )}
@@ -231,7 +570,7 @@ export function SettingsPage() {
               htmlFor="voice-select"
               className="block text-sm font-medium text-[var(--app-text)]"
             >
-              German Voice ({voices.length} available)
+              Local Fallback German Voice ({voices.length} available)
             </label>
             <select
               id="voice-select"
@@ -316,7 +655,11 @@ export function SettingsPage() {
                 <button
                   type="button"
                   onClick={handleTestVoice}
-                  disabled={!ttsAvailable || !testPhrase.trim()}
+                  disabled={
+                    (!ttsAvailable &&
+                      !(state.settings.voiceEngine === 'gemini' && savedGeminiKey)) ||
+                    !testPhrase.trim()
+                  }
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--app-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -350,11 +693,13 @@ export function SettingsPage() {
           Progress &amp; Backup (Local Storage)
         </h2>
         <p className="mt-1 text-sm text-[var(--app-text-muted)]">
-          Your flashcards, lesson checkmarks, bookmarks, streaks, and settings are saved locally in{' '}
+          Your flashcards, lesson checkmarks, bookmarks, streaks, and non-secret settings are saved
+          locally in{' '}
           <code className="rounded bg-[var(--app-surface-alt)] px-1 py-0.5 text-xs">
             de_app_v1
           </code>
-          . Export a JSON file regularly to back up or transfer between devices.
+          . Export a JSON file regularly to transfer progress safely (BYOK API keys are always
+          excluded from exports).
         </p>
 
         {importError && (

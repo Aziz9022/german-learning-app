@@ -20,6 +20,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { getThemeMeta, THEME_OPTIONS } from '../lib/theme';
+import { subscribeToTtsNotice } from '../lib/tts';
 import { useAppState } from './AppStateContext';
 
 interface NavItem {
@@ -60,6 +61,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [desktopNavMode, setDesktopNavMode] = useState<DesktopNavMode>(loadDesktopNavMode);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [ttsToast, setTtsToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsub = subscribeToTtsNotice((msg) => {
+      setTtsToast(msg);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => setTtsToast(null), 6000);
+    });
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const changeDesktopNavMode = (mode: DesktopNavMode) => {
     setDesktopNavMode(mode);
@@ -518,6 +533,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
+
+      {/* Non-blocking TTS Fallback Toast */}
+      {ttsToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--app-text)] shadow-lg lg:bottom-6"
+        >
+          <span>{ttsToast}</span>
+          <button
+            type="button"
+            aria-label="Dismiss voice notice"
+            onClick={() => setTtsToast(null)}
+            className="rounded p-0.5 text-[var(--app-text-muted)] hover:text-[var(--app-text)]"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Mobile Bottom Navigation */}
       <nav

@@ -10,7 +10,7 @@ A free, static, client-side German learning web application built from the local
 - **Quizzes & Cloze (`/quizzes`):** Article Blitz (`der`/`die`/`das`), Fill-in-the-Blank cloze & grammar drills, Multiple Choice, CEFR filters (`A1`–`C2`), `5`/`10`/`20` rounds, and *Retry missed items*.
 - **Dictionary (`/dictionary`):** Ranked client-side search across 3,094 entries including 158 `note6` thematic sets (`topics.json`), **"Browse by Topic"** filter (`House`, `Food`, `Shopping`, `Sports`, `Professions`, `Science`, `Numbers`, etc.), collapsible type/gender/CEFR filters, 24-card pagination, local TTS, and safe external lookup links tucked into a per-card Lookup popover.
 - **Speaking & Guided Tutor Bot (`/practice`):** 49 zero-key `A1`–`C2` dialogues across 5 domain tracks (`Daily Life & Travel`, `Tech & Engineering`, `Finance & Business`, `Sports & Fitness`, `Academic & Debate`), hideable Scenario list, English translations hidden by default per message, clickable `keyPhrases` badges, collapsible *"Session Vocab Learned"* summary, and browser `SpeechRecognition` (`de-DE`) speaking practice with text-input fallback.
-- **Settings (`/settings`):** 4 eye-friendly themes (**Paper & Book**, **Forest & Warm White**, **Slate & Ink**, **Terracotta Library**), dynamic `de-*` Web Speech API voice selector + rate/pitch controls, and `localStorage` (`de_app_v1`) JSON Export, validated Import, and Reset.
+- **Settings (`/settings`):** 4 eye-friendly themes (**Paper & Book**, **Forest & Warm White**, **Slate & Ink**, **Terracotta Library**), dynamic `de-*` Web Speech API voice selector + rate/pitch controls, optional **Gemini API Prebuilt Voice TTS (BYOK)** stored strictly in browser `localStorage` (excluded from backups, auto-fallback to local TTS), and `localStorage` (`de_app_v1`) JSON Export, validated Import, and Reset.
 
 ## Local Development
 
@@ -23,7 +23,7 @@ A free, static, client-side German learning web application built from the local
   ```bash
   npm install
   ```
-- Generate cleaned JSON datasets and substantive `.webp` assets (`public/data/`, `public/assets/`):
+- Generate structured JSON datasets (`public/data/`):
   ```bash
   npm run build:data
   ```
@@ -39,6 +39,15 @@ A free, static, client-side German learning web application built from the local
   npm run build
   npm run preview
   ```
+
+## Optional: Gemini Prebuilt Voice TTS (BYOK)
+By default, German pronunciation uses your browser's free built-in Web Speech API (`de-DE`) with zero setup. If you want optional expressive Gemini Prebuilt Voices (`gemini-3.8-flash-lite-tts` / `gemini-3.8-flash-tts`), you can add your own key directly in **Settings**:
+
+1. Open **Google AI Studio** (`https://aistudio.google.com/apikey`) and sign in with your Google account.
+2. Go to **Dashboard → API Keys** and click **Create API key** (keys created in AI Studio are restricted to the Gemini API automatically; wait ~1 minute if a brand-new key returns HTTP `401` on the very first test).
+3. Copy the key, paste it into the **Gemini API Key** field under **Settings → Optional Gemini Voice API (BYOK)**, and click **Save Key**.
+4. Switch **Voice Engine** to **Gemini Prebuilt Voices (BYOK)**, choose a voice (e.g., `Puck`, `Charon`, `Kore`), and click **Test Voice**.
+5. **Security:** Your key is stored only in your browser's `localStorage` (`de_app_gemini_key_v1`), is **never** included in JSON backups, and automatically falls back to local Web Speech API (`de-DE`) if unset or rate-limited. **Never commit API keys to GitHub or `.env` files.**
 
 ## GitHub Pages Deployment
 1. Keep `notes2-markdown-2026-12-29/` committed in the repository (`public/data/` and `public/assets/` are generated automatically during CI via `npm run build:data`).

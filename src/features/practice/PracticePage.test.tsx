@@ -96,6 +96,7 @@ describe('PracticePage', () => {
     );
 
     expect(await screen.findByText('Was möchten Sie trinken?')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Local ·/i })).toHaveAttribute('href', '/settings');
 
     // English translation hidden by default, revealed via per-message toggle
     expect(screen.queryByText('What would you like to drink?')).not.toBeInTheDocument();

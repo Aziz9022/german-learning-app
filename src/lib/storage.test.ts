@@ -1,8 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  clearGeminiApiKey,
   createDefaultState,
+  GEMINI_API_KEY_STORAGE_KEY,
   loadAppState,
+  loadGeminiApiKey,
   saveAppState,
+  saveGeminiApiKey,
   serializeBackup,
   STORAGE_KEY,
   updateStreakStats,
@@ -104,5 +108,20 @@ describe('storage & backup validation', () => {
     // Gap resets to 1
     stats = updateStreakStats(stats, day4);
     expect(stats.streakDays).toBe(1);
+  });
+
+  it('stores BYOK Gemini API key separately and excludes it from JSON backup exports', () => {
+    saveGeminiApiKey('AIza-test-secret-123');
+    expect(loadGeminiApiKey()).toBe('AIza-test-secret-123');
+    expect(window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY)).toBe('AIza-test-secret-123');
+
+    const state = createDefaultState();
+    state.settings.voiceEngine = 'gemini';
+    const exportedJson = serializeBackup(state);
+    expect(exportedJson).not.toContain('AIza-test-secret-123');
+    expect(exportedJson).not.toContain('geminiApiKey');
+
+    clearGeminiApiKey();
+    expect(loadGeminiApiKey()).toBe('');
   });
 });

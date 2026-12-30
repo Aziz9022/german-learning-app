@@ -25,7 +25,7 @@ import { getArticleBadgeClasses } from '../../lib/articleStyle';
 import { CEFR_LEVELS, getCefrBadgeClasses, type CefrFilter } from '../../lib/cefrStyle';
 import { calculateSpeechSimilarity, evaluateBotReply } from '../../lib/practiceHelpers';
 import { createGermanRecognizer, isSttSupported, type GermanRecognizerHandle } from '../../lib/stt';
-import { speakGerman } from '../../lib/tts';
+import { getActiveVoiceLabel, speakGerman } from '../../lib/tts';
 import { loadBotScenarios } from '../../lib/vocabData';
 import type { BotScenario, CefrLevel, DomainTrack, KeyPhraseItem } from '../../types/content';
 
@@ -404,38 +404,49 @@ export function PracticePage() {
           </p>
         </div>
 
-        <div role="tablist" aria-label="Practice modes" className="flex gap-2">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'bot'}
-            onClick={() => setActiveTab('bot')}
-            className={[
-              'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-              activeTab === 'bot'
-                ? 'bg-[var(--app-accent)] text-white'
-                : 'border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]',
-            ].join(' ')}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/settings"
+            title="Configure local or Gemini BYOK voice in Settings"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 text-xs font-semibold text-[var(--app-text)] hover:border-[var(--app-accent)]"
           >
-            <MessageSquare className="h-4 w-4" aria-hidden="true" />
-            Tutor Bot
-          </button>
+            <Volume2 className="h-3.5 w-3.5 text-[var(--app-accent)]" aria-hidden="true" />
+            <span>{getActiveVoiceLabel(state.settings)}</span>
+          </Link>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'stt'}
-            onClick={() => setActiveTab('stt')}
-            className={[
-              'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-              activeTab === 'stt'
-                ? 'bg-[var(--app-accent)] text-white'
-                : 'border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]',
-            ].join(' ')}
-          >
-            <Mic className="h-4 w-4" aria-hidden="true" />
-            Speaking (STT)
-          </button>
+          <div role="tablist" aria-label="Practice modes" className="flex gap-2">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'bot'}
+              onClick={() => setActiveTab('bot')}
+              className={[
+                'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
+                activeTab === 'bot'
+                  ? 'bg-[var(--app-accent)] text-white'
+                  : 'border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]',
+              ].join(' ')}
+            >
+              <MessageSquare className="h-4 w-4" aria-hidden="true" />
+              Tutor Bot
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'stt'}
+              onClick={() => setActiveTab('stt')}
+              className={[
+                'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
+                activeTab === 'stt'
+                  ? 'bg-[var(--app-accent)] text-white'
+                  : 'border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]',
+              ].join(' ')}
+            >
+              <Mic className="h-4 w-4" aria-hidden="true" />
+              Speaking (STT)
+            </button>
+          </div>
         </div>
       </header>
 

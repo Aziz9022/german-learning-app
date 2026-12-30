@@ -173,4 +173,57 @@ describe('SettingsPage', () => {
       expect(saved.stats.totalReviewed).toBe(0);
     });
   });
+
+  it('saves, toggles visibility, loads voices, and clears Gemini BYOK API key cleanly', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        voices: [
+          { name: 'voices/Charon', displayName: 'Charon' },
+          { name: 'voices/Puck', displayName: 'Puck' },
+        ],
+      }),
+    } as Response);
+
+    render(
+      <MemoryRouter>
+        <AppStateProvider>
+          <SettingsPage />
+        </AppStateProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByRole('link', { name: /Google AI Studio/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /How to get a free key/i }));
+    expect(screen.getByRole('link', { name: /Google AI Studio/i })).toHaveAttribute(
+      'href',
+      'https://aistudio.google.com/apikey',
+    );
+
+    const keyInput = screen.getByLabelText(/^Gemini API Key$/i) as HTMLInputElement;
+    expect(keyInput.type).toBe('password');
+
+    fireEvent.click(screen.getByRole('button', { name: /Show Gemini API key/i }));
+    expect(keyInput.type).toBe('text');
+
+    fireEvent.change(keyInput, { target: { value: 'AIza-demo-user-key' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Key/i }));
+
+    expect(await screen.findByText('Key Saved Locally')).toBeInTheDocument();
+    expect(await screen.findByText(/Loaded 8 prebuilt voices from Gemini API/i)).toBeInTheDocument();
+
+    // Switch engine to Gemini + choose expressive model
+    fireEvent.click(screen.getByRole('button', { name: /Gemini Prebuilt Voices \(BYOK\)/i }));
+    fireEvent.change(screen.getByLabelText(/Gemini TTS Model/i), {
+      target: { value: 'gemini-3.8-flash-tts' },
+    });
+
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+    expect(saved.settings.voiceEngine).toBe('gemini');
+    expect(saved.settings.geminiModel).toBe('gemini-3.8-flash-tts');
+
+    // Clear Key reverts engine to local safely
+    fireEvent.click(screen.getByRole('button', { name: /Clear Key/i }));
+    expect(screen.getByText(/No Key Set/i)).toBeInTheDocument();
+  });
 });

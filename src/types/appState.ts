@@ -1,8 +1,14 @@
 export type ThemeMode = 'paper' | 'forest' | 'slate' | 'terracotta';
 
+export type VoiceEngine = 'local' | 'gemini';
+export type GeminiTtsModel = 'gemini-3.8-flash-lite-tts' | 'gemini-3.8-flash-tts';
+
 export interface UserSettings {
   theme: ThemeMode;
+  voiceEngine: VoiceEngine;
   voiceURI: string;
+  geminiModel: GeminiTtsModel;
+  geminiVoice: string;
   ttsRate: number;
   ttsPitch: number;
   dailyGoal: number;

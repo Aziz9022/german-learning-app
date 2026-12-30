@@ -71,6 +71,11 @@ Last updated: 2026-12-30
   - Built `CoursePlayer.tsx` inline inside `CoursesPage.tsx` (`/courses`) with a 4-step stepper (`Learn → Vocab Sprint → Role-Play → Checkpoint Quiz`) and optional full-tool links.
   - Polished mobile navigation & theme drawers in `AppShell.tsx` with backdrop overlays, elevated `z-50` layering, `Escape` dismissal, route-change auto-close, plus collapsible desktop navigation modes (`Sidebar` / `Top Nav` / `Hide` with floating restore controls persisted via `de_app_nav_mode`).
 
+- **Optional Gemini API Prebuilt Voice TTS (BYOK):**
+  - Extended `UserSettings` (`voiceEngine`, `geminiModel`, `geminiVoice`) in `src/types/appState.ts` and separated BYOK API key persistence (`de_app_gemini_key_v1`) in `src/lib/storage.ts` so keys are strictly excluded from JSON backup exports.
+  - Added `src/lib/geminiTts.ts` (`gemini-3.8-flash-lite-tts` & `gemini-3.8-flash-tts`, dynamic `GET /v1beta/voices` with curated fallback list, memory + `sessionStorage` audio caching, PCM-to-WAV RIFF wrapping) and upgraded `src/lib/tts.ts` + `AppShell.tsx` to play Gemini voices across all screens with non-blocking toast notices and automatic fallback to local `window.speechSynthesis` (`de-DE`) on error, missing key, or HTTP `429`.
+  - Updated `SettingsPage.tsx` with the BYOK key/model/voice controls and `PracticePage.tsx` with an active-voice badge linking to `/settings`.
+
 ## In Progress
 - None (Phase 8 complete).
 

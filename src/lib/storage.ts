@@ -1,19 +1,54 @@
 import type {
   AppBackupPayload,
   AppState,
+  GeminiTtsModel,
   QuizHistoryEntry,
   SrsCardState,
   ThemeMode,
   UserSettings,
   UserStats,
+  VoiceEngine,
 } from '../types/appState';
 
 export const STORAGE_KEY = 'de_app_v1';
+export const GEMINI_API_KEY_STORAGE_KEY = 'de_app_gemini_key_v1';
+
+export function loadGeminiApiKey(): string {
+  try {
+    return window.localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY)?.trim() ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveGeminiApiKey(key: string): void {
+  try {
+    const trimmed = key.trim();
+    if (!trimmed) {
+      window.localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, trimmed);
+    }
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
+export function clearGeminiApiKey(): void {
+  try {
+    window.localStorage.removeItem(GEMINI_API_KEY_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
 
 export function createDefaultSettings(): UserSettings {
   return {
     theme: 'paper',
+    voiceEngine: 'local',
     voiceURI: '',
+    geminiModel: 'gemini-3.8-flash-lite-tts',
+    geminiVoice: 'Puck',
     ttsRate: 1.0,
     ttsPitch: 1.0,
     dailyGoal: 20,
@@ -100,7 +135,16 @@ export function validateBackupPayload(
   if (!isPlainObject(raw.settings)) {
     return { ok: false, error: 'Missing or invalid "settings" object.' };
   }
-  const { theme, voiceURI, ttsRate, ttsPitch, dailyGoal } = raw.settings;
+  const {
+    theme,
+    voiceEngine,
+    voiceURI,
+    geminiModel,
+    geminiVoice,
+    ttsRate,
+    ttsPitch,
+    dailyGoal,
+  } = raw.settings;
   const normalizedTheme = normalizeThemeValue(theme);
   if (!normalizedTheme) {
     return {
@@ -108,6 +152,11 @@ export function validateBackupPayload(
       error: 'Invalid theme setting (expected paper, forest, slate, or terracotta).',
     };
   }
+  const normalizedVoiceEngine: VoiceEngine = voiceEngine === 'gemini' ? 'gemini' : 'local';
+  const normalizedGeminiModel: GeminiTtsModel =
+    geminiModel === 'gemini-3.8-flash-tts' ? 'gemini-3.8-flash-tts' : 'gemini-3.8-flash-lite-tts';
+  const normalizedGeminiVoice =
+    typeof geminiVoice === 'string' && geminiVoice.trim() ? geminiVoice.trim() : 'Puck';
   if (typeof voiceURI !== 'string') {
     return { ok: false, error: 'Invalid "voiceURI" setting.' };
   }
@@ -163,7 +212,10 @@ export function validateBackupPayload(
       version: 1,
       settings: {
         theme: normalizedTheme,
+        voiceEngine: normalizedVoiceEngine,
         voiceURI,
+        geminiModel: normalizedGeminiModel,
+        geminiVoice: normalizedGeminiVoice,
         ttsRate,
         ttsPitch,
         dailyGoal: normalizedGoal,
@@ -202,8 +254,24 @@ export function saveAppState(state: AppState): void {
 }
 
 export function serializeBackup(state: AppState): string {
+  // Never include any BYOK API key inside exported backup JSON
+  const safeSettings: UserSettings = {
+    theme: state.settings.theme,
+    voiceEngine: state.settings.voiceEngine,
+    voiceURI: state.settings.voiceURI,
+    geminiModel: state.settings.geminiModel,
+    geminiVoice: state.settings.geminiVoice,
+    ttsRate: state.settings.ttsRate,
+    ttsPitch: state.settings.ttsPitch,
+    dailyGoal: state.settings.dailyGoal,
+  };
   const payload: AppBackupPayload = {
-    ...state,
+    version: 1,
+    settings: safeSettings,
+    srs: state.srs,
+    completedLessons: state.completedLessons,
+    bookmarks: state.bookmarks,
+    stats: state.stats,
     exportedAtUtc: new Date().toISOString(),
   };
   return JSON.stringify(payload, null, 2);

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0] - 2026-12-30
+### Added
+- **Optional Gemini Prebuilt Voice TTS (BYOK):** Added `src/lib/geminiTts.ts`, separate browser-only API key persistence (`de_app_gemini_key_v1`, excluded from JSON backups), dynamic `/v1beta/voices` + curated prebuilt fallback list, `gemini-3.8-flash-lite-tts` / `gemini-3.8-flash-tts` model selector, audio caching, automatic fallback to local Web Speech API (`de-DE`) with non-blocking toast notice (`AppShell.tsx`), and active-voice badge in `PracticePage.tsx`.
+
 ## [1.4.0] - 2026-12-30
 ### Added
 - **Phase 8 JSON-Only Pipeline & `note6` Topics (`public/data/topics.json`):** Extracted 158 thematic dictionary sets and 303 `category: "topic"` entries (`House`, `Food`, `Shopping`, `Sports`, `Professions`, `Science`, `Numbers`, etc.) into `vocab.json` + `topics.json`; wired **"Browse by Topic"** into `DictionaryPage.tsx` and `Topics` deck into `FlashcardsPage.tsx`.
