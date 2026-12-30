@@ -1,6 +1,7 @@
 import type {
   AppBackupPayload,
   AppState,
+  FlashcardSessionState,
   GeminiTtsModel,
   QuizHistoryEntry,
   SrsCardState,
@@ -55,11 +56,21 @@ export function createDefaultSettings(): UserSettings {
   };
 }
 
+export function createDefaultFlashcardSession(dateUtc = getUtcDateKey()): FlashcardSessionState {
+  return {
+    dateUtc,
+    reviewedIds: [],
+    shuffleSeed: 1,
+  };
+}
+
 export function createDefaultState(): AppState {
   return {
     version: 1,
     settings: createDefaultSettings(),
     srs: {},
+    starredVocabIds: [],
+    flashcardSession: createDefaultFlashcardSession(),
     completedLessons: [],
     bookmarks: [],
     stats: {
@@ -90,7 +101,14 @@ function isStringArray(val: unknown): val is string[] {
 
 function isValidSrsEntry(val: unknown): val is SrsCardState {
   if (!isPlainObject(val)) return false;
+  const lapsesOk =
+    val.lapses === undefined ||
+    (typeof val.lapses === 'number' && Number.isFinite(val.lapses) && val.lapses >= 0);
+  const lastRevOk =
+    val.lastReviewedAtUtc === undefined || typeof val.lastReviewedAtUtc === 'string';
   return (
+    lapsesOk &&
+    lastRevOk &&
     typeof val.interval === 'number' &&
     Number.isFinite(val.interval) &&
     val.interval >= 0 &&
@@ -206,6 +224,32 @@ export function validateBackupPayload(
     return { ok: false, error: 'Invalid "stats.quizHistory" array.' };
   }
 
+  const todayKey = getUtcDateKey();
+  const starredVocabIds = isStringArray(raw.starredVocabIds)
+    ? [...new Set(raw.starredVocabIds)]
+    : [];
+
+  let flashcardSession = createDefaultFlashcardSession(todayKey);
+  if (isPlainObject(raw.flashcardSession)) {
+    const sessDate =
+      typeof raw.flashcardSession.dateUtc === 'string' ? raw.flashcardSession.dateUtc : todayKey;
+    const seed =
+      typeof raw.flashcardSession.shuffleSeed === 'number' &&
+      Number.isFinite(raw.flashcardSession.shuffleSeed) &&
+      raw.flashcardSession.shuffleSeed >= 1
+        ? Math.floor(raw.flashcardSession.shuffleSeed)
+        : 1;
+    const reviewed =
+      sessDate === todayKey && isStringArray(raw.flashcardSession.reviewedIds)
+        ? [...new Set(raw.flashcardSession.reviewedIds)]
+        : [];
+    flashcardSession = {
+      dateUtc: todayKey,
+      reviewedIds: reviewed,
+      shuffleSeed: seed,
+    };
+  }
+
   return {
     ok: true,
     data: {
@@ -221,6 +265,8 @@ export function validateBackupPayload(
         dailyGoal: normalizedGoal,
       },
       srs: validatedSrs,
+      starredVocabIds,
+      flashcardSession,
       completedLessons: [...new Set(raw.completedLessons)],
       bookmarks: [...new Set(raw.bookmarks)],
       stats: {
@@ -269,6 +315,8 @@ export function serializeBackup(state: AppState): string {
     version: 1,
     settings: safeSettings,
     srs: state.srs,
+    starredVocabIds: state.starredVocabIds,
+    flashcardSession: state.flashcardSession,
     completedLessons: state.completedLessons,
     bookmarks: state.bookmarks,
     stats: state.stats,

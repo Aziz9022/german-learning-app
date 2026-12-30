@@ -1,12 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   createDefaultState,
+  getUtcDateKey,
   loadAppState,
   saveAppState,
   updateStreakStats,
 } from '../lib/storage';
 import { getThemeMeta, THEME_OPTIONS } from '../lib/theme';
-import type { AppState, QuizHistoryEntry, SrsCardState, ThemeMode, UserSettings } from '../types/appState';
+import type {
+  AppState,
+  QuizHistoryEntry,
+  SrsCardState,
+  ThemeMode,
+  UserSettings,
+  UserStats,
+} from '../types/appState';
 
 interface AppStateContextValue {
   state: AppState;
@@ -14,6 +22,14 @@ interface AppStateContextValue {
   setTheme: (theme: ThemeMode) => void;
   cycleTheme: () => void;
   recordFlashcardReview: (vocabId: string, cardState: SrsCardState) => void;
+  undoFlashcardReview: (
+    vocabId: string,
+    prevCardState: SrsCardState | undefined,
+    prevStats: UserStats,
+    prevReviewedIds: string[],
+  ) => void;
+  toggleStarVocab: (vocabId: string) => void;
+  reshuffleFlashcards: () => void;
   toggleLessonCompleted: (lessonId: string) => void;
   toggleBookmark: (lessonId: string) => void;
   recordQuizResult: (entry: Omit<QuizHistoryEntry, 'id' | 'completedAtUtc'>) => void;
@@ -73,11 +89,23 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const recordFlashcardReview = useCallback((vocabId: string, cardState: SrsCardState) => {
     setState((prev) => {
       const updatedStats = updateStreakStats(prev.stats);
+      const todayKey = getUtcDateKey();
+      const baseReviewed =
+        prev.flashcardSession.dateUtc === todayKey ? prev.flashcardSession.reviewedIds : [];
+      const nextReviewed = baseReviewed.includes(vocabId)
+        ? baseReviewed
+        : [...baseReviewed, vocabId];
+
       return {
         ...prev,
         srs: {
           ...prev.srs,
           [vocabId]: cardState,
+        },
+        flashcardSession: {
+          ...prev.flashcardSession,
+          dateUtc: todayKey,
+          reviewedIds: nextReviewed,
         },
         stats: {
           ...updatedStats,
@@ -85,6 +113,58 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         },
       };
     });
+  }, []);
+
+  const undoFlashcardReview = useCallback(
+    (
+      vocabId: string,
+      prevCardState: SrsCardState | undefined,
+      prevStats: UserStats,
+      prevReviewedIds: string[],
+    ) => {
+      setState((prev) => {
+        const nextSrs = { ...prev.srs };
+        if (prevCardState) {
+          nextSrs[vocabId] = prevCardState;
+        } else {
+          delete nextSrs[vocabId];
+        }
+        return {
+          ...prev,
+          srs: nextSrs,
+          flashcardSession: {
+            ...prev.flashcardSession,
+            dateUtc: getUtcDateKey(),
+            reviewedIds: prevReviewedIds,
+          },
+          stats: prevStats,
+        };
+      });
+    },
+    [],
+  );
+
+  const toggleStarVocab = useCallback((vocabId: string) => {
+    setState((prev) => {
+      const exists = prev.starredVocabIds.includes(vocabId);
+      const starredVocabIds = exists
+        ? prev.starredVocabIds.filter((id) => id !== vocabId)
+        : [...prev.starredVocabIds, vocabId];
+      return {
+        ...prev,
+        starredVocabIds,
+      };
+    });
+  }, []);
+
+  const reshuffleFlashcards = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      flashcardSession: {
+        ...prev.flashcardSession,
+        shuffleSeed: prev.flashcardSession.shuffleSeed + 1,
+      },
+    }));
   }, []);
 
   const toggleLessonCompleted = useCallback((lessonId: string) => {
@@ -157,6 +237,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setTheme,
       cycleTheme,
       recordFlashcardReview,
+      undoFlashcardReview,
+      toggleStarVocab,
+      reshuffleFlashcards,
       toggleLessonCompleted,
       toggleBookmark,
       recordQuizResult,
@@ -169,6 +252,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setTheme,
       cycleTheme,
       recordFlashcardReview,
+      undoFlashcardReview,
+      toggleStarVocab,
+      reshuffleFlashcards,
       toggleLessonCompleted,
       toggleBookmark,
       recordQuizResult,

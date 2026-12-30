@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.0] - 2026-12-30
+### Added
+- **Flashcards Active-Recall & Smart Queue Upgrade:** Added `src/lib/flashcardHelpers.ts`, non-repeating `flashcardSession` tracking in `de_app_v1`, `Practice Ahead` / `Starred` / `Tricky Words` decks, `Flip` vs. `Type-the-Answer` (with Umlaut/`ß` toolbar), `DE → EN`/`EN → DE`/`Mixed` directions, noun Article-First challenge, live SM-2 interval previews (`10m`/`1d`/`4d`), **Undo** (`U`/`Ctrl+Z`), sprint goals + summary with *Review Missed Cards*, Hint & Auto-play audio toggles, and mobile swipe gestures.
+
 ## [1.5.0] - 2026-12-30
 ### Added
 - **Optional Gemini Prebuilt Voice TTS (BYOK):** Added `src/lib/geminiTts.ts`, separate browser-only API key persistence (`de_app_gemini_key_v1`, excluded from JSON backups), dynamic `/v1beta/voices` + curated prebuilt fallback list, `gemini-3.8-flash-lite-tts` / `gemini-3.8-flash-tts` model selector, audio caching, automatic fallback to local Web Speech API (`de-DE`) with non-blocking toast notice (`AppShell.tsx`), and active-voice badge in `PracticePage.tsx`.

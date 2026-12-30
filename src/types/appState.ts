@@ -19,6 +19,14 @@ export interface SrsCardState {
   ease: number;
   reps: number;
   dueAtUtc: string;
+  lapses?: number;
+  lastReviewedAtUtc?: string;
+}
+
+export interface FlashcardSessionState {
+  dateUtc: string;
+  reviewedIds: string[];
+  shuffleSeed: number;
 }
 
 export interface QuizHistoryEntry {
@@ -40,6 +48,8 @@ export interface AppState {
   version: 1;
   settings: UserSettings;
   srs: Record<string, SrsCardState>;
+  starredVocabIds: string[];
+  flashcardSession: FlashcardSessionState;
   completedLessons: string[];
   bookmarks: string[];
   stats: UserStats;

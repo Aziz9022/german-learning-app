@@ -76,6 +76,11 @@ Last updated: 2026-12-30
   - Added `src/lib/geminiTts.ts` (`gemini-3.8-flash-lite-tts` & `gemini-3.8-flash-tts`, dynamic `GET /v1beta/voices` with curated fallback list, memory + `sessionStorage` audio caching, PCM-to-WAV RIFF wrapping) and upgraded `src/lib/tts.ts` + `AppShell.tsx` to play Gemini voices across all screens with non-blocking toast notices and automatic fallback to local `window.speechSynthesis` (`de-DE`) on error, missing key, or HTTP `429`.
   - Updated `SettingsPage.tsx` with the BYOK key/model/voice controls and `PracticePage.tsx` with an active-voice badge linking to `/settings`.
 
+- **Flashcards Active-Recall & Queue Upgrade:**
+  - Extended `SrsCardState` (`lapses`, `lastReviewedAtUtc`) and `AppState` (`starredVocabIds`, `flashcardSession`) in `src/types/appState.ts`, `src/lib/storage.ts`, and `src/lib/sm2.ts` (10-minute `Again` delay, 3+ lapse `Tricky Words` detection).
+  - Created `src/lib/flashcardHelpers.ts` (`buildFlashcardQueue`, `deterministicShuffle`, `evaluateTypedFlashcardAnswer`, `buildCardHint`) and extended `AppStateContext.tsx` with `undoFlashcardReview`, `toggleStarVocab`, and `reshuffleFlashcards`.
+  - Upgraded `FlashcardsPage.tsx` with non-repeating daily resume, `Practice Ahead`, `Starred`, and `Tricky Words` decks, `DE → EN`/`EN → DE`/`Mixed`, `Flip` vs `Type-the-Answer` (with Umlaut/`ß` toolbar), noun `der`/`die`/`das` challenge, live SM-2 interval previews, Undo (`U`/`Ctrl+Z`), sprint goals (`10`/`20`/`50`/`All Due`) + *Review Missed Cards*, Hint, Auto-play audio, keyboard shortcuts, and touch swipe gestures.
+
 ## In Progress
 - None (Phase 8 complete).
 

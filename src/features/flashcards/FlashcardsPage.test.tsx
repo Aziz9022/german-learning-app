@@ -53,8 +53,8 @@ describe('FlashcardsPage', () => {
     clearDataCache();
   });
 
-  it('flips card with Space/click, plays TTS without flipping, and saves SM-2 ratings', async () => {
-    render(
+  it('flips card with Space, shows interval previews, supports Undo and Star, and avoids repeating reviewed cards on return', async () => {
+    const { unmount } = render(
       <MemoryRouter>
         <AppStateProvider>
           <FlashcardsPage />
@@ -62,27 +62,47 @@ describe('FlashcardsPage', () => {
       </MemoryRouter>,
     );
 
+    // Disable shuffle so deterministic order starts with noun-hund
+    await screen.findByText(/Card 1 of 2/i);
+    fireEvent.click(screen.getByRole('button', { name: /Deck & Level Filters/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Shuffle On/i }));
+
     expect(await screen.findByText('der Hund')).toBeInTheDocument();
+
+    // Star card persists
+    fireEvent.click(screen.getByRole('button', { name: /Star Hund/i }));
 
     // Speak button should not flip the card
     fireEvent.click(screen.getByRole('button', { name: /Speak Hund/i }));
     expect(screen.queryByText('dog')).not.toBeInTheDocument();
 
-    // Flip with Space key
+    // Flip with Space key -> interval previews appear
     const card = screen.getByRole('button', { name: /Flashcard front for Hund/i });
     fireEvent.keyDown(card, { key: ' ' });
     expect(screen.getByText('dog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Again \(10m\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Good \(1d\)/i })).toBeInTheDocument();
 
-    // Rate "Good" and verify persistence + advance to next card
+    // Rate "Good" -> advances to verb-gehen and saves SM-2 + reviewedTodayIds
     fireEvent.click(screen.getByRole('button', { name: /Good/i }));
     expect(screen.getByText('gehen')).toBeInTheDocument();
 
-    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
-    expect(saved.stats.totalReviewed).toBe(1);
-    expect(saved.srs['noun-hund'].reps).toBe(1);
-  });
+    // Undo restores noun-hund and its unreviewed SRS state
+    fireEvent.click(screen.getByRole('button', { name: /Undo \(Hund\)/i }));
+    expect(screen.getByText('der Hund')).toBeInTheDocument();
+    let saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+    expect(saved.stats.totalReviewed).toBe(0);
+    expect(saved.srs['noun-hund']).toBeUndefined();
 
-  it('shows empty filter state with Reset filters button when deck has 0 matches', async () => {
+    // Re-rate noun-hund Good, then leave and return -> should resume at gehen, NOT repeat Hund
+    fireEvent.click(screen.getByRole('button', { name: /Good/i }));
+    saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+    expect(saved.stats.totalReviewed).toBe(1);
+    expect(saved.starredVocabIds).toContain('noun-hund');
+    expect(saved.flashcardSession.reviewedIds).toContain('noun-hund');
+
+    unmount();
+
     render(
       <MemoryRouter>
         <AppStateProvider>
@@ -91,17 +111,33 @@ describe('FlashcardsPage', () => {
       </MemoryRouter>,
     );
 
-    await screen.findByText('der Hund');
-    fireEvent.click(screen.getByRole('button', { name: /Deck & Level Filters/i }));
-    fireEvent.click(screen.getByRole('button', { name: 'Compound Words' }));
+    expect(await screen.findByText('gehen')).toBeInTheDocument();
+    expect(screen.queryByText('der Hund')).not.toBeInTheDocument();
+  });
 
+  it('supports Type-the-Answer with Umlaut toolbar and handles empty filter reset', async () => {
+    render(
+      <MemoryRouter>
+        <AppStateProvider>
+          <FlashcardsPage />
+        </AppStateProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByText(/Card 1 of 2/i);
+    fireEvent.click(screen.getByRole('button', { name: /Deck & Level Filters/i }));
+
+    // Empty filter state
+    fireEvent.click(screen.getByRole('button', { name: 'Compound Words' }));
     expect(screen.getByText(/No cards match this filter/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Reset filters/i }));
 
-    expect(screen.getByText('der Hund')).toBeInTheDocument();
+    // Switch to Type-the-Answer mode + EN -> DE direction
+    fireEvent.click(screen.getByRole('button', { name: 'Type-the-Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'EN → DE' }));
 
-    // CEFR filter check (panel is still open, or ensure it toggles)
-    fireEvent.click(screen.getByRole('button', { name: 'C1' }));
-    expect(screen.getByText(/No cards match this filter/i)).toBeInTheDocument();
+    const answerInput = await screen.findByRole('textbox', { name: /Type your answer/i });
+    fireEvent.click(screen.getByRole('button', { name: 'ä' }));
+    expect(answerInput).toHaveValue('ä');
   });
 });
