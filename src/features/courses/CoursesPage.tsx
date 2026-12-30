@@ -7,20 +7,28 @@ import {
   HelpCircle,
   Layers,
   MessageSquare,
+  Play,
   RotateCcw,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAppState } from '../../app/AppStateContext';
 import { getCefrBadgeClasses } from '../../lib/cefrStyle';
 import { loadCourses } from '../../lib/vocabData';
 import type { CefrLevel, CourseModule, CourseTrack } from '../../types/content';
+import { CoursePlayer, type CourseStepId } from './CoursePlayer';
 
 function resolveDeckParam(hint: string): string {
   const lower = hint.toLowerCase();
-  if (lower.includes('phrase') || lower.includes('konnektor') || lower.includes('idiom') || lower.includes('redewendung') || lower.includes('nomen-verb')) {
+  if (
+    lower.includes('phrase') ||
+    lower.includes('konnektor') ||
+    lower.includes('idiom') ||
+    lower.includes('redewendung') ||
+    lower.includes('nomen-verb')
+  ) {
     return 'phrase';
   }
+  if (lower.includes('topic')) return 'topic';
   if (lower.includes('compound')) return 'compound';
   if (lower.includes('verb')) return 'verb';
   if (lower.includes('adj')) return 'adjective';
@@ -31,10 +39,9 @@ function resolveDeckParam(hint: string): string {
 }
 
 interface CourseStepMeta {
-  key: string;
+  key: CourseStepId;
   label: string;
   doneId: string;
-  to: string;
   icon: typeof BookOpen;
   isDone: boolean;
 }
@@ -46,10 +53,9 @@ function getModuleSteps(mod: CourseModule, completedLessons: string[]): CourseSt
 
   return [
     {
-      key: 'grammar',
+      key: 'learn',
       label: 'Grammar Unit',
       doneId: mod.grammarUnitId,
-      to: `/grammar?unit=${encodeURIComponent(mod.grammarUnitId)}`,
       icon: BookOpen,
       isDone: completedLessons.includes(mod.grammarUnitId),
     },
@@ -57,15 +63,13 @@ function getModuleSteps(mod: CourseModule, completedLessons: string[]): CourseSt
       key: 'vocab',
       label: `Vocab: ${mod.vocabCategoryHint}`,
       doneId: vocabDoneId,
-      to: `/flashcards?cefr=${mod.cefr}&deck=${resolveDeckParam(mod.vocabCategoryHint)}`,
       icon: Layers,
       isDone: completedLessons.includes(vocabDoneId),
     },
     {
-      key: 'practice',
+      key: 'roleplay',
       label: 'Tutor Role-Play',
       doneId: mod.scenarioId,
-      to: `/practice?scenario=${encodeURIComponent(mod.scenarioId)}`,
       icon: MessageSquare,
       isDone:
         completedLessons.includes(mod.scenarioId) ||
@@ -75,7 +79,6 @@ function getModuleSteps(mod: CourseModule, completedLessons: string[]): CourseSt
       key: 'quiz',
       label: 'Quiz Checkpoint',
       doneId: quizDoneId,
-      to: `/quizzes?mode=${mod.quizModeHint}&cefr=${mod.cefr}`,
       icon: HelpCircle,
       isDone: completedLessons.includes(quizDoneId),
     },
@@ -88,6 +91,13 @@ export function CoursesPage() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [selectedCefr, setSelectedCefr] = useState<CefrLevel>('A1');
+  const [showTrackSelector, setShowTrackSelector] = useState(true);
+
+  // Active inline Course Player session
+  const [activePlayer, setActivePlayer] = useState<{
+    module: CourseModule;
+    step: CourseStepId;
+  } | null>(null);
 
   const fetchTracks = useCallback(() => {
     setStatus('loading');
@@ -116,7 +126,8 @@ export function CoursesPage() {
     return tracks.map((track) => {
       let done = 0;
       let total = 0;
-      let nextTo = '/grammar';
+      let nextMod = track.modules[0] ?? null;
+      let nextStep: CourseStepId = 'learn';
       let foundNext = false;
 
       for (const mod of track.modules) {
@@ -126,18 +137,15 @@ export function CoursesPage() {
           if (s.isDone) {
             done += 1;
           } else if (!foundNext) {
-            nextTo = s.to;
+            nextMod = mod;
+            nextStep = s.key;
             foundNext = true;
           }
         }
       }
 
-      if (!foundNext && track.modules[0]) {
-        nextTo = `/grammar?unit=${encodeURIComponent(track.modules[0].grammarUnitId)}`;
-      }
-
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      return { cefr: track.cefr, done, total, pct, nextTo };
+      return { cefr: track.cefr, done, total, pct, nextMod, nextStep };
     });
   }, [tracks, state.completedLessons]);
 
@@ -153,6 +161,15 @@ export function CoursesPage() {
     };
   }, [trackStats]);
 
+  const findNextModuleInTracks = (currentMod: CourseModule): CourseModule | null => {
+    const allModules = tracks.flatMap((t) => t.modules);
+    const idx = allModules.findIndex((m) => m.id === currentMod.id);
+    if (idx >= 0 && idx + 1 < allModules.length) {
+      return allModules[idx + 1];
+    }
+    return null;
+  };
+
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -161,13 +178,24 @@ export function CoursesPage() {
             Guided Courses (A1–C2)
           </h1>
           <p className="mt-0.5 text-sm text-[var(--app-text-muted)]">
-            Follow structured CEFR tracks chaining Grammar → Vocab → Role-Play → Quiz.
+            Complete structured 4-step modules right here: Learn → Vocab → Role-Play → Quiz.
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-2 text-xs font-semibold text-[var(--app-text)]">
-          Overall Progress: {overallProgress.done}/{overallProgress.total} steps (
-          {overallProgress.pct}%)
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--app-text)]">
+            Progress: {overallProgress.done}/{overallProgress.total} ({overallProgress.pct}%)
+          </div>
+          {!activePlayer && tracks.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowTrackSelector((v) => !v)}
+              aria-expanded={showTrackSelector}
+              className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--app-text)] hover:border-[var(--app-accent)]"
+            >
+              {showTrackSelector ? 'Hide Tracks' : 'Show Tracks (A1–C2)'}
+            </button>
+          )}
         </div>
       </header>
 
@@ -196,49 +224,69 @@ export function CoursesPage() {
         </div>
       )}
 
-      {status === 'ready' && activeTrack && (
+      {/* Active Inline 4-Step Course Player */}
+      {status === 'ready' && activePlayer && (
+        <CoursePlayer
+          module={activePlayer.module}
+          nextModule={findNextModuleInTracks(activePlayer.module)}
+          initialStep={activePlayer.step}
+          vocabDeckParam={resolveDeckParam(activePlayer.module.vocabCategoryHint)}
+          onBack={() => setActivePlayer(null)}
+          onSelectNextModule={(nextMod) => {
+            setSelectedCefr(nextMod.cefr);
+            setActivePlayer({ module: nextMod, step: 'learn' });
+          }}
+        />
+      )}
+
+      {/* Track & Module Overview */}
+      {status === 'ready' && !activePlayer && activeTrack && (
         <>
-          {/* Track Selector Pills */}
-          <nav aria-label="Course CEFR tracks" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-            {tracks.map((track) => {
-              const stat = trackStats.find((s) => s.cefr === track.cefr);
-              const selected = track.cefr === activeTrack.cefr;
-              return (
-                <button
-                  key={track.cefr}
-                  type="button"
-                  onClick={() => setSelectedCefr(track.cefr)}
-                  aria-pressed={selected}
-                  className={[
-                    'rounded-2xl border p-3 text-left transition-colors',
-                    selected
-                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
-                      : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-alt)]',
-                  ].join(' ')}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${getCefrBadgeClasses(track.cefr)}`}
-                    >
-                      {track.cefr}
-                    </span>
-                    <span className="text-xs font-bold text-[var(--app-text)]">
-                      {stat?.pct ?? 0}%
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs font-semibold text-[var(--app-text)]">
-                    {track.modules.length} Modules
-                  </p>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--app-surface-alt)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--app-accent)] transition-all"
-                      style={{ width: `${stat?.pct ?? 0}%` }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
+          {showTrackSelector && (
+            <nav
+              aria-label="Course CEFR tracks"
+              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
+            >
+              {tracks.map((track) => {
+                const stat = trackStats.find((s) => s.cefr === track.cefr);
+                const selected = track.cefr === activeTrack.cefr;
+                return (
+                  <button
+                    key={track.cefr}
+                    type="button"
+                    onClick={() => setSelectedCefr(track.cefr)}
+                    aria-pressed={selected}
+                    className={[
+                      'rounded-2xl border p-3 text-left transition-colors',
+                      selected
+                        ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
+                        : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-alt)]',
+                    ].join(' ')}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${getCefrBadgeClasses(track.cefr)}`}
+                      >
+                        {track.cefr}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--app-text)]">
+                        {stat?.pct ?? 0}%
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs font-semibold text-[var(--app-text)]">
+                      {track.modules.length} Modules
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--app-surface-alt)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--app-accent)] transition-all"
+                        style={{ width: `${stat?.pct ?? 0}%` }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
           {/* Active Track Banner */}
           <section className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xs sm:p-6">
@@ -260,20 +308,29 @@ export function CoursesPage() {
                 </p>
               </div>
 
-              {activeTrackStat && (
-                <Link
-                  to={activeTrackStat.nextTo}
+              {activeTrackStat?.nextMod && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePlayer({
+                      module: activeTrackStat.nextMod!,
+                      step: activeTrackStat.nextStep,
+                    })
+                  }
                   className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--app-accent-hover)]"
                 >
                   Continue Next Step
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                </button>
               )}
             </div>
           </section>
 
           {/* Track Modules Grid */}
-          <section aria-label={`${activeTrack.cefr} course modules`} className="grid gap-4 md:grid-cols-2">
+          <section
+            aria-label={`${activeTrack.cefr} course modules`}
+            className="grid gap-4 md:grid-cols-2"
+          >
             {activeTrack.modules.map((mod) => {
               const steps = getModuleSteps(mod, state.completedLessons);
               const doneCount = steps.filter((s) => s.isDone).length;
@@ -338,13 +395,16 @@ export function CoursesPage() {
                               </span>
                             </button>
 
-                            <Link
-                              to={step.to}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActivePlayer({ module: mod, step: step.key })
+                              }
                               className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--app-accent-text)] hover:border-[var(--app-accent)]"
                             >
                               <StepIcon className="h-3 w-3" aria-hidden="true" />
-                              Open
-                            </Link>
+                              Start
+                            </button>
                           </div>
                         );
                       })}
@@ -352,13 +412,16 @@ export function CoursesPage() {
                   </div>
 
                   <div className="mt-4 flex justify-end border-t border-[var(--app-border)] pt-3">
-                    <Link
-                      to={nextStep.to}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--app-accent-text)] hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => setActivePlayer({ module: mod, step: nextStep.key })}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--app-accent)] px-3.5 py-2 text-xs font-bold text-white hover:bg-[var(--app-accent-hover)]"
                     >
-                      Continue Next Step ({nextStep.label})
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      {doneCount > 0 && doneCount < 4
+                        ? `Continue (${nextStep.label})`
+                        : 'Open Course Module'}
+                    </button>
                   </div>
                 </article>
               );

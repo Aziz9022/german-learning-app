@@ -131,6 +131,13 @@ describe('PracticePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Session Vocab Learned \(2\)/i }));
     expect(screen.getByText(/No, thanks\./i)).toBeInTheDocument();
 
+    // Hide Scenarios toggle removes sidebar cleanly and restores it
+    expect(screen.getByRole('complementary', { name: /Scenario list/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hide Scenarios/i }));
+    expect(screen.queryByRole('complementary', { name: /Scenario list/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show Scenarios/i }));
+    expect(screen.getByRole('complementary', { name: /Scenario list/i })).toBeInTheDocument();
+
     // Open collapsed filters and filter by Domain Track + C1
     fireEvent.click(screen.getByRole('button', { name: /Track & Level Filters/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Academic & Debate' }));

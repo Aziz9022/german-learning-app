@@ -1,8 +1,9 @@
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  FolderOpen,
+  Layers,
   RotateCcw,
   Search,
   Volume2,
@@ -18,13 +19,13 @@ import { CEFR_LEVELS, getCefrBadgeClasses, type CefrFilter } from '../../lib/cef
 import {
   buildExternalDictionaryLinks,
   filterAndRankVocab,
-  searchNote6Topics,
+  searchTopicSets,
   type DictionaryArticleFilter,
   type DictionaryTypeFilter,
 } from '../../lib/dictionarySearch';
 import { speakGerman } from '../../lib/tts';
-import { loadLessonsIndex, loadVocab } from '../../lib/vocabData';
-import type { LessonSummary, VocabItem } from '../../types/content';
+import { loadTopics, loadVocab } from '../../lib/vocabData';
+import type { TopicSet, VocabItem } from '../../types/content';
 
 const PAGE_SIZE = 24;
 
@@ -35,6 +36,7 @@ const TYPE_OPTIONS: Array<{ id: DictionaryTypeFilter; label: string }> = [
   { id: 'adjective', label: 'Adjectives' },
   { id: 'compound', label: 'Compounds' },
   { id: 'phrase', label: 'Phrases' },
+  { id: 'topic', label: 'Topics' },
 ];
 
 const ARTICLE_OPTIONS: Array<{ id: DictionaryArticleFilter; label: string }> = [
@@ -49,7 +51,7 @@ export function DictionaryPage() {
   const [searchParams] = useSearchParams();
 
   const [vocab, setVocab] = useState<VocabItem[]>([]);
-  const [lessons, setLessons] = useState<LessonSummary[]>([]);
+  const [topics, setTopics] = useState<TopicSet[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -57,15 +59,16 @@ export function DictionaryPage() {
   const [typeFilter, setTypeFilter] = useState<DictionaryTypeFilter>('all');
   const [articleFilter, setArticleFilter] = useState<DictionaryArticleFilter>('all');
   const [cefrFilter, setCefrFilter] = useState<CefrFilter>('all');
+  const [selectedTopic, setSelectedTopic] = useState<string>('all');
   const [page, setPage] = useState(1);
 
   const fetchData = useCallback(() => {
     setStatus('loading');
     setErrorMsg(null);
-    Promise.all([loadVocab(), loadLessonsIndex().catch(() => [] as LessonSummary[])])
-      .then(([vocabData, lessonsData]) => {
+    Promise.all([loadVocab(), loadTopics().catch(() => [] as TopicSet[])])
+      .then(([vocabData, topicsData]) => {
         setVocab(vocabData);
-        setLessons(lessonsData);
+        setTopics(topicsData);
         setStatus('ready');
       })
       .catch((err: unknown) => {
@@ -78,6 +81,18 @@ export function DictionaryPage() {
     fetchData();
   }, [fetchData]);
 
+  const topicGroups = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of vocab) {
+      if (item.category === 'topic' && item.tags[0]) {
+        counts.set(item.tags[0], (counts.get(item.tags[0]) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
+  }, [vocab]);
+
   const results = useMemo(
     () =>
       filterAndRankVocab(vocab, {
@@ -85,14 +100,15 @@ export function DictionaryPage() {
         type: typeFilter,
         article: articleFilter,
         cefr: cefrFilter,
+        topic: selectedTopic,
       }),
-    [vocab, query, typeFilter, articleFilter, cefrFilter],
+    [vocab, query, typeFilter, articleFilter, cefrFilter, selectedTopic],
   );
 
-  const matchingNote6Topics = useMemo(
-    () => searchNote6Topics(lessons, query),
-    [lessons, query],
-  );
+  const matchingTopicSets = useMemo(() => {
+    if (selectedTopic === 'all' && !query.trim()) return [];
+    return searchTopicSets(topics, query, selectedTopic).slice(0, 8);
+  }, [topics, query, selectedTopic]);
 
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -111,13 +127,15 @@ export function DictionaryPage() {
     setTypeFilter('all');
     setArticleFilter('all');
     setCefrFilter('all');
+    setSelectedTopic('all');
     setPage(1);
   };
 
   const activeFilterCount =
     (typeFilter !== 'all' ? 1 : 0) +
     (articleFilter !== 'all' ? 1 : 0) +
-    (cefrFilter !== 'all' ? 1 : 0);
+    (cefrFilter !== 'all' ? 1 : 0) +
+    (selectedTopic !== 'all' ? 1 : 0);
 
   return (
     <div className="space-y-5">
@@ -248,24 +266,102 @@ export function DictionaryPage() {
         </div>
       </CollapsibleFilters>
 
-      {matchingNote6Topics.length > 0 && (
+      {topicGroups.length > 0 && (
+        <CollapsibleFilters
+          label="Browse by Topic"
+          summary={
+            selectedTopic === 'all'
+              ? `${topicGroups.length} thematic sets`
+              : `Topic: ${selectedTopic}`
+          }
+          activeCount={selectedTopic !== 'all' ? 1 : 0}
+          onReset={
+            selectedTopic !== 'all'
+              ? () => {
+                  setSelectedTopic('all');
+                  setPage(1);
+                }
+              : undefined
+          }
+        >
+          <div role="group" aria-label="Browse by topic" className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTopic('all');
+                setPage(1);
+              }}
+              aria-pressed={selectedTopic === 'all'}
+              className={[
+                'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                selectedTopic === 'all'
+                  ? 'bg-[var(--app-accent)] text-white'
+                  : 'bg-[var(--app-surface-alt)] text-[var(--app-text)]',
+              ].join(' ')}
+            >
+              All Topics
+            </button>
+            {topicGroups.map((grp) => (
+              <button
+                key={grp.name}
+                type="button"
+                onClick={() => {
+                  setSelectedTopic(grp.name);
+                  setPage(1);
+                }}
+                aria-pressed={selectedTopic === grp.name}
+                className={[
+                  'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                  selectedTopic === grp.name
+                    ? 'bg-[var(--app-accent)] text-white'
+                    : 'bg-[var(--app-surface-alt)] text-[var(--app-text)] hover:opacity-90',
+                ].join(' ')}
+              >
+                {grp.name} ({grp.count})
+              </button>
+            ))}
+          </div>
+
+          {selectedTopic !== 'all' && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--app-border)] pt-2.5 text-xs">
+              <span className="text-[var(--app-text-muted)]">
+                Filtering dictionary entries tagged <strong>{selectedTopic}</strong>
+              </span>
+              <Link
+                to={`/flashcards?deck=topic&topic=${encodeURIComponent(selectedTopic)}`}
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--app-accent-text)] hover:underline"
+              >
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                Practice {selectedTopic} Flashcards
+              </Link>
+            </div>
+          )}
+        </CollapsibleFilters>
+      )}
+
+      {matchingTopicSets.length > 0 && (
         <section
-          aria-label="Matching visual dictionary topics"
+          aria-label="Matching thematic dictionary sheets"
           className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-accent-soft)] p-4"
         >
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[var(--app-accent-text)]">
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
-            Matching Visual Topics (note6)
+            <FolderOpen className="h-4 w-4" aria-hidden="true" />
+            Thematic Topic Sets
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
-            {matchingNote6Topics.map((topic) => (
-              <Link
+            {matchingTopicSets.map((topic) => (
+              <button
                 key={topic.id}
-                to={`/grammar?lesson=${encodeURIComponent(topic.id)}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] hover:opacity-90"
+                type="button"
+                onClick={() => {
+                  setSelectedTopic(topic.topic);
+                  setPage(1);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-medium text-[var(--app-text)] hover:border-[var(--app-accent)]"
               >
-                {topic.title}
-              </Link>
+                <span>{topic.titleDe}</span>
+                <span className="text-[var(--app-text-muted)]">· {topic.titleEn}</span>
+              </button>
             ))}
           </div>
         </section>

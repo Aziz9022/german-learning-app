@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppStateProvider } from '../../app/AppStateContext';
 import { STORAGE_KEY } from '../../lib/storage';
 import { clearDataCache } from '../../lib/vocabData';
-import type { GrammarUnit, LessonDetail, LessonSummary } from '../../types/content';
+import type { GrammarUnit } from '../../types/content';
 import { GrammarPage } from './GrammarPage';
 
 const MOCK_UNITS: GrammarUnit[] = [
@@ -16,7 +16,7 @@ const MOCK_UNITS: GrammarUnit[] = [
     summary: 'Gender-matched German articles in the nominative case.',
     ruleExplanation: 'Every German noun carries masculine, feminine, or neuter gender.',
     formulaRows: [
-      { label: 'Masculine', pattern: 'der + Noun', example: 'der Tisch' },
+      { label: 'Masculine', pattern: 'der + Noun', example: 'der Tisch', note: 'Common objects' },
       { label: 'Feminine', pattern: 'die + Noun', example: 'die Katze' },
     ],
     examples: [
@@ -32,7 +32,7 @@ const MOCK_UNITS: GrammarUnit[] = [
         explanation: 'Tisch is masculine (der Tisch).',
       },
     ],
-    referenceLessonIds: ['notes1-chapter-1'],
+    extraNotes: ['Compound nouns inherit the gender of their final component.'],
   },
   {
     id: 'grammar-c1-konjunktiv-1',
@@ -53,68 +53,18 @@ const MOCK_UNITS: GrammarUnit[] = [
         explanation: 'Konjunktiv I of sein is sei.',
       },
     ],
-    referenceLessonIds: ['adv-konjunktiv-1'],
+    extraNotes: ['Fall back to Konjunktiv II when Konjunktiv I equals Indikativ.'],
   },
 ];
-
-const MOCK_LESSONS: LessonSummary[] = [
-  {
-    id: 'notes1-chapter-1',
-    collection: 'notes1',
-    section: 'General',
-    title: 'CHAPTER 1',
-    order: 1,
-    cefr: 'A1',
-    summary: 'Intro to German',
-    tags: ['notes1'],
-    contentPath: 'data/lessons/notes1-chapter-1.json',
-    imageCount: 1,
-    sourcePath: 'notes1/CHAPTER 1.md',
-  },
-  {
-    id: 'adv-konjunktiv-1',
-    collection: 'advanced',
-    section: 'C1–C2 Advanced Grammar',
-    title: 'Konjunktiv I: Indirect Speech',
-    order: 1,
-    cefr: 'C1',
-    summary: 'Reported speech',
-    tags: ['c1'],
-    contentPath: 'data/lessons/adv-konjunktiv-1.json',
-    imageCount: 0,
-    sourcePath: 'scripts/data/c1C2LessonsSeed.ts',
-  },
-];
-
-const MOCK_DETAILS: Record<string, LessonDetail> = {
-  'data/lessons/notes1-chapter-1.json': {
-    ...MOCK_LESSONS[0],
-    markdown: `# Chapter 1\n\n| DE | EN |\n| --- | --- |\n| Mann | man |\n\n![Lip chart](assets/7bf00004-image.webp)`,
-  },
-  'data/lessons/adv-konjunktiv-1.json': {
-    ...MOCK_LESSONS[1],
-    markdown: `# Konjunktiv I\n\nEr sagte, er **sei** bereit.`,
-  },
-};
 
 describe('GrammarPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
     clearDataCache();
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input);
-      if (url.includes('grammarUnits.json')) {
-        return { ok: true, json: async () => MOCK_UNITS } as Response;
-      }
-      if (url.includes('lessons.json')) {
-        return { ok: true, json: async () => MOCK_LESSONS } as Response;
-      }
-      const matchKey = Object.keys(MOCK_DETAILS).find((k) => url.includes(k));
-      if (matchKey) {
-        return { ok: true, json: async () => MOCK_DETAILS[matchKey] } as Response;
-      }
-      return { ok: false, status: 404 } as Response;
-    });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => MOCK_UNITS,
+    } as Response);
   });
 
   afterEach(() => {
@@ -122,7 +72,7 @@ describe('GrammarPage', () => {
     clearDataCache();
   });
 
-  it('renders Interactive Grammar Lab with Quick Check, Dictionary links, and collapsed Reference Notes', async () => {
+  it('renders Interactive Grammar Lab, Quick Check, Extra Notes accordion, and Hide Units toggle', async () => {
     render(
       <MemoryRouter>
         <AppStateProvider>
@@ -137,20 +87,21 @@ describe('GrammarPage', () => {
       '/dictionary?q=Tisch',
     );
 
+    // Hide Units panel toggle removes sidebar cleanly
+    expect(screen.getByRole('complementary', { name: /Grammar units/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Hide Units/i }));
+    expect(screen.queryByRole('complementary', { name: /Grammar units/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show Units/i }));
+    expect(screen.getByRole('complementary', { name: /Grammar units/i })).toBeInTheDocument();
+
     // Quick Check interaction
     fireEvent.click(screen.getByRole('button', { name: 'der' }));
     expect(screen.getByText(/Richtig!/i)).toBeInTheDocument();
 
-    // Reference Notes accordion starts collapsed
-    expect(screen.queryByAltText('Lip chart')).not.toBeInTheDocument();
-
-    // Expand Reference Notes accordion and verify table + image fallback
-    fireEvent.click(screen.getByRole('button', { name: /View Reference Notes \/ Original Diagrams/i }));
-    expect(await screen.findByText('Mann')).toBeInTheDocument();
-    const img = screen.getByAltText('Lip chart');
-    expect(img.getAttribute('src')).toMatch(/^\.?\/assets\/7bf00004-image\.webp$/);
-    fireEvent.error(img);
-    expect(await screen.findByText(/Image unavailable: Lip chart/i)).toBeInTheDocument();
+    // Extra Examples & Notes accordion starts collapsed and expands on click
+    expect(screen.queryByText(/Compound nouns inherit/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Extra Examples & Notes/i }));
+    expect(screen.getByText(/Compound nouns inherit/i)).toBeInTheDocument();
 
     // Switch to C1 tab and bookmark/complete unit
     fireEvent.click(screen.getByRole('button', { name: /C1 \(1\)/i }));

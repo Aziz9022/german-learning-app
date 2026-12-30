@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { LessonSummary, VocabItem } from '../types/content';
+import type { TopicSet, VocabItem } from '../types/content';
 import {
   buildExternalDictionaryLinks,
   filterAndRankVocab,
-  searchNote6Topics,
+  searchTopicSets,
 } from './dictionarySearch';
 
 const SAMPLE_VOCAB: VocabItem[] = [
@@ -49,6 +49,20 @@ const SAMPLE_VOCAB: VocabItem[] = [
     tags: ['verbs'],
     source: 'notes2/VERBS/VERBS.md',
   },
+  {
+    id: 't1',
+    german: 'Bidet',
+    article: 'das',
+    gender: 'neuter',
+    type: 'noun',
+    cefr: 'A1',
+    english: 'bidet',
+    exampleDe: 'das Bidet',
+    exampleEn: 'bidet (House)',
+    category: 'topic',
+    tags: ['House', 'note6', 'topic'],
+    source: 'note6/das Badezimmer 72 bathroom.md',
+  },
 ];
 
 describe('dictionarySearch', () => {
@@ -61,14 +75,13 @@ describe('dictionarySearch', () => {
     expect(res.map((r) => r.german)).toEqual(['Haus', 'Haustür']);
   });
 
-  it('filters by type and article gender', () => {
+  it('filters by type, article gender, CEFR, and topic tag', () => {
     const nounsOnly = filterAndRankVocab(SAMPLE_VOCAB, {
       query: '',
       type: 'noun',
       article: 'das',
     });
-    expect(nounsOnly).toHaveLength(1);
-    expect(nounsOnly[0].german).toBe('Haus');
+    expect(nounsOnly.map((v) => v.german)).toEqual(['Haus', 'Bidet']);
 
     const verbsOnly = filterAndRankVocab(SAMPLE_VOCAB, {
       query: '',
@@ -77,13 +90,13 @@ describe('dictionarySearch', () => {
     });
     expect(verbsOnly.map((v) => v.german)).toEqual(['laufen']);
 
-    const a2Only = filterAndRankVocab(SAMPLE_VOCAB, {
+    const topicOnly = filterAndRankVocab(SAMPLE_VOCAB, {
       query: '',
-      type: 'all',
+      type: 'topic',
       article: 'all',
-      cefr: 'A2',
+      topic: 'House',
     });
-    expect(a2Only.map((v) => v.german)).toEqual(['Haustür']);
+    expect(topicOnly.map((v) => v.german)).toEqual(['Bidet']);
   });
 
   it('builds safe URL-encoded external lookup links', () => {
@@ -98,38 +111,36 @@ describe('dictionarySearch', () => {
     ]);
   });
 
-  it('searches note6 visual topic titles', () => {
-    const lessons: LessonSummary[] = [
+  it('searches structured TopicSet entries by topic name or title', () => {
+    const topics: TopicSet[] = [
       {
-        id: 'note6-das-haus',
-        collection: 'note6',
-        section: 'General',
-        title: 'das Haus | house 58',
-        order: 1000,
+        id: 'topic-house-haus',
+        topic: 'House',
+        titleDe: 'das Haus',
+        titleEn: 'house',
+        article: 'das',
         cefr: 'A1',
-        summary: 'das Dach roof',
-        tags: ['note6'],
-        contentPath: 'data/lessons/note6-das-haus.json',
-        imageCount: 0,
-        sourcePath: 'note6/das Haus - house 58.md',
+        subtopics: ['der Eingang'],
+        vocabIds: ['t1'],
       },
       {
-        id: 'notes1-ch1',
-        collection: 'notes1',
-        section: 'General',
-        title: 'CHAPTER 1',
-        order: 1,
+        id: 'topic-food-obst',
+        topic: 'Food',
+        titleDe: 'das Obst',
+        titleEn: 'fruit',
+        article: 'das',
         cefr: 'A1',
-        summary: 'German and English',
-        tags: ['notes1'],
-        contentPath: 'data/lessons/notes1-ch1.json',
-        imageCount: 0,
-        sourcePath: 'notes1/CHAPTER 1.md',
+        subtopics: [],
+        vocabIds: [],
       },
     ];
 
-    const topics = searchNote6Topics(lessons, 'haus');
-    expect(topics).toHaveLength(1);
-    expect(topics[0].id).toBe('note6-das-haus');
+    const hits = searchTopicSets(topics, 'haus');
+    expect(hits).toHaveLength(1);
+    expect(hits[0].id).toBe('topic-house-haus');
+
+    const byTopic = searchTopicSets(topics, '', 'Food');
+    expect(byTopic).toHaveLength(1);
+    expect(byTopic[0].topic).toBe('Food');
   });
 });

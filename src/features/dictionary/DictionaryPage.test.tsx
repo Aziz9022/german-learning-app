@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppStateProvider } from '../../app/AppStateContext';
 import { clearDataCache } from '../../lib/vocabData';
-import type { VocabItem } from '../../types/content';
+import type { TopicSet, VocabItem } from '../../types/content';
 import { DictionaryPage } from './DictionaryPage';
 
 const MOCK_VOCAB: VocabItem[] = [
@@ -35,6 +35,33 @@ const MOCK_VOCAB: VocabItem[] = [
     tags: ['things'],
     source: 'notes2/NOUNS/THINGS.md',
   },
+  {
+    id: 'topic-house-bidet',
+    german: 'Bidet',
+    article: 'das',
+    gender: 'neuter',
+    type: 'noun',
+    cefr: 'A1',
+    english: 'bidet',
+    exampleDe: 'das Bidet',
+    exampleEn: 'bidet (House)',
+    category: 'topic',
+    tags: ['House', 'note6', 'topic'],
+    source: 'note6/das Badezimmer 72 bathroom.md',
+  },
+];
+
+const MOCK_TOPICS: TopicSet[] = [
+  {
+    id: 'topic-house-badezimmer',
+    topic: 'House',
+    titleDe: 'das Badezimmer',
+    titleEn: 'bathroom',
+    article: 'das',
+    cefr: 'A1',
+    subtopics: ['die Zahnpflege'],
+    vocabIds: ['topic-house-bidet'],
+  },
 ];
 
 describe('DictionaryPage', () => {
@@ -43,8 +70,8 @@ describe('DictionaryPage', () => {
     clearDataCache();
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
-      if (url.includes('lessons.json')) {
-        return { ok: true, json: async () => [] } as Response;
+      if (url.includes('topics.json')) {
+        return { ok: true, json: async () => MOCK_TOPICS } as Response;
       }
       return { ok: true, json: async () => MOCK_VOCAB } as Response;
     });
@@ -55,7 +82,7 @@ describe('DictionaryPage', () => {
     clearDataCache();
   });
 
-  it('searches, filters by gender, and renders safe external links', async () => {
+  it('searches, filters by gender and Browse by Topic, and renders safe external links', async () => {
     render(
       <MemoryRouter>
         <AppStateProvider>
@@ -67,7 +94,15 @@ describe('DictionaryPage', () => {
     expect(await screen.findByText('Tisch')).toBeInTheDocument();
     expect(screen.getByText('Katze')).toBeInTheDocument();
 
-    // Open collapsed filters and select gender: die
+    // Browse by Topic filter
+    fireEvent.click(screen.getByRole('button', { name: /Browse by Topic/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'House (1)' }));
+    expect(screen.queryByText('Tisch')).not.toBeInTheDocument();
+    expect(screen.getByText('Bidet')).toBeInTheDocument();
+    expect(screen.getByText(/das Badezimmer/i)).toBeInTheDocument();
+
+    // Clear topic and filter by gender: die
+    fireEvent.click(screen.getByRole('button', { name: 'All Topics' }));
     fireEvent.click(screen.getByRole('button', { name: /Type, Gender & Level Filters/i }));
     fireEvent.click(screen.getByRole('button', { name: 'die' }));
     expect(screen.queryByText('Tisch')).not.toBeInTheDocument();

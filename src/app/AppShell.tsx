@@ -13,8 +13,8 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { getThemeMeta, THEME_OPTIONS } from '../lib/theme';
 import { useAppState } from './AppStateContext';
 
@@ -39,8 +39,27 @@ const NAV_ITEMS: NavItem[] = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, setTheme } = useAppState();
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+
+  // Auto-close mobile drawers whenever route changes or Escape is pressed
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setThemeMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !themeMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        setThemeMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen, themeMenuOpen]);
 
   const activeTheme = getThemeMeta(state.settings.theme);
 
@@ -211,72 +230,86 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile Theme Quick Switcher Drawer */}
+      {/* Mobile Backdrop & Theme Quick Switcher */}
       {themeMenuOpen && (
-        <div className="fixed inset-x-3 top-[58px] z-40 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-2 shadow-xl lg:hidden">
-          <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--app-text-muted)]">
-            Choose Theme
-          </p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {THEME_OPTIONS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setTheme(t.id);
-                  setThemeMenuOpen(false);
-                }}
-                className={[
-                  'flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold',
-                  state.settings.theme === t.id
-                    ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]'
-                    : 'border-[var(--app-border)] text-[var(--app-text)]',
-                ].join(' ')}
-              >
-                <span>{t.shortLabel}</span>
-                <span className="flex gap-1" aria-hidden="true">
-                  {t.swatches.map((hex) => (
-                    <span
-                      key={hex}
-                      className="h-2.5 w-2.5 rounded-full border border-black/15"
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
-                </span>
-              </button>
-            ))}
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setThemeMenuOpen(false)}
+            className="fixed inset-0 top-[57px] z-40 bg-black/35 backdrop-blur-[2px] lg:hidden"
+          />
+          <div className="fixed inset-x-3 top-[66px] z-50 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 shadow-2xl lg:hidden">
+            <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--app-text-muted)]">
+              Choose Theme
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {THEME_OPTIONS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setTheme(t.id);
+                    setThemeMenuOpen(false);
+                  }}
+                  className={[
+                    'flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold',
+                    state.settings.theme === t.id
+                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]'
+                      : 'border-[var(--app-border)] text-[var(--app-text)]',
+                  ].join(' ')}
+                >
+                  <span>{t.shortLabel}</span>
+                  <span className="flex gap-1" aria-hidden="true">
+                    {t.swatches.map((hex) => (
+                      <span
+                        key={hex}
+                        className="h-2.5 w-2.5 rounded-full border border-black/15"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </>
       )}
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Backdrop & Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-x-0 top-[57px] z-20 border-b border-[var(--app-border)] bg-[var(--app-surface)] p-3 shadow-lg lg:hidden">
-          <nav aria-label="Mobile drawer navigation" className="grid grid-cols-2 gap-2">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    [
-                      'flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium',
-                      isActive
-                        ? 'bg-[var(--app-accent-soft)] font-semibold text-[var(--app-accent-text)]'
-                        : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-alt)]',
-                    ].join(' ')
-                  }
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{item.label}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
-        </div>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 top-[57px] z-40 bg-black/35 backdrop-blur-[2px] lg:hidden"
+          />
+          <div className="fixed inset-x-3 top-[66px] z-50 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-4 shadow-2xl lg:hidden">
+            <nav aria-label="Mobile drawer navigation" className="grid grid-cols-2 gap-2">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      [
+                        'flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium',
+                        isActive
+                          ? 'bg-[var(--app-accent-soft)] font-semibold text-[var(--app-accent-text)]'
+                          : 'text-[var(--app-text-muted)] hover:bg-[var(--app-surface-alt)] hover:text-[var(--app-text)]',
+                      ].join(' ')
+                    }
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          </div>
+        </>
       )}
 
       {/* Main Content */}

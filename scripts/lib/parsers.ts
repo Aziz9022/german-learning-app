@@ -4,6 +4,7 @@ import type {
   Gender,
   QaIssue,
   QuizItem,
+  TopicSet,
   VocabItem,
   VocabType,
 } from '../../src/types/content.ts';
@@ -485,4 +486,169 @@ export function extractNotes3ClozeDrills(
   }
 
   return drills;
+}
+
+const NOTE6_SECTION_TO_TOPIC: Record<string, string> = {
+  HOME: 'House',
+  FOOD: 'Food',
+  'EATING OUT': 'Food',
+  SHOPPING: 'Shopping',
+  SPORTS: 'Sports',
+  WORK: 'Professions',
+  STUDY: 'Science',
+  SCIENCE: 'Science',
+  REFERENCE: 'Numbers',
+  TRANSPORTATION: 'Transport',
+  HEALTH: 'Health',
+  PEOPLE: 'People',
+  APPEARANCE: 'People',
+  SERVICES: 'Services',
+  LEISURE: 'Leisure',
+  ENVIRONMENT: 'Environment',
+};
+
+export function resolveNote6TopicName(filename: string, rawBody: string): string | null {
+  if (/register/i.test(filename) || /wörterbuch/i.test(filename)) {
+    return null;
+  }
+  const lower = filename.toLowerCase();
+  if (/(zahlen|zeit|kalender|maße|uhrzeit|numbers|time|calendar)/.test(lower)) return 'Numbers';
+  if (/(chemie|physik|biologie|wissenschaft|astronomie|mathematik|geometrie|science|space)/.test(lower)) {
+    return 'Science';
+  }
+  if (/(beruf|arbeit|büro|job|office|business)/.test(lower)) return 'Professions';
+  if (/(sport|fitness|schwimmen|fußball|tennis|golf|skifahren)/.test(lower)) return 'Sports';
+
+  const lines = rawBody.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const banner = line.match(/^[A-ZÄÖÜß\s,-]+•\s*([A-Z\s,-]+)$/);
+    if (banner) {
+      const mapped = NOTE6_SECTION_TO_TOPIC[banner[1].trim()];
+      if (mapped) return mapped;
+    }
+  }
+
+  if (/haus|home|wohnung|küche|zimmer/.test(lower)) return 'House';
+  if (/essen|nahrungsmittel|food|gemüse|obst|fleisch|fisch|kuchen|frühstück|café/.test(lower)) {
+    return 'Food';
+  }
+  if (/einkauf|shopping|geschäft|supermarkt/.test(lower)) return 'Shopping';
+  if (/lernen|study|schule|universität/.test(lower)) return 'Science';
+  if (/verkehr|transport|auto|flugzeug|zug|fahrrad|schiff/.test(lower)) return 'Transport';
+  if (/gesundheit|health|arzt|krankenhaus|zahn/.test(lower)) return 'Health';
+  if (/menschen|people|familie|körper|gesicht|erscheinung/.test(lower)) return 'People';
+  if (/dienstleistungen|services|bank|post|hotel/.test(lower)) return 'Services';
+  if (/freizeit|leisure|musik|theater|kino|urlaub/.test(lower)) return 'Leisure';
+  if (/umwelt|environment|tier|pflanze|wetter|natur/.test(lower)) return 'Environment';
+  if (/information|reference|farbe|form/.test(lower)) return 'Numbers';
+
+  return 'House';
+}
+
+/**
+ * Parses a single `note6` visual dictionary markdown sheet into clean thematic
+ * vocabulary entries and a TopicSet summary, skipping noisy multi-column blocks.
+ */
+export function parseNote6Sheet(
+  filename: string,
+  rawBody: string,
+  sourcePath: string,
+): { topicSet: TopicSet; entries: VocabItem[] } | null {
+  const topic = resolveNote6TopicName(filename, rawBody);
+  if (!topic) return null;
+
+  const lines = rawBody.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const subtopics: string[] = [];
+  const entries: VocabItem[] = [];
+  const seenWords = new Set<string>();
+
+  const pushEntry = (
+    article: Article,
+    germanRaw: string,
+    englishRaw: string,
+  ) => {
+    const german = germanRaw.replace(/\s+/g, ' ').trim();
+    const english = englishRaw.replace(/\s+\d+$/, '').replace(/\s+/g, ' ').trim();
+    if (!german || !english || english.length < 2) return;
+    if (/\b(der|die|das|und)\b/i.test(english)) return;
+
+    const dedupeKey = `${article ?? ''}|${german.toLowerCase()}`;
+    if (seenWords.has(dedupeKey)) return;
+    seenWords.add(dedupeKey);
+
+    const gender: Gender =
+      article === 'der'
+        ? 'masculine'
+        : article === 'die'
+          ? 'feminine'
+          : article === 'das'
+            ? 'neuter'
+            : 'unknown';
+
+    const id = `topic-${slugify(topic)}-${slugify(german)}`;
+    entries.push({
+      id,
+      german,
+      article,
+      gender,
+      type: 'noun',
+      cefr: estimateVocabCefr(german, 'noun', topic),
+      english,
+      exampleDe: article ? `${article} ${german}` : german,
+      exampleEn: `${english} (${topic})`,
+      category: 'topic',
+      tags: [topic, 'note6', 'topic'],
+      source: sourcePath,
+    });
+  };
+
+  // 1. Extract sheet title metadata cleanly
+  const filenameMeta = parseNote6FilenameMetadata(filename);
+  const titleDe = filenameMeta
+    ? `${filenameMeta.article ? `${filenameMeta.article} ` : ''}${filenameMeta.german}`
+    : filename.replace(/\.md$/i, '').replace(/\s+\d+.*$/, '').trim();
+  const titleEn = filenameMeta?.english ?? topic;
+  const sheetArticle: Article = filenameMeta?.article ?? null;
+
+  if (filenameMeta) {
+    pushEntry(filenameMeta.article, filenameMeta.german, filenameMeta.english);
+  }
+
+  // 2. Extract unambiguous inline bilingual pairs (`article Noun | gloss` or `article Noun • gloss`)
+  for (const line of lines) {
+    if (/deutsch\s*•\s*english|vokabular\s*•\s*vocabulary|^[A-ZÄÖÜß\s,-]+•/i.test(line)) {
+      continue;
+    }
+
+    const subMatch = line.match(/^((?:der|die|das)\s+[A-ZÄÖÜa-zäöüß-]+(?:\s+\d+)?)\s*•\s*([a-z][a-z\s,'/-]{1,36})$/i);
+    if (subMatch) {
+      const cleanDe = subMatch[1].replace(/\s+\d+$/, '').trim();
+      if (!subtopics.includes(cleanDe) && subtopics.length < 8) {
+        subtopics.push(cleanDe);
+      }
+    }
+
+    const pairRegex =
+      /(?:^|\s)((?:der|die|das)\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+(?:\s+[a-zäöüß-]+){0,2}?)(?:\s+\d+)?\s*[|•]\s*([a-z][a-z\s,'/-]{1,36}?)(?=\s+(?:der|die|das)\s+|\s*•?\s*$)/g;
+
+    for (const match of line.matchAll(pairRegex)) {
+      const deParts = match[1].trim().match(/^(der|die|das)\s+(.+)$/i);
+      if (!deParts) continue;
+      const art = deParts[1].toLowerCase() as 'der' | 'die' | 'das';
+      pushEntry(art, deParts[2], match[2]);
+    }
+  }
+
+  const topicSet: TopicSet = {
+    id: `topic-${slugify(topic)}-${slugify(filename.replace(/\.md$/i, ''))}`,
+    topic,
+    titleDe,
+    titleEn,
+    article: sheetArticle,
+    cefr: estimateVocabCefr(titleDe, 'noun', topic),
+    subtopics,
+    vocabIds: entries.map((e) => e.id),
+  };
+
+  return { topicSet, entries };
 }

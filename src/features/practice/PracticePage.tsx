@@ -9,6 +9,8 @@ import {
   MessageSquare,
   Mic,
   MicOff,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
   Send,
   Sparkles,
@@ -111,6 +113,7 @@ export function PracticePage() {
   const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
   const [cefrFilter, setCefrFilter] = useState<CefrFilter>('all');
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(scenarioParam ?? '');
+  const [showScenariosPanel, setShowScenariosPanel] = useState<boolean>(true);
   const [currentStepId, setCurrentStepId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [userInput, setUserInput] = useState('');
@@ -573,61 +576,65 @@ export function PracticePage() {
 
           {botStatus === 'ready' && filteredScenarios.length > 0 && activeScenario && (
             <div className="grid gap-6 lg:grid-cols-12">
-              {/* Scenario Picker */}
-              <aside
-                aria-label="Scenario list"
-                className="max-h-[68vh] space-y-2 overflow-y-auto pr-1 lg:col-span-4"
-              >
-                <p className="text-xs font-semibold text-[var(--app-text-muted)]">
-                  {filteredScenarios.length}{' '}
-                  {filteredScenarios.length === 1 ? 'scenario' : 'scenarios'}
-                </p>
-                {filteredScenarios.map((sc) => {
-                  const selected = sc.id === activeScenario.id;
-                  const done = state.completedLessons.includes(sc.id);
-                  return (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      onClick={() => handleSelectScenario(sc.id)}
-                      className={[
-                        'w-full rounded-2xl border p-3.5 text-left transition-colors',
-                        selected
-                          ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
-                          : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-alt)]',
-                      ].join(' ')}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-bold text-[var(--app-text)]">
-                          {sc.title}
-                        </span>
-                        <div className="flex shrink-0 items-center gap-1">
-                          {done && (
-                            <CheckCircle2
-                              className="h-3.5 w-3.5 text-[var(--das-text)]"
-                              aria-label="Completed scenario"
-                            />
-                          )}
-                          <span
-                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${getCefrBadgeClasses(sc.level)}`}
-                          >
-                            {sc.level}
+              {/* Collapsible Scenario Picker */}
+              {showScenariosPanel && (
+                <aside
+                  aria-label="Scenario list"
+                  className="max-h-[68vh] space-y-2 overflow-y-auto pr-1 lg:col-span-4"
+                >
+                  <p className="text-xs font-semibold text-[var(--app-text-muted)]">
+                    {filteredScenarios.length}{' '}
+                    {filteredScenarios.length === 1 ? 'scenario' : 'scenarios'}
+                  </p>
+                  {filteredScenarios.map((sc) => {
+                    const selected = sc.id === activeScenario.id;
+                    const done = state.completedLessons.includes(sc.id);
+                    return (
+                      <button
+                        key={sc.id}
+                        type="button"
+                        onClick={() => handleSelectScenario(sc.id)}
+                        className={[
+                          'w-full rounded-2xl border p-3.5 text-left transition-colors',
+                          selected
+                            ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
+                            : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-alt)]',
+                        ].join(' ')}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-sm font-bold text-[var(--app-text)]">
+                            {sc.title}
                           </span>
+                          <div className="flex shrink-0 items-center gap-1">
+                            {done && (
+                              <CheckCircle2
+                                className="h-3.5 w-3.5 text-[var(--das-text)]"
+                                aria-label="Completed scenario"
+                              />
+                            )}
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${getCefrBadgeClasses(sc.level)}`}
+                            >
+                              {sc.level}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      <p className="mt-1 text-[11px] font-semibold text-[var(--app-accent-text)]">
-                        {sc.domain} · {sc.steps.length} turns
-                      </p>
-                      <p className="mt-1 text-xs text-[var(--app-text-muted)]">
-                        {sc.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </aside>
+                        <p className="mt-1 text-[11px] font-semibold text-[var(--app-accent-text)]">
+                          {sc.domain} · {sc.steps.length} turns
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--app-text-muted)]">
+                          {sc.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </aside>
+              )}
 
               {/* Chat Thread */}
-              <section className="flex flex-col justify-between rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xs lg:col-span-8">
+              <section
+                className={`flex flex-col justify-between rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xs ${showScenariosPanel ? 'lg:col-span-8' : 'lg:col-span-12'}`}
+              >
                 <div>
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--app-border)] pb-3">
                     <div>
@@ -646,7 +653,23 @@ export function PracticePage() {
                       </h2>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowScenariosPanel((v) => !v)}
+                        aria-expanded={showScenariosPanel}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-3 py-1.5 text-xs font-semibold text-[var(--app-text)] hover:border-[var(--app-accent)]"
+                      >
+                        {showScenariosPanel ? (
+                          <PanelLeftClose className="h-3.5 w-3.5 text-[var(--app-accent)]" aria-hidden="true" />
+                        ) : (
+                          <PanelLeftOpen className="h-3.5 w-3.5 text-[var(--app-accent)]" aria-hidden="true" />
+                        )}
+                        {showScenariosPanel
+                          ? 'Hide Scenarios'
+                          : `Show Scenarios (${filteredScenarios.length})`}
+                      </button>
+
                       <InfoPopover buttonLabel="Options" title="Tutor Options">
                         <label className="flex cursor-pointer items-center justify-between gap-3 text-xs font-semibold text-[var(--app-text)]">
                           <span className="flex items-center gap-1.5">

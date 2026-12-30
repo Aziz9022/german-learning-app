@@ -112,6 +112,17 @@ export interface GrammarQuickCheck {
   explanation: string;
 }
 
+export interface TopicSet {
+  id: string;
+  topic: string;
+  titleDe: string;
+  titleEn: string;
+  article: Article;
+  cefr: CefrLevel;
+  subtopics: string[];
+  vocabIds: string[];
+}
+
 export interface GrammarUnit {
   id: string;
   cefr: CefrLevel;
@@ -123,7 +134,8 @@ export interface GrammarUnit {
   examples: GrammarExample[];
   keyVocabulary: Array<{ word: string; gloss: string; article?: Article }>;
   quickChecks: GrammarQuickCheck[];
-  referenceLessonIds: string[];
+  extraNotes?: string[];
+  referenceLessonIds?: string[];
 }
 
 export interface CourseModule {
@@ -163,6 +175,7 @@ export interface DataQaReport {
     note6TopicVocabAdded: number;
     advancedVocabAdded: number;
     phrasesPackAdded: number;
+    topicsGenerated: number;
     lessonsIndexed: number;
     advancedLessonsAdded: number;
     grammarUnitsGenerated: number;

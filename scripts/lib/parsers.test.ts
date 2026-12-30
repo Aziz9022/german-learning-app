@@ -4,6 +4,7 @@ import { ADVANCED_LESSONS_SEED } from '../data/c1C2LessonsSeed.ts';
 import { ADVANCED_QUIZZES_SEED } from '../data/c1C2QuizzesSeed.ts';
 import { ADVANCED_VOCAB_SEED } from '../data/c1C2VocabSeed.ts';
 import { COURSE_TRACKS_SEED } from '../data/coursesSeed.ts';
+import { GRAMMAR_UNIT_EXTRA_NOTES } from '../data/grammarUnitNotesSeed.ts';
 import { GRAMMAR_UNITS_SEED } from '../data/grammarUnitsSeed.ts';
 import { PHRASES_A1_TO_C2_SEED } from '../data/phrasesA1ToC2Seed.ts';
 import { estimateLessonCefr, estimateVocabCefr } from './cefrTagger.ts';
@@ -12,6 +13,7 @@ import {
   extractNotes3ClozeDrills,
   normalizeGenderTag,
   parseNote6FilenameMetadata,
+  parseNote6Sheet,
   parseNotes2File,
   parseNotes3AnswerKey,
   stripDeadHtmlLinks,
@@ -245,14 +247,24 @@ describe('CEFR tagging and C1/C2 seed packs', () => {
     const c2CuratedCount = combinedCurated.filter((v) => v.cefr === 'C2').length;
     expect(c2CuratedCount).toBeGreaterThanOrEqual(60);
 
-    // Grammar units: 24 units (4 per level), each with Quick Checks & real reference IDs
+    // Grammar units: 24 units (4 per level), each with Quick Checks & Extra Notes
     expect(GRAMMAR_UNITS_SEED).toHaveLength(24);
     const unitIds = new Set(GRAMMAR_UNITS_SEED.map((u) => u.id));
     for (const u of GRAMMAR_UNITS_SEED) {
       expect(u.quickChecks.length).toBeGreaterThanOrEqual(2);
       expect(u.examples.length).toBeGreaterThanOrEqual(3);
-      expect(u.referenceLessonIds.length).toBeGreaterThanOrEqual(1);
+      expect((GRAMMAR_UNIT_EXTRA_NOTES[u.id] ?? []).length).toBeGreaterThanOrEqual(3);
     }
+
+    // note6 structured topic extraction
+    const sheet = parseNote6Sheet(
+      'das Badezimmer 72 bathroom.md',
+      `DAS HAUS • HOME\ndas Badezimmer • bathroom\ndas Bidet | bidet`,
+      'note6/das Badezimmer 72 bathroom.md',
+    );
+    expect(sheet).not.toBeNull();
+    expect(sheet?.topicSet.topic).toBe('House');
+    expect(sheet?.entries.some((e) => e.german === 'Bidet' && e.category === 'topic')).toBe(true);
 
     // Bot scenarios: >= 48 total and >= 8 per CEFR band across all 5 domains
     expect(ALL_BOT_SCENARIOS.length).toBeGreaterThanOrEqual(48);

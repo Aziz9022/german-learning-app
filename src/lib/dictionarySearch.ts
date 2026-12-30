@@ -1,6 +1,6 @@
-import type { Article, CefrLevel, LessonSummary, VocabItem, VocabType } from '../types/content';
+import type { Article, CefrLevel, TopicSet, VocabItem, VocabType } from '../types/content';
 
-export type DictionaryTypeFilter = 'all' | VocabType;
+export type DictionaryTypeFilter = 'all' | 'topic' | VocabType;
 export type DictionaryArticleFilter = 'all' | Exclude<Article, null>;
 
 export interface DictionaryFilters {
@@ -8,6 +8,7 @@ export interface DictionaryFilters {
   type: DictionaryTypeFilter;
   article: DictionaryArticleFilter;
   cefr?: 'all' | CefrLevel;
+  topic?: string;
 }
 
 export interface ExternalDictionaryLink {
@@ -36,8 +37,15 @@ export function filterAndRankVocab(
   const q = filters.query.trim().toLowerCase();
 
   const filtered = items.filter((item) => {
-    if (filters.type !== 'all' && item.type !== filters.type) {
+    if (filters.type === 'topic') {
+      if (item.category !== 'topic') return false;
+    } else if (filters.type !== 'all' && item.type !== filters.type) {
       return false;
+    }
+    if (filters.topic && filters.topic !== 'all') {
+      const targetTopic = filters.topic.toLowerCase();
+      const matchesTopic = item.tags.some((t) => t.toLowerCase() === targetTopic);
+      if (!matchesTopic) return false;
     }
     if (filters.article !== 'all' && item.article !== filters.article) {
       return false;
@@ -54,7 +62,8 @@ export function filterAndRankVocab(
       item.english.toLowerCase().includes(q) ||
       item.exampleDe.toLowerCase().includes(q) ||
       item.exampleEn.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q)
+      item.category.toLowerCase().includes(q) ||
+      item.tags.some((t) => t.toLowerCase().includes(q))
     );
   });
 
@@ -72,15 +81,22 @@ export function filterAndRankVocab(
   return [...filtered].sort((a, b) => scoreItem(a) - scoreItem(b));
 }
 
-export function searchNote6Topics(lessons: LessonSummary[], query: string): LessonSummary[] {
+export function searchTopicSets(
+  topics: TopicSet[],
+  query: string,
+  selectedTopic = 'all',
+): TopicSet[] {
   const q = query.trim().toLowerCase();
-  const note6 = lessons.filter((l) => l.collection === 'note6');
-  if (!q) return [];
-  return note6
-    .filter(
-      (l) =>
-        l.title.toLowerCase().includes(q) ||
-        l.summary.toLowerCase().includes(q),
-    )
-    .slice(0, 6);
+  return topics.filter((t) => {
+    if (selectedTopic !== 'all' && t.topic.toLowerCase() !== selectedTopic.toLowerCase()) {
+      return false;
+    }
+    if (!q) return true;
+    return (
+      t.topic.toLowerCase().includes(q) ||
+      t.titleDe.toLowerCase().includes(q) ||
+      t.titleEn.toLowerCase().includes(q) ||
+      t.subtopics.some((s) => s.toLowerCase().includes(q))
+    );
+  });
 }

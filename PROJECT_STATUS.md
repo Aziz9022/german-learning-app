@@ -64,14 +64,21 @@ Last updated: 2026-12-30
   - Overhauled `PracticePage.tsx` (`/practice`) with collapsible Domain Track + CEFR filters across 49 scenarios, English translations hidden by default behind per-message toggles (plus optional global override in `InfoPopover`), inline clickable `keyPhrases` badges, automatic scenario completion tracking, and a collapsible *"Session Vocab Learned"* summary.
   - Added `CoursesPage.test.tsx` and updated `GrammarPage.test.tsx`, `PracticePage.test.tsx`, module READMEs, `README.md`, `PROJECT_STATUS.md`, and `CHANGELOG.md`.
 
+- **Phase 8 — Clean JSON-Only Pipeline, Topic Sets, Inline Course Player & Nav Polish:**
+  - Upgraded `scripts/build-data.ts` & `scripts/lib/parsers.ts` (`parseNote6Sheet`, `resolveNote6TopicName`) to keep `notes2-markdown-2026-12-29/` strictly build-time: zero raw `.md` files or `.webp` assets are copied into `public/` or `dist/`.
+  - Extracted 158 `note6` thematic sets into `public/data/topics.json` (`TopicSet[]`) and 303 clean thematic entries into `vocab.json` (`category: "topic"`), wiring **"Browse by Topic"** into `DictionaryPage.tsx` and a **`Topics`** deck + topic tag pills into `FlashcardsPage.tsx`.
+  - Replaced raw Markdown reference loading in `GrammarPage.tsx` with a structured collapsed-by-default *"Extra Examples & Notes"* accordion fed by `grammarUnitNotesSeed.ts`, and added **"Hide Units"** / **"Show Units"** panel toggles (`GrammarPage.tsx`) and **"Hide Scenarios"** / **"Show Scenarios"** toggles (`PracticePage.tsx`).
+  - Built `CoursePlayer.tsx` inline inside `CoursesPage.tsx` (`/courses`) with a 4-step stepper (`Learn → Vocab Sprint → Role-Play → Checkpoint Quiz`) and optional full-tool links.
+  - Polished mobile navigation & theme drawers in `AppShell.tsx` with backdrop overlays, elevated `z-50` layering, `Escape` dismissal, and route-change auto-close.
+
 ## In Progress
-- None (Phase 7 complete).
+- None (Phase 8 complete).
 
 ## Blocked
 - None.
 
 ## Next
-- Commit and push Phase 7 changes to GitHub (`main`) to redeploy GitHub Pages via `.github/workflows/deploy.yml`.
+- Push Phase 8 commit to `origin/main` and confirm live GitHub Pages deployment.
 
 ## Key Decisions Recorded
 1. Routing & Base Path: `HashRouter` + dynamic Vite `base` (`GITHUB_REPOSITORY` in CI, `'./'` locally).

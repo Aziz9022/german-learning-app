@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppStateProvider } from '../../app/AppStateContext';
 import { STORAGE_KEY } from '../../lib/storage';
 import { clearDataCache } from '../../lib/vocabData';
-import type { CourseTrack } from '../../types/content';
+import type {
+  BotScenario,
+  CourseTrack,
+  GrammarUnit,
+  QuizItem,
+  VocabItem,
+} from '../../types/content';
 import { CoursesPage } from './CoursesPage';
 
 const MOCK_COURSES: CourseTrack[] = [
@@ -26,34 +32,97 @@ const MOCK_COURSES: CourseTrack[] = [
       },
     ],
   },
+];
+
+const MOCK_UNITS: GrammarUnit[] = [
   {
-    cefr: 'C2',
-    title: 'C2 Mastery Track',
-    description: 'Precision rhetoric, academic nuance, and formal register.',
-    modules: [
+    id: 'grammar-a1-articles',
+    cefr: 'A1',
+    order: 1,
+    title: 'Definite Articles (der, die, das)',
+    summary: 'Gender-matched German articles.',
+    ruleExplanation: 'Every German noun has a grammatical gender.',
+    formulaRows: [{ label: 'Masculine', pattern: 'der + Noun', example: 'der Tisch' }],
+    examples: [{ de: 'Der Tisch ist groß.', en: 'The table is big.' }],
+    keyVocabulary: [{ word: 'Tisch', gloss: 'table', article: 'der' }],
+    quickChecks: [
       {
-        id: 'mod-c2-1',
-        cefr: 'C2',
-        order: 1,
-        title: 'Formal Concession & Register',
-        goal: 'Control modal particles and academic clauses.',
-        grammarUnitId: 'grammar-c2-particles',
-        vocabCategoryHint: 'Phrases & Idioms',
-        scenarioId: 'policy-debate',
-        quizModeHint: 'cloze',
+        id: 'qc-1',
+        prompt: 'Article for "Tisch"?',
+        options: ['der', 'die'],
+        answer: 'der',
+        explanation: 'Tisch is masculine.',
       },
     ],
   },
 ];
 
-describe('CoursesPage', () => {
+const MOCK_VOCAB: VocabItem[] = [
+  {
+    id: 'n-tisch',
+    german: 'Tisch',
+    article: 'der',
+    gender: 'masculine',
+    type: 'noun',
+    cefr: 'A1',
+    english: 'table',
+    exampleDe: 'Der Tisch ist braun.',
+    exampleEn: 'The table is brown.',
+    category: 'Things',
+    tags: ['things'],
+    source: 'notes2',
+  },
+];
+
+const MOCK_SCENARIOS: BotScenario[] = [
+  {
+    id: 'cafe-ordering',
+    title: 'Im Café bestellen',
+    level: 'A1',
+    domain: 'Daily Life & Travel',
+    description: 'Order drinks at a cafe.',
+    sourceRef: 'note4',
+    steps: [
+      {
+        id: 's1',
+        botTextDe: 'Was möchten Sie trinken?',
+        botTextEn: 'What would you like to drink?',
+        hints: ['Say Kaffee'],
+        expectedPatterns: ['kaffee'],
+        quickReplies: ['Einen Kaffee, bitte.'],
+        keyPhrases: [{ phraseDe: 'Einen Kaffee, bitte.', meaningEn: 'A coffee, please.' }],
+        nextStepId: null,
+      },
+    ],
+  },
+];
+
+const MOCK_QUIZZES: QuizItem[] = [
+  {
+    id: 'q1',
+    type: 'article',
+    cefr: 'A1',
+    prompt: 'Haus',
+    options: ['der', 'die', 'das'],
+    answer: 'das',
+    explanation: 'das Haus',
+    sourceRef: 'notes2',
+  },
+];
+
+describe('CoursesPage inline CoursePlayer', () => {
   beforeEach(() => {
     window.localStorage.clear();
     clearDataCache();
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      json: async () => MOCK_COURSES,
-    } as Response);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('courses.json')) return { ok: true, json: async () => MOCK_COURSES } as Response;
+      if (url.includes('grammarUnits.json')) return { ok: true, json: async () => MOCK_UNITS } as Response;
+      if (url.includes('vocab.json')) return { ok: true, json: async () => MOCK_VOCAB } as Response;
+      if (url.includes('botScenarios.json')) return { ok: true, json: async () => MOCK_SCENARIOS } as Response;
+      if (url.includes('quizzes.json')) return { ok: true, json: async () => MOCK_QUIZZES } as Response;
+      return { ok: false, status: 404 } as Response;
+    });
   });
 
   afterEach(() => {
@@ -61,7 +130,7 @@ describe('CoursesPage', () => {
     clearDataCache();
   });
 
-  it('renders CEFR tracks, chained step links, and persists step completion toggles', async () => {
+  it('opens an inline 4-step CoursePlayer without leaving /courses and records progress', async () => {
     render(
       <MemoryRouter>
         <AppStateProvider>
@@ -71,28 +140,43 @@ describe('CoursesPage', () => {
     );
 
     expect(await screen.findByText('A1 Foundation Track')).toBeInTheDocument();
-    expect(screen.getByText('First Contacts & Nouns')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Open Course Module/i }));
 
-    // Verify deep links
-    const openLinks = screen.getAllByRole('link', { name: 'Open' });
-    expect(openLinks[0]).toHaveAttribute('href', '/grammar?unit=grammar-a1-articles');
-    expect(openLinks[1]).toHaveAttribute('href', '/flashcards?cefr=A1&deck=phrase');
-    expect(openLinks[2]).toHaveAttribute('href', '/practice?scenario=cafe-ordering');
-    expect(openLinks[3]).toHaveAttribute('href', '/quizzes?mode=article&cefr=A1');
-
-    // Toggle Grammar Unit step completion -> updates progress and Next Step CTA
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: /Toggle Grammar Unit completion for First Contacts & Nouns/i,
-      }),
+    // Step 1: Learn inline
+    expect(await screen.findByText(/Every German noun has a grammatical gender/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open full Grammar Lab/i })).toHaveAttribute(
+      'href',
+      '/grammar?unit=grammar-a1-articles',
     );
+    fireEvent.click(screen.getByRole('button', { name: /Mark Learn Done & Next: Vocab Sprint/i }));
+
+    // Step 2: Vocab Sprint inline flip card
+    expect(await screen.findByText(/Inline Vocab Sprint/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Flip Card/i }));
+    expect(screen.getByText('table')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Complete Vocab & Next: Role-Play/i }));
+
+    // Step 3: Role-Play inline chat (translation hidden by default)
+    expect(await screen.findByText('Was möchten Sie trinken?')).toBeInTheDocument();
+    expect(screen.queryByText('What would you like to drink?')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Einen Kaffee, bitte.' }));
+    expect(screen.getByText(/Role-Play complete!/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Continue to Checkpoint Quiz/i }));
+
+    // Step 4: Checkpoint Quiz
+    expect(await screen.findByText(/Module Checkpoint Quiz/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'der' }));
+    fireEvent.click(screen.getByRole('button', { name: /Next Question/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'das' }));
+    fireEvent.click(screen.getByRole('button', { name: /Finish Checkpoint/i }));
+
+    expect(screen.getByText(/Checkpoint Complete!/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Finish Track & Return to Modules/i }));
 
     const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
     expect(saved.completedLessons).toContain('grammar-a1-articles');
-    expect(screen.getByText('1/4')).toBeInTheDocument();
-
-    // Switch to C2 Track
-    fireEvent.click(screen.getByRole('button', { name: /C2/i }));
-    expect(screen.getByText('C2 Mastery Track')).toBeInTheDocument();
+    expect(saved.completedLessons).toContain('course-step:mod-a1-1:vocab');
+    expect(saved.completedLessons).toContain('cafe-ordering');
+    expect(saved.completedLessons).toContain('course-step:mod-a1-1:quiz');
   });
 });

@@ -2,29 +2,26 @@ import type {
   BotScenario,
   CourseTrack,
   GrammarUnit,
-  LessonDetail,
-  LessonSummary,
   QuizItem,
+  TopicSet,
   VocabItem,
 } from '../types/content';
 import { assetUrl } from './assets';
 
 let cachedVocab: VocabItem[] | null = null;
-let cachedLessons: LessonSummary[] | null = null;
+let cachedTopics: TopicSet[] | null = null;
 let cachedGrammarUnits: GrammarUnit[] | null = null;
 let cachedCourses: CourseTrack[] | null = null;
 let cachedQuizzes: QuizItem[] | null = null;
 let cachedBotScenarios: BotScenario[] | null = null;
-const cachedLessonDetails = new Map<string, LessonDetail>();
 
 export function clearDataCache(): void {
   cachedVocab = null;
-  cachedLessons = null;
+  cachedTopics = null;
   cachedGrammarUnits = null;
   cachedCourses = null;
   cachedQuizzes = null;
   cachedBotScenarios = null;
-  cachedLessonDetails.clear();
 }
 
 export async function loadVocab(): Promise<VocabItem[]> {
@@ -38,27 +35,15 @@ export async function loadVocab(): Promise<VocabItem[]> {
   return data;
 }
 
-export async function loadLessonsIndex(): Promise<LessonSummary[]> {
-  if (cachedLessons) return cachedLessons;
-  const response = await fetch(assetUrl('data/lessons.json'));
+export async function loadTopics(): Promise<TopicSet[]> {
+  if (cachedTopics) return cachedTopics;
+  const response = await fetch(assetUrl('data/topics.json'));
   if (!response.ok) {
-    throw new Error(`Failed to load lessons index (${response.status})`);
+    throw new Error(`Failed to load topics (${response.status})`);
   }
-  const data = (await response.json()) as LessonSummary[];
-  cachedLessons = data;
+  const data = (await response.json()) as TopicSet[];
+  cachedTopics = data;
   return data;
-}
-
-export async function loadLessonDetail(contentPath: string): Promise<LessonDetail> {
-  const existing = cachedLessonDetails.get(contentPath);
-  if (existing) return existing;
-  const response = await fetch(assetUrl(contentPath));
-  if (!response.ok) {
-    throw new Error(`Failed to load lesson (${response.status})`);
-  }
-  const detail = (await response.json()) as LessonDetail;
-  cachedLessonDetails.set(contentPath, detail);
-  return detail;
 }
 
 export async function loadQuizzes(): Promise<QuizItem[]> {

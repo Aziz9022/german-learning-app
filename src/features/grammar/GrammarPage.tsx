@@ -1,4 +1,6 @@
 import {
+  ArrowLeft,
+  ArrowRight,
   Bookmark,
   BookOpen,
   CheckCircle2,
@@ -6,100 +8,41 @@ import {
   ChevronRight,
   Circle,
   ExternalLink,
-  ImageOff,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
-  Search,
   Sparkles,
   Volume2,
-  X,
   XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
 import { Link, useSearchParams } from 'react-router-dom';
-import remarkGfm from 'remark-gfm';
 import { useAppState } from '../../app/AppStateContext';
 import { getArticleBadgeClasses } from '../../lib/articleStyle';
-import { assetUrl } from '../../lib/assets';
 import { CEFR_LEVELS, getCefrBadgeClasses, type CefrFilter } from '../../lib/cefrStyle';
 import { speakGerman } from '../../lib/tts';
-import { loadGrammarUnits, loadLessonDetail, loadLessonsIndex } from '../../lib/vocabData';
-import type {
-  CefrLevel,
-  CollectionId,
-  GrammarUnit,
-  LessonDetail,
-  LessonSummary,
-} from '../../types/content';
-
-type CollectionFilter = 'all' | CollectionId;
-
-const COLLECTION_OPTIONS: Array<{ id: CollectionFilter; label: string }> = [
-  { id: 'all', label: 'All Collections' },
-  { id: 'advanced', label: 'C1–C2 Grammar' },
-  { id: 'notes1', label: 'Course (notes1)' },
-  { id: 'notes3', label: 'Verb Drills (notes3)' },
-  { id: 'note4', label: 'Practical Guide (note4)' },
-  { id: 'note5', label: 'Reference (note5)' },
-  { id: 'note6', label: 'Visual Topics (note6)' },
-];
-
-const ARCHIVE_PAGE_SIZE = 24;
-
-function LessonImage({ src, alt }: { src?: string; alt?: string }) {
-  const [failed, setFailed] = useState(false);
-  const resolved = src ? (src.startsWith('http') ? src : assetUrl(src)) : '';
-
-  if (!resolved || failed) {
-    return (
-      <span className="my-3 flex items-center gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-4 py-3 text-xs text-[var(--app-text-muted)]">
-        <ImageOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>Image unavailable: {alt || 'Lesson diagram'}</span>
-      </span>
-    );
-  }
-
-  return (
-    <img
-      src={resolved}
-      alt={alt || 'Lesson illustration'}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className="my-4 max-h-[420px] max-w-full rounded-xl border border-[var(--app-border)] bg-white p-1 shadow-xs"
-    />
-  );
-}
+import { loadGrammarUnits } from '../../lib/vocabData';
+import type { CefrLevel, GrammarUnit } from '../../types/content';
 
 export function GrammarPage() {
   const { state, toggleLessonCompleted, toggleBookmark } = useAppState();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialUnitParam = searchParams.get('unit');
-  const initialLessonParam = searchParams.get('lesson');
 
   const [units, setUnits] = useState<GrammarUnit[]>([]);
   const [unitsStatus, setUnitsStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [unitsError, setUnitsError] = useState<string | null>(null);
 
-  const [lessons, setLessons] = useState<LessonSummary[]>([]);
-  const [lessonsLoaded, setLessonsLoaded] = useState(false);
-
   const [cefrTab, setCefrTab] = useState<CefrFilter>('A1');
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(initialUnitParam);
+  const [showUnitsPanel, setShowUnitsPanel] = useState<boolean>(true);
 
   // Quick Check answers keyed by `${unitId}:${checkId}`
   const [quickAnswers, setQuickAnswers] = useState<Record<string, string>>({});
 
-  // Collapsed-by-default Reference Notes accordion state
-  const [refExpanded, setRefExpanded] = useState<boolean>(Boolean(initialLessonParam));
-  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(initialLessonParam);
-  const [archiveOpen, setArchiveOpen] = useState(false);
-  const [collectionFilter, setCollectionFilter] = useState<CollectionFilter>('all');
-  const [archiveQuery, setArchiveQuery] = useState('');
-  const [visibleArchiveCount, setVisibleArchiveCount] = useState(ARCHIVE_PAGE_SIZE);
-
-  const [detail, setDetail] = useState<LessonDetail | null>(null);
-  const [detailStatus, setDetailStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  // Collapsed-by-default structured Extra Examples & Notes accordion
+  const [extraNotesExpanded, setExtraNotesExpanded] = useState<boolean>(false);
 
   const fetchGrammarData = useCallback(() => {
     setUnitsStatus('loading');
@@ -120,22 +63,12 @@ export function GrammarPage() {
         setUnitsError(err instanceof Error ? err.message : 'Unable to load grammar units.');
         setUnitsStatus('error');
       });
-
-    loadLessonsIndex()
-      .then((idx) => {
-        setLessons(idx);
-        setLessonsLoaded(true);
-      })
-      .catch(() => {
-        // Primary Grammar Lab works independently even if reference archive index fails.
-      });
   }, [initialUnitParam]);
 
   useEffect(() => {
     fetchGrammarData();
   }, [fetchGrammarData]);
 
-  // Sync deep link unit change if searchParams update while mounted
   useEffect(() => {
     const unitParam = searchParams.get('unit');
     if (unitParam && units.length > 0) {
@@ -144,11 +77,6 @@ export function GrammarPage() {
         setCefrTab(target.cefr);
         setSelectedUnitId(target.id);
       }
-    }
-    const lessonParam = searchParams.get('lesson');
-    if (lessonParam) {
-      setRefExpanded(true);
-      setSelectedLessonId(lessonParam);
     }
   }, [searchParams, units]);
 
@@ -169,66 +97,14 @@ export function GrammarPage() {
     return unitsInTab[0] ?? units[0] ?? null;
   }, [selectedUnitId, unitsInTab, cefrTab, units]);
 
-  // Linked original lessons for the active Grammar Unit
-  const linkedReferenceLessons = useMemo(() => {
-    if (!activeUnit || lessons.length === 0) return [];
-    const byId = new Map(lessons.map((l) => [l.id, l]));
-    return activeUnit.referenceLessonIds
-      .map((id) => byId.get(id))
-      .filter((l): l is LessonSummary => Boolean(l));
-  }, [activeUnit, lessons]);
+  const activeIndex = useMemo(() => {
+    if (!activeUnit) return -1;
+    return unitsInTab.findIndex((u) => u.id === activeUnit.id);
+  }, [unitsInTab, activeUnit]);
 
-  // Full archive filter inside collapsed accordion
-  const filteredArchiveLessons = useMemo(() => {
-    const q = archiveQuery.trim().toLowerCase();
-    return lessons.filter((lesson) => {
-      if (collectionFilter !== 'all' && lesson.collection !== collectionFilter) return false;
-      if (q) {
-        return (
-          lesson.title.toLowerCase().includes(q) ||
-          lesson.section.toLowerCase().includes(q) ||
-          lesson.summary.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [lessons, collectionFilter, archiveQuery]);
-
-  const activeReferenceLesson = useMemo(() => {
-    if (!refExpanded || lessons.length === 0) return null;
-    if (selectedLessonId) {
-      const exact = lessons.find((l) => l.id === selectedLessonId);
-      if (exact) return exact;
-    }
-    return linkedReferenceLessons[0] ?? filteredArchiveLessons[0] ?? null;
-  }, [refExpanded, lessons, selectedLessonId, linkedReferenceLessons, filteredArchiveLessons]);
-
-  useEffect(() => {
-    if (!refExpanded || !activeReferenceLesson) {
-      setDetail(null);
-      setDetailStatus('idle');
-      return;
-    }
-    let active = true;
-    setDetailStatus('loading');
-    loadLessonDetail(activeReferenceLesson.contentPath)
-      .then((loaded) => {
-        if (active) {
-          setDetail(loaded);
-          setDetailStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setDetail(null);
-          setDetailStatus('error');
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [refExpanded, activeReferenceLesson]);
+  const prevUnit = activeIndex > 0 ? unitsInTab[activeIndex - 1] : null;
+  const nextUnit =
+    activeIndex >= 0 && activeIndex < unitsInTab.length - 1 ? unitsInTab[activeIndex + 1] : null;
 
   const handleSelectCefrTab = (level: CefrFilter) => {
     setCefrTab(level);
@@ -236,13 +112,13 @@ export function GrammarPage() {
       level === 'all' ? units[0] : units.find((u) => u.cefr === (level as CefrLevel));
     if (firstInLevel) {
       setSelectedUnitId(firstInLevel.id);
-      setSelectedLessonId(firstInLevel.referenceLessonIds[0] ?? null);
+      setExtraNotesExpanded(false);
     }
   };
 
   const handleSelectUnit = (unit: GrammarUnit) => {
     setSelectedUnitId(unit.id);
-    setSelectedLessonId(unit.referenceLessonIds[0] ?? null);
+    setExtraNotesExpanded(false);
     setSearchParams({ unit: unit.id }, { replace: true });
   };
 
@@ -291,13 +167,26 @@ export function GrammarPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span className="rounded-full border border-[var(--das-border)] bg-[var(--das-bg)] px-3 py-1 text-[var(--das-text)]">
             Completed: {state.completedLessons.length}
           </span>
           <span className="rounded-full border border-[var(--app-border)] bg-[var(--app-warm-soft)] px-3 py-1 text-[var(--app-warm)]">
             Bookmarked: {state.bookmarks.length}
           </span>
+          <button
+            type="button"
+            onClick={() => setShowUnitsPanel((v) => !v)}
+            aria-expanded={showUnitsPanel}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--app-text)] hover:border-[var(--app-accent)]"
+          >
+            {showUnitsPanel ? (
+              <PanelLeftClose className="h-3.5 w-3.5 text-[var(--app-accent)]" aria-hidden="true" />
+            ) : (
+              <PanelLeftOpen className="h-3.5 w-3.5 text-[var(--app-accent)]" aria-hidden="true" />
+            )}
+            {showUnitsPanel ? 'Hide Units' : `Show Units (${unitsInTab.length})`}
+          </button>
         </div>
       </header>
 
@@ -366,63 +255,65 @@ export function GrammarPage() {
 
       {unitsStatus === 'ready' && activeUnit && (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Compact Unit Selector Sidebar */}
-          <aside aria-label="Grammar units" className="space-y-2 lg:col-span-4">
-            {unitsInTab.map((unit) => {
-              const selected = unit.id === activeUnit.id;
-              const done = state.completedLessons.includes(unit.id);
-              const bookmarked = state.bookmarks.includes(unit.id);
-              return (
-                <button
-                  key={unit.id}
-                  type="button"
-                  onClick={() => handleSelectUnit(unit)}
-                  className={[
-                    'w-full rounded-2xl border p-3.5 text-left transition-colors',
-                    selected
-                      ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
-                      : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-alt)]',
-                  ].join(' ')}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${getCefrBadgeClasses(unit.cefr)}`}
-                        >
-                          {unit.cefr}
-                        </span>
-                        <span className="text-[11px] font-semibold text-[var(--app-text-muted)]">
-                          Unit {unit.order}
-                        </span>
+          {/* Collapsible Unit Selector Sidebar */}
+          {showUnitsPanel && (
+            <aside aria-label="Grammar units" className="space-y-2 lg:col-span-4">
+              {unitsInTab.map((unit) => {
+                const selected = unit.id === activeUnit.id;
+                const done = state.completedLessons.includes(unit.id);
+                const bookmarked = state.bookmarks.includes(unit.id);
+                return (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    onClick={() => handleSelectUnit(unit)}
+                    className={[
+                      'w-full rounded-2xl border p-3.5 text-left transition-colors',
+                      selected
+                        ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
+                        : 'border-[var(--app-border)] bg-[var(--app-surface)] hover:bg-[var(--app-surface-alt)]',
+                    ].join(' ')}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${getCefrBadgeClasses(unit.cefr)}`}
+                          >
+                            {unit.cefr}
+                          </span>
+                          <span className="text-[11px] font-semibold text-[var(--app-text-muted)]">
+                            Unit {unit.order}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-[var(--app-text)]">{unit.title}</p>
                       </div>
-                      <p className="text-sm font-bold text-[var(--app-text)]">{unit.title}</p>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {bookmarked && (
+                          <Bookmark
+                            className="h-3.5 w-3.5 fill-current text-[var(--app-warm)]"
+                            aria-label="Bookmarked"
+                          />
+                        )}
+                        {done && (
+                          <CheckCircle2
+                            className="h-4 w-4 text-[var(--das-text)]"
+                            aria-label="Completed"
+                          />
+                        )}
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      {bookmarked && (
-                        <Bookmark
-                          className="h-3.5 w-3.5 fill-current text-[var(--app-warm)]"
-                          aria-label="Bookmarked"
-                        />
-                      )}
-                      {done && (
-                        <CheckCircle2
-                          className="h-4 w-4 text-[var(--das-text)]"
-                          aria-label="Completed"
-                        />
-                      )}
-                    </div>
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--app-text-muted)]">
-                    {unit.summary}
-                  </p>
-                </button>
-              );
-            })}
-          </aside>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--app-text-muted)]">
+                      {unit.summary}
+                    </p>
+                  </button>
+                );
+              })}
+            </aside>
+          )}
 
           {/* Primary Interactive Unit Workspace */}
-          <article className="space-y-6 lg:col-span-8">
+          <article className={`space-y-6 ${showUnitsPanel ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
             <section className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-5 shadow-xs sm:p-6">
               {/* Unit Header */}
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--app-border)] pb-4">
@@ -565,11 +456,9 @@ export function GrammarPage() {
               {/* 3. Extracted Key Vocabulary */}
               {activeUnit.keyVocabulary.length > 0 && (
                 <div className="mt-6 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--app-text-muted)]">
-                      Key Vocabulary (Opens Dictionary)
-                    </h3>
-                  </div>
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--app-text-muted)]">
+                    Key Vocabulary (Opens Dictionary)
+                  </h3>
                   <div className="flex flex-wrap gap-2">
                     {activeUnit.keyVocabulary.map((vocab) => {
                       const articleClasses = getArticleBadgeClasses(vocab.article ?? null);
@@ -696,266 +585,86 @@ export function GrammarPage() {
                   </div>
                 </div>
               )}
+
+              {/* Unit Next/Prev Controls */}
+              <div className="mt-6 flex items-center justify-between border-t border-[var(--app-border)] pt-4 text-xs font-semibold">
+                {prevUnit ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectUnit(prevUnit)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-3 py-2 text-[var(--app-text)] hover:border-[var(--app-accent)]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    Unit {prevUnit.order}: {prevUnit.title}
+                  </button>
+                ) : (
+                  <span />
+                )}
+
+                {nextUnit && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectUnit(nextUnit)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-3 py-2 text-[var(--app-accent-text)] hover:border-[var(--app-accent)]"
+                  >
+                    Unit {nextUnit.order}: {nextUnit.title}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </section>
 
-            {/* 5. Collapsed-by-Default Reference Notes / Original Diagrams Accordion */}
+            {/* 5. Collapsed-by-Default Structured Extra Examples & Notes */}
             <section className="overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] shadow-xs">
               <button
                 type="button"
-                aria-expanded={refExpanded}
-                onClick={() => setRefExpanded((v) => !v)}
+                aria-expanded={extraNotesExpanded}
+                onClick={() => setExtraNotesExpanded((v) => !v)}
                 className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--app-surface-alt)]"
               >
                 <div className="flex items-center gap-2.5">
                   <BookOpen className="h-4 w-4 text-[var(--app-accent)]" aria-hidden="true" />
                   <div>
                     <span className="text-sm font-bold text-[var(--app-text)]">
-                      View Reference Notes / Original Diagrams
+                      Extra Examples &amp; Notes
                     </span>
                     <span className="block text-xs text-[var(--app-text-muted)]">
-                      Original Markdown tables &amp; .webp charts ({linkedReferenceLessons.length}{' '}
-                      linked to this unit
-                      {lessonsLoaded ? `, ${lessons.length} total in archive` : ''})
+                      Usage pitfalls, register tips, and bonus pattern reminders
                     </span>
                   </div>
                 </div>
-                {refExpanded ? (
+                {extraNotesExpanded ? (
                   <ChevronDown className="h-4 w-4 shrink-0 text-[var(--app-text-muted)]" />
                 ) : (
                   <ChevronRight className="h-4 w-4 shrink-0 text-[var(--app-text-muted)]" />
                 )}
               </button>
 
-              {refExpanded && (
-                <div className="space-y-4 border-t border-[var(--app-border)] p-5">
-                  {/* Linked Reference Pills */}
-                  {linkedReferenceLessons.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-[var(--app-text-muted)]">
-                        Linked Reference Chapters
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {linkedReferenceLessons.map((lesson) => {
-                          const selected = activeReferenceLesson?.id === lesson.id;
-                          return (
-                            <button
-                              key={lesson.id}
-                              type="button"
-                              onClick={() => setSelectedLessonId(lesson.id)}
-                              className={[
-                                'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors',
-                                selected
-                                  ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-white'
-                                  : 'border-[var(--app-border)] bg-[var(--app-surface-alt)] text-[var(--app-text)]',
-                              ].join(' ')}
-                            >
-                              {lesson.title} ({lesson.collection})
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
+              {extraNotesExpanded && (
+                <div className="space-y-3 border-t border-[var(--app-border)] p-5 text-sm">
+                  {(activeUnit.extraNotes ?? []).length > 0 && (
+                    <ul className="list-disc space-y-2 pl-5 text-xs leading-relaxed text-[var(--app-text)] sm:text-sm">
+                      {activeUnit.extraNotes?.map((note) => (
+                        <li key={note}>{note}</li>
+                      ))}
+                    </ul>
                   )}
 
-                  {/* Full Archive Browser Toggle */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setArchiveOpen((o) => !o)}
-                      aria-expanded={archiveOpen}
-                      className="text-xs font-semibold text-[var(--app-accent-text)] hover:underline"
-                    >
-                      {archiveOpen
-                        ? 'Hide full archive browser'
-                        : `Browse full archive (${lessons.length} notes1–note6 lessons)`}
-                    </button>
-
-                    {archiveOpen && (
-                      <div className="mt-3 space-y-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-3.5">
-                        <div className="relative">
-                          <Search
-                            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--app-text-muted)]"
-                            aria-hidden="true"
-                          />
-                          <input
-                            type="search"
-                            aria-label="Search original reference notes"
-                            placeholder="Search archive titles (e.g. Chapter 1, Verbs, Food)..."
-                            value={archiveQuery}
-                            onChange={(e) => {
-                              setArchiveQuery(e.target.value);
-                              setVisibleArchiveCount(ARCHIVE_PAGE_SIZE);
-                            }}
-                            className="w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] py-1.5 pl-9 pr-8 text-xs text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
-                          />
-                          {archiveQuery && (
-                            <button
-                              type="button"
-                              aria-label="Clear reference search"
-                              onClick={() => setArchiveQuery('')}
-                              className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--app-text-muted)]"
-                            >
-                              <X className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap gap-1.5">
-                          {COLLECTION_OPTIONS.map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => {
-                                setCollectionFilter(opt.id);
-                                setVisibleArchiveCount(ARCHIVE_PAGE_SIZE);
-                              }}
-                              aria-pressed={collectionFilter === opt.id}
-                              className={[
-                                'rounded-lg px-2.5 py-1 text-[11px] font-semibold',
-                                collectionFilter === opt.id
-                                  ? 'bg-[var(--app-accent)] text-white'
-                                  : 'border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)]',
-                              ].join(' ')}
-                            >
-                              {opt.label}
-                            </button>
+                  {activeUnit.formulaRows.some((r) => r.note) && (
+                    <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-3.5">
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[var(--app-text-muted)]">
+                        Quick Pattern Reminders
+                      </p>
+                      <ul className="space-y-1 text-xs text-[var(--app-text)]">
+                        {activeUnit.formulaRows
+                          .filter((r) => r.note)
+                          .map((r) => (
+                            <li key={r.label}>
+                              <strong className="text-[var(--app-accent-text)]">{r.label}:</strong>{' '}
+                              {r.note} — <em>{r.example}</em>
+                            </li>
                           ))}
-                        </div>
-
-                        <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
-                          {filteredArchiveLessons.slice(0, visibleArchiveCount).map((lesson) => (
-                            <button
-                              key={lesson.id}
-                              type="button"
-                              onClick={() => setSelectedLessonId(lesson.id)}
-                              className={[
-                                'flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs',
-                                activeReferenceLesson?.id === lesson.id
-                                  ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] font-semibold text-[var(--app-accent-text)]'
-                                  : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)]',
-                              ].join(' ')}
-                            >
-                              <span>{lesson.title}</span>
-                              <span className="shrink-0 text-[11px] text-[var(--app-text-muted)]">
-                                {lesson.collection}
-                              </span>
-                            </button>
-                          ))}
-                          {visibleArchiveCount < filteredArchiveLessons.length && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setVisibleArchiveCount((c) => c + ARCHIVE_PAGE_SIZE)
-                              }
-                              className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] py-1.5 text-xs font-semibold text-[var(--app-text)]"
-                            >
-                              Show more ({filteredArchiveLessons.length - visibleArchiveCount}{' '}
-                              remaining)
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Active Reference Markdown + .webp Viewer */}
-                  {activeReferenceLesson && (
-                    <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-4">
-                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] pb-2.5">
-                        <div>
-                          <span className="text-[11px] font-semibold text-[var(--app-text-muted)]">
-                            {activeReferenceLesson.collection} · {activeReferenceLesson.section}
-                          </span>
-                          <h4 className="text-base font-bold text-[var(--app-text)]">
-                            {activeReferenceLesson.title}
-                          </h4>
-                        </div>
-                      </div>
-
-                      {detailStatus === 'loading' && (
-                        <p className="py-4 text-xs text-[var(--app-text-muted)]">
-                          Loading reference diagrams &amp; notes...
-                        </p>
-                      )}
-
-                      {detailStatus === 'error' && (
-                        <p className="py-4 text-xs text-[var(--die-text)]">
-                          Unable to load this reference file.
-                        </p>
-                      )}
-
-                      {detailStatus === 'ready' && detail && (
-                        <div className="space-y-3 text-sm leading-relaxed text-[var(--app-text)]">
-                          <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={{
-                              h1: ({ children }) => (
-                                <h1 className="mt-3 text-lg font-bold text-[var(--app-text)]">
-                                  {children}
-                                </h1>
-                              ),
-                              h2: ({ children }) => (
-                                <h2 className="mt-4 border-b border-[var(--app-border)] pb-1 text-base font-bold text-[var(--app-text)]">
-                                  {children}
-                                </h2>
-                              ),
-                              h3: ({ children }) => (
-                                <h3 className="mt-3 text-sm font-bold text-[var(--app-text)]">
-                                  {children}
-                                </h3>
-                              ),
-                              p: ({ children }) => <p className="leading-relaxed">{children}</p>,
-                              ul: ({ children }) => (
-                                <ul className="list-disc space-y-1 pl-5">{children}</ul>
-                              ),
-                              ol: ({ children }) => (
-                                <ol className="list-decimal space-y-1 pl-5">{children}</ol>
-                              ),
-                              blockquote: ({ children }) => (
-                                <blockquote className="rounded-r-xl border-l-4 border-[var(--app-accent)] bg-[var(--app-accent-soft)] px-4 py-2 text-[var(--app-text)]">
-                                  {children}
-                                </blockquote>
-                              ),
-                              code: ({ children }) => (
-                                <code className="rounded bg-[var(--app-surface)] px-1.5 py-0.5 font-mono text-xs text-[var(--app-text)]">
-                                  {children}
-                                </code>
-                              ),
-                              table: ({ children }) => (
-                                <div className="my-3 overflow-x-auto rounded-xl border border-[var(--app-border)]">
-                                  <table className="min-w-full divide-y divide-[var(--app-border)] text-left text-xs">
-                                    {children}
-                                  </table>
-                                </div>
-                              ),
-                              thead: ({ children }) => (
-                                <thead className="bg-[var(--app-surface)] font-semibold text-[var(--app-text)]">
-                                  {children}
-                                </thead>
-                              ),
-                              th: ({ children }) => <th className="px-3 py-2">{children}</th>,
-                              td: ({ children }) => (
-                                <td className="border-t border-[var(--app-border)] px-3 py-2">
-                                  {children}
-                                </td>
-                              ),
-                              a: ({ href, children }) => (
-                                <a
-                                  href={href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-medium text-[var(--app-accent-text)] underline"
-                                >
-                                  {children}
-                                </a>
-                              ),
-                              img: ({ src, alt }) => <LessonImage src={src} alt={alt} />,
-                            }}
-                          >
-                            {detail.markdown}
-                          </ReactMarkdown>
-                        </div>
-                      )}
+                      </ul>
                     </div>
                   )}
                 </div>

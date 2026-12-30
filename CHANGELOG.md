@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-12-30
+### Added
+- **Phase 8 JSON-Only Pipeline & `note6` Topics (`public/data/topics.json`):** Extracted 158 thematic dictionary sets and 303 `category: "topic"` entries (`House`, `Food`, `Shopping`, `Sports`, `Professions`, `Science`, `Numbers`, etc.) into `vocab.json` + `topics.json`; wired **"Browse by Topic"** into `DictionaryPage.tsx` and `Topics` deck into `FlashcardsPage.tsx`.
+- **Inline 4-Step Course Player (`src/features/courses/CoursePlayer.tsx`):** Opening any module in `/courses` now plays `1. Learn → 2. Vocab Sprint → 3. Role-Play → 4. Checkpoint Quiz` directly in-page with optional deep links.
+- **Hideable Side Panels & Nav Polish:** Added **"Hide Units"** toggle in `GrammarPage.tsx`, **"Hide Scenarios"** toggle in `PracticePage.tsx`, **"Hide Tracks"** toggle in `CoursesPage.tsx`, and crisp backdrop overlays + route auto-close in `AppShell.tsx`.
+
+### Changed
+- Excluded raw `.md` lessons and raw ebook `.webp` assets from `public/` and `dist/` (`scripts/build-data.ts`); replaced raw reference viewer in `GrammarPage.tsx` with synthesized *"Extra Examples & Notes"* (`scripts/data/grammarUnitNotesSeed.ts`).
+
 ## [1.3.0] - 2026-12-30
 ### Added
 - **Phase 7C Interactive Grammar Lab (`/grammar`):** Replaced raw Markdown dump with CEFR-tabbed interactive `GrammarUnit` study cards (rule explanation, formula table, TTS examples, Key Vocabulary `/dictionary?q=` links, and Quick Checks) plus a collapsed-by-default *"View Reference Notes / Original Diagrams"* accordion for original `notes1`–`note6` lessons and `.webp` diagrams.

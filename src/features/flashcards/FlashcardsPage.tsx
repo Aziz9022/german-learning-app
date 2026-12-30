@@ -17,7 +17,7 @@ import { speakGerman } from '../../lib/tts';
 import { loadVocab } from '../../lib/vocabData';
 import type { CefrLevel, VocabItem } from '../../types/content';
 
-type DeckFilter = 'all' | 'due' | 'noun' | 'verb' | 'adjective' | 'compound' | 'phrase';
+type DeckFilter = 'all' | 'due' | 'noun' | 'verb' | 'adjective' | 'compound' | 'phrase' | 'topic';
 
 const DECK_OPTIONS: Array<{ id: DeckFilter; label: string }> = [
   { id: 'all', label: 'All' },
@@ -27,9 +27,10 @@ const DECK_OPTIONS: Array<{ id: DeckFilter; label: string }> = [
   { id: 'adjective', label: 'Adjectives' },
   { id: 'compound', label: 'Compound Words' },
   { id: 'phrase', label: 'Phrases & Idioms' },
+  { id: 'topic', label: 'Topics' },
 ];
 
-const NOUN_SUBCATEGORIES = ['All', 'People', 'Places', 'Things', 'Visual Topics'] as const;
+const NOUN_SUBCATEGORIES = ['All', 'People', 'Places', 'Things'] as const;
 
 export function FlashcardsPage() {
   const { state, recordFlashcardReview } = useAppState();
@@ -48,6 +49,7 @@ export function FlashcardsPage() {
     return CEFR_LEVELS.includes(param as CefrLevel) ? (param as CefrLevel) : 'all';
   });
   const [nounCategory, setNounCategory] = useState<string>('All');
+  const [topicFilter, setTopicFilter] = useState<string>(() => searchParams.get('topic') ?? 'All');
   const [queue, setQueue] = useState<VocabItem[]>([]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -76,11 +78,26 @@ export function FlashcardsPage() {
     [vocab, state.srs],
   );
 
+  const topicSubcategories = useMemo(() => {
+    const names = new Set<string>();
+    for (const item of vocab) {
+      if (item.category === 'topic' && item.tags[0]) {
+        names.add(item.tags[0]);
+      }
+    }
+    return ['All', ...[...names].sort((a, b) => a.localeCompare(b))];
+  }, [vocab]);
+
   useEffect(() => {
     if (status !== 'ready') return;
     const filtered = vocab.filter((item) => {
       if (cefrFilter !== 'all' && item.cefr !== cefrFilter) return false;
       if (deck === 'due') return isCardDue(state.srs[item.id]);
+      if (deck === 'topic') {
+        if (item.category !== 'topic') return false;
+        if (topicFilter !== 'All' && !item.tags.includes(topicFilter)) return false;
+        return true;
+      }
       if (deck === 'noun') {
         if (item.type !== 'noun') return false;
         if (nounCategory !== 'All' && item.category !== nounCategory) return false;
@@ -103,7 +120,7 @@ export function FlashcardsPage() {
     setIndex(0);
     setFlipped(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vocab, status, deck, cefrFilter, nounCategory]);
+  }, [vocab, status, deck, cefrFilter, nounCategory, topicFilter]);
 
   const currentCard = queue[index] ?? null;
 
@@ -111,6 +128,7 @@ export function FlashcardsPage() {
     setDeck('all');
     setCefrFilter('all');
     setNounCategory('All');
+    setTopicFilter('All');
     setSessionReviewed(0);
   };
 
@@ -154,10 +172,11 @@ export function FlashcardsPage() {
   const activeFilterCount =
     (deck !== 'all' ? 1 : 0) +
     (cefrFilter !== 'all' ? 1 : 0) +
-    (deck === 'noun' && nounCategory !== 'All' ? 1 : 0);
+    (deck === 'noun' && nounCategory !== 'All' ? 1 : 0) +
+    (deck === 'topic' && topicFilter !== 'All' ? 1 : 0);
 
   const activeDeckLabel = DECK_OPTIONS.find((o) => o.id === deck)?.label ?? 'All';
-  const filterSummary = `${activeDeckLabel} · ${cefrFilter === 'all' ? 'All levels' : cefrFilter}`;
+  const filterSummary = `${activeDeckLabel}${deck === 'topic' && topicFilter !== 'All' ? ` (${topicFilter})` : ''} · ${cefrFilter === 'all' ? 'All levels' : cefrFilter}`;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -255,6 +274,27 @@ export function FlashcardsPage() {
                 ].join(' ')}
               >
                 {sub}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {deck === 'topic' && topicSubcategories.length > 1 && (
+          <div role="group" aria-label="Topic categories" className="flex flex-wrap gap-1.5">
+            {topicSubcategories.map((topicName) => (
+              <button
+                key={topicName}
+                type="button"
+                onClick={() => setTopicFilter(topicName)}
+                aria-pressed={topicFilter === topicName}
+                className={[
+                  'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                  topicFilter === topicName
+                    ? 'bg-[var(--app-accent)] text-white'
+                    : 'bg-[var(--app-surface-alt)] text-[var(--app-text-muted)]',
+                ].join(' ')}
+              >
+                {topicName}
               </button>
             ))}
           </div>
