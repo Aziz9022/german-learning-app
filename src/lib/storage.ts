@@ -3,6 +3,7 @@ import type {
   AppState,
   QuizHistoryEntry,
   SrsCardState,
+  ThemeMode,
   UserSettings,
   UserStats,
 } from '../types/appState';
@@ -11,7 +12,7 @@ export const STORAGE_KEY = 'de_app_v1';
 
 export function createDefaultSettings(): UserSettings {
   return {
-    theme: 'light',
+    theme: 'paper',
     voiceURI: '',
     ttsRate: 1.0,
     ttsPitch: 1.0,
@@ -33,6 +34,15 @@ export function createDefaultState(): AppState {
       quizHistory: [],
     },
   };
+}
+
+function normalizeThemeValue(rawTheme: unknown): ThemeMode | null {
+  if (rawTheme === 'paper' || rawTheme === 'forest' || rawTheme === 'slate' || rawTheme === 'terracotta') {
+    return rawTheme;
+  }
+  if (rawTheme === 'light') return 'paper';
+  if (rawTheme === 'dark') return 'slate';
+  return null;
 }
 
 function isPlainObject(val: unknown): val is Record<string, unknown> {
@@ -91,8 +101,12 @@ export function validateBackupPayload(
     return { ok: false, error: 'Missing or invalid "settings" object.' };
   }
   const { theme, voiceURI, ttsRate, ttsPitch, dailyGoal } = raw.settings;
-  if (theme !== 'light' && theme !== 'dark') {
-    return { ok: false, error: 'Invalid theme setting (expected "light" or "dark").' };
+  const normalizedTheme = normalizeThemeValue(theme);
+  if (!normalizedTheme) {
+    return {
+      ok: false,
+      error: 'Invalid theme setting (expected paper, forest, slate, or terracotta).',
+    };
   }
   if (typeof voiceURI !== 'string') {
     return { ok: false, error: 'Invalid "voiceURI" setting.' };
@@ -148,7 +162,7 @@ export function validateBackupPayload(
     data: {
       version: 1,
       settings: {
-        theme,
+        theme: normalizedTheme,
         voiceURI,
         ttsRate,
         ttsPitch,
@@ -183,7 +197,7 @@ export function saveAppState(state: AppState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota errors cleanly so UI stays responsive
+    // Ignore storage quota errors cleanly
   }
 }
 

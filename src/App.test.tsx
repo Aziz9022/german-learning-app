@@ -15,14 +15,15 @@ describe('App shell & lazy routing', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getAllByText('DeutschHub').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('German Learning App').length).toBeGreaterThanOrEqual(1);
     expect(
-      await screen.findByRole('heading', { name: /Your Personal German Study Studio/i }),
+      await screen.findByRole('heading', { name: /German Learning App/i }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText(/Study German vocabulary, grammar, quizzes/i),
+      await screen.findByText(/Study German vocabulary, interactive A1–C2 grammar/i),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Flashcards/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('link', { name: /Courses/i }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByRole('link', { name: /Settings/i }).length).toBeGreaterThanOrEqual(1);
 
     vi.restoreAllMocks();

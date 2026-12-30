@@ -6,6 +6,13 @@ export type Article = 'der' | 'die' | 'das' | null;
 
 export type VocabType = 'noun' | 'verb' | 'adjective' | 'compound' | 'phrase';
 
+export type DomainTrack =
+  | 'Daily Life & Travel'
+  | 'Tech & Engineering'
+  | 'Finance & Business'
+  | 'Sports & Fitness'
+  | 'Academic & Debate';
+
 export interface VocabItem {
   id: string;
   german: string;
@@ -57,6 +64,12 @@ export interface QuizItem {
   category?: string;
 }
 
+export interface KeyPhraseItem {
+  phraseDe: string;
+  meaningEn: string;
+  article?: Article;
+}
+
 export interface BotStep {
   id: string;
   botTextDe: string;
@@ -64,6 +77,7 @@ export interface BotStep {
   hints: string[];
   expectedPatterns: string[];
   quickReplies: string[];
+  keyPhrases: KeyPhraseItem[];
   nextStepId: string | null;
 }
 
@@ -71,9 +85,64 @@ export interface BotScenario {
   id: string;
   title: string;
   level: CefrLevel;
+  domain: DomainTrack;
   description: string;
   sourceRef: string;
   steps: BotStep[];
+}
+
+export interface GrammarFormulaRow {
+  label: string;
+  pattern: string;
+  example: string;
+  note?: string;
+}
+
+export interface GrammarExample {
+  de: string;
+  en: string;
+  highlight?: string;
+}
+
+export interface GrammarQuickCheck {
+  id: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface GrammarUnit {
+  id: string;
+  cefr: CefrLevel;
+  order: number;
+  title: string;
+  summary: string;
+  ruleExplanation: string;
+  formulaRows: GrammarFormulaRow[];
+  examples: GrammarExample[];
+  keyVocabulary: Array<{ word: string; gloss: string; article?: Article }>;
+  quickChecks: GrammarQuickCheck[];
+  referenceLessonIds: string[];
+}
+
+export interface CourseModule {
+  id: string;
+  cefr: CefrLevel;
+  order: number;
+  title: string;
+  goal: string;
+  grammarUnitId: string;
+  vocabCategoryHint: string;
+  scenarioId: string;
+  quizModeHint: QuizKind;
+}
+
+export interface CourseTrack {
+  cefr: CefrLevel;
+  title: string;
+  description: string;
+  modules: CourseModule[];
 }
 
 export interface QaIssue {
@@ -90,10 +159,14 @@ export interface DataQaReport {
     sourceMarkdownFiles: number;
     sourceAssets: number;
     vocabEntries: number;
+    phrasesTotal: number;
     note6TopicVocabAdded: number;
     advancedVocabAdded: number;
+    phrasesPackAdded: number;
     lessonsIndexed: number;
     advancedLessonsAdded: number;
+    grammarUnitsGenerated: number;
+    courseModulesGenerated: number;
     quizzesGenerated: number;
     advancedQuizzesAdded: number;
     botScenariosGenerated: number;
@@ -105,9 +178,13 @@ export interface DataQaReport {
   };
   cefrBreakdown: {
     vocab: CefrCounts;
+    phrases: CefrCounts;
     lessons: CefrCounts;
+    grammarUnits: CefrCounts;
     quizzes: CefrCounts;
+    botScenarios: CefrCounts;
   };
+  domainBreakdown: Record<DomainTrack, number>;
   collections: Record<
     string,
     {

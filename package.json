@@ -1,5 +1,6 @@
 {
   "name": "german-learning-app",
+  "description": "German Learning App — static A1-C2 German study studio",
   "private": true,
   "version": "0.1.0",
   "type": "module",

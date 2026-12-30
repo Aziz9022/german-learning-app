@@ -6,6 +6,9 @@ import { AppStateProvider } from './app/AppStateContext';
 const DashboardPage = lazy(() =>
   import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
+const CoursesPage = lazy(() =>
+  import('./features/courses/CoursesPage').then((m) => ({ default: m.CoursesPage })),
+);
 const FlashcardsPage = lazy(() =>
   import('./features/flashcards/FlashcardsPage').then((m) => ({ default: m.FlashcardsPage })),
 );
@@ -29,7 +32,7 @@ function RouteLoadingFallback() {
   return (
     <div
       role="status"
-      className="rounded-2xl border border-stone-200 bg-white p-10 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-[#1E293B] dark:text-slate-300"
+      className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-10 text-center text-sm text-[var(--app-text-muted)]"
     >
       Loading study module...
     </div>
@@ -42,6 +45,7 @@ export function AppRoutes() {
       <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/courses" element={<CoursesPage />} />
           <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/dictionary" element={<DictionaryPage />} />
           <Route path="/grammar" element={<GrammarPage />} />

@@ -67,11 +67,14 @@ describe('DictionaryPage', () => {
     expect(await screen.findByText('Tisch')).toBeInTheDocument();
     expect(screen.getByText('Katze')).toBeInTheDocument();
 
-    // Gender filter: die
+    // Open collapsed filters and select gender: die
+    fireEvent.click(screen.getByRole('button', { name: /Type, Gender & Level Filters/i }));
     fireEvent.click(screen.getByRole('button', { name: 'die' }));
     expect(screen.queryByText('Tisch')).not.toBeInTheDocument();
     expect(screen.getByText('Katze')).toBeInTheDocument();
 
+    // Open Lookup popover on Katze card to access external links
+    fireEvent.click(screen.getByRole('button', { name: /Lookup/i }));
     const wiktionaryLink = screen.getByRole('link', { name: /Wiktionary/i });
     expect(wiktionaryLink).toHaveAttribute('target', '_blank');
     expect(wiktionaryLink).toHaveAttribute('rel', 'noopener noreferrer');

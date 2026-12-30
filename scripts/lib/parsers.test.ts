@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { ALL_BOT_SCENARIOS } from '../data/botScenarios/index.ts';
 import { ADVANCED_LESSONS_SEED } from '../data/c1C2LessonsSeed.ts';
 import { ADVANCED_QUIZZES_SEED } from '../data/c1C2QuizzesSeed.ts';
 import { ADVANCED_VOCAB_SEED } from '../data/c1C2VocabSeed.ts';
+import { COURSE_TRACKS_SEED } from '../data/coursesSeed.ts';
+import { GRAMMAR_UNITS_SEED } from '../data/grammarUnitsSeed.ts';
+import { PHRASES_A1_TO_C2_SEED } from '../data/phrasesA1ToC2Seed.ts';
 import { estimateLessonCefr, estimateVocabCefr } from './cefrTagger.ts';
 import {
   cleanLessonMarkdown,
@@ -230,5 +234,49 @@ describe('CEFR tagging and C1/C2 seed packs', () => {
 
     expect(ADVANCED_LESSONS_SEED.length).toBe(6);
     expect(ADVANCED_QUIZZES_SEED.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('provides 220+ balanced A1-C2 phrases, 60+ C2 vocab entries, 24 grammar units, 24 course modules, and 48+ tiered bot scenarios', () => {
+    const combinedCurated = [...ADVANCED_VOCAB_SEED, ...PHRASES_A1_TO_C2_SEED];
+    const uniqueIds = new Set(combinedCurated.map((v) => v.id));
+    expect(uniqueIds.size).toBe(combinedCurated.length);
+    expect(PHRASES_A1_TO_C2_SEED.length).toBeGreaterThanOrEqual(220);
+
+    const c2CuratedCount = combinedCurated.filter((v) => v.cefr === 'C2').length;
+    expect(c2CuratedCount).toBeGreaterThanOrEqual(60);
+
+    // Grammar units: 24 units (4 per level), each with Quick Checks & real reference IDs
+    expect(GRAMMAR_UNITS_SEED).toHaveLength(24);
+    const unitIds = new Set(GRAMMAR_UNITS_SEED.map((u) => u.id));
+    for (const u of GRAMMAR_UNITS_SEED) {
+      expect(u.quickChecks.length).toBeGreaterThanOrEqual(2);
+      expect(u.examples.length).toBeGreaterThanOrEqual(3);
+      expect(u.referenceLessonIds.length).toBeGreaterThanOrEqual(1);
+    }
+
+    // Bot scenarios: >= 48 total and >= 8 per CEFR band across all 5 domains
+    expect(ALL_BOT_SCENARIOS.length).toBeGreaterThanOrEqual(48);
+    const scenarioIds = new Set(ALL_BOT_SCENARIOS.map((s) => s.id));
+    expect(scenarioIds.size).toBe(ALL_BOT_SCENARIOS.length);
+
+    for (const lvl of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const) {
+      expect(ALL_BOT_SCENARIOS.filter((s) => s.level === lvl).length).toBeGreaterThanOrEqual(8);
+    }
+
+    for (const sc of ALL_BOT_SCENARIOS) {
+      expect(sc.steps.length).toBeGreaterThanOrEqual(3);
+      for (const st of sc.steps) {
+        expect(st.keyPhrases.length).toBeGreaterThanOrEqual(1);
+      }
+    }
+
+    // Courses: 6 CEFR tracks, 24 modules referencing real grammar units and scenarios
+    expect(COURSE_TRACKS_SEED).toHaveLength(6);
+    const modules = COURSE_TRACKS_SEED.flatMap((t) => t.modules);
+    expect(modules).toHaveLength(24);
+    for (const m of modules) {
+      expect(unitIds.has(m.grammarUnitId)).toBe(true);
+      expect(scenarioIds.has(m.scenarioId)).toBe(true);
+    }
   });
 });

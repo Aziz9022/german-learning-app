@@ -1,4 +1,4 @@
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'paper' | 'forest' | 'slate' | 'terracotta';
 
 export interface UserSettings {
   theme: ThemeMode;

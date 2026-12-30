@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-12-30
+### Added
+- **Phase 7C Interactive Grammar Lab (`/grammar`):** Replaced raw Markdown dump with CEFR-tabbed interactive `GrammarUnit` study cards (rule explanation, formula table, TTS examples, Key Vocabulary `/dictionary?q=` links, and Quick Checks) plus a collapsed-by-default *"View Reference Notes / Original Diagrams"* accordion for original `notes1`–`note6` lessons and `.webp` diagrams.
+- **Guided Courses (`/courses`):** Added 6 CEFR tracks (`A1`–`C2`, 24 modules) chaining Grammar, Flashcards, Role-Play, and Quizzes with progress bars and *"Continue Next Step"* deep links.
+- **Domain Tutor Bot Overhaul (`/practice`):** Added collapsible Domain Track + CEFR filters across 49 scenarios, English translations hidden by default per message (with per-message toggle and Tutor Options override), inline clickable `keyPhrases` badges, scenario completion tracking, and a collapsible *"Session Vocab Learned"* summary.
+
+### Removed
+- Superseded Phase 5 `scripts/lib/botScenariosSeed.ts` (replaced by `scripts/data/botScenarios/`).
+
+## [1.2.0] - 2026-12-30
+### Changed
+- **Phase 7B Rebrand & UI Polish:** Rebranded all user-facing strings, HTML title, backup filenames, and docs from `DeutschHub` to **German Learning App**.
+- **4-Theme System:** Replaced binary light/dark scheme with 4 eye-friendly CSS variable palettes (`paper` default, `forest`, `slate`, `terracotta`), harmonized `der`/`die`/`das` article tokens, added header quick-switcher + Settings picker cards, and migrated legacy `'light'`/`'dark'` backups automatically.
+- **Decluttered Layouts:** Added reusable `CollapsibleFilters` and `InfoPopover` components (`src/components/ui/`) across `DashboardPage`, `FlashcardsPage`, `DictionaryPage`, and `QuizzesPage`, plus URL query param support (`?deck=`, `?cefr=`, `?mode=`, `?q=`) and a `/courses` navigation item.
+
+## [1.1.0-dev] - 2026-12-30
+### Added
+- **Phase 7A Deep Content Expansion:** Added 236 A1–C2 phrases & C2 rhetoric/precision entries (`2,924` total vocab), 24 interactive Grammar Units (`scripts/data/grammarUnitsSeed.ts`), 6 CEFR Guided Course tracks / 24 modules (`scripts/data/coursesSeed.ts`), and 49 multi-turn domain Tutor Scenarios (`scripts/data/botScenarios/`) with `keyPhrases`.
+
 ## [1.0.0] - 2026-12-30
 ### Added
 - Phase 6 route-level `React.lazy` + `Suspense` code-splitting in `src/App.tsx` (splitting `react-markdown` and feature bundles cleanly).

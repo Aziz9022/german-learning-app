@@ -2,23 +2,123 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Default Theme: Paper & Book */
+:root,
+[data-theme="paper"] {
+  --app-bg: #f7f3e9;
+  --app-surface: #fffdf7;
+  --app-surface-alt: #efe8d8;
+  --app-border: #dcd2bc;
+  --app-text: #2c2621;
+  --app-text-muted: #5d5248;
+  --app-accent: #365947;
+  --app-accent-hover: #294637;
+  --app-accent-soft: #e3eee7;
+  --app-accent-text: #223f30;
+  --app-warm: #a8502c;
+  --app-warm-soft: #f7e6dc;
+
+  --der-bg: #e1ecf7;
+  --der-text: #1c4a73;
+  --der-border: #b8d0e8;
+  --die-bg: #f8e2e4;
+  --die-text: #8c232d;
+  --die-border: #e7b8bd;
+  --das-bg: #e0efe6;
+  --das-text: #1d5737;
+  --das-border: #b4d7c1;
+}
+
+/* Theme 2: Forest & Warm White */
+[data-theme="forest"] {
+  --app-bg: #f6f8f5;
+  --app-surface: #ffffff;
+  --app-surface-alt: #eaf0ea;
+  --app-border: #cbe0d0;
+  --app-text: #1b2922;
+  --app-text-muted: #465d51;
+  --app-accent: #234e3f;
+  --app-accent-hover: #193b2f;
+  --app-accent-soft: #dcebe1;
+  --app-accent-text: #193c2f;
+  --app-warm: #5f7d6e;
+  --app-warm-soft: #e6efe9;
+
+  --der-bg: #e0edf7;
+  --der-text: #184770;
+  --der-border: #b6d1e8;
+  --die-bg: #f8e1e4;
+  --die-text: #89212c;
+  --die-border: #e7b8bf;
+  --das-bg: #dcf0e4;
+  --das-text: #1a5436;
+  --das-border: #add6be;
+}
+
+/* Theme 3: Slate & Ink (Balanced Dark Grey/Charcoal) */
+[data-theme="slate"] {
+  --app-bg: #1c1e21;
+  --app-surface: #26292e;
+  --app-surface-alt: #31353c;
+  --app-border: #3f454f;
+  --app-text: #f1f3f5;
+  --app-text-muted: #b8c0cc;
+  --app-accent: #4c6ef5;
+  --app-accent-hover: #3b5bdb;
+  --app-accent-soft: #2e3856;
+  --app-accent-text: #c7d4ff;
+  --app-warm: #f59e0b;
+  --app-warm-soft: #3f331d;
+
+  --der-bg: #1d324d;
+  --der-text: #9ec8fa;
+  --der-border: #345680;
+  --die-bg: #4a232b;
+  --die-text: #f7aab4;
+  --die-border: #783946;
+  --das-bg: #1d3d30;
+  --das-text: #94dfb8;
+  --das-border: #2f664f;
+}
+
+/* Theme 4: Terracotta Library */
+[data-theme="terracotta"] {
+  --app-bg: #f9f4ee;
+  --app-surface: #fffbf6;
+  --app-surface-alt: #efe4d7;
+  --app-border: #decbb8;
+  --app-text: #2d241e;
+  --app-text-muted: #625247;
+  --app-accent: #b4533c;
+  --app-accent-hover: #96412d;
+  --app-accent-soft: #f6e3dc;
+  --app-accent-text: #853421;
+  --app-warm: #4e6151;
+  --app-warm-soft: #e6ede7;
+
+  --der-bg: #e2ecf6;
+  --der-text: #1c4a73;
+  --der-border: #b9cfe4;
+  --die-bg: #f7e1df;
+  --die-text: #8e2724;
+  --die-border: #e5b8b4;
+  --das-bg: #e2ede4;
+  --das-text: #265436;
+  --das-border: #b7d2bc;
+}
+
 @layer base {
   html {
-    background-color: #faf9f6;
-    color: #1e293b;
+    background-color: var(--app-bg);
+    color: var(--app-text);
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-
-  html.dark {
-    background-color: #111827;
-    color: #f1f5f9;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: inherit;
-    color: inherit;
+    background-color: var(--app-bg);
+    color: var(--app-text);
     -webkit-font-smoothing: antialiased;
   }
 }

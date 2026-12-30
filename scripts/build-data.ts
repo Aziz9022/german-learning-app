@@ -4,6 +4,7 @@ import type {
   CefrCounts,
   CollectionId,
   DataQaReport,
+  DomainTrack,
   LessonDetail,
   LessonSummary,
   QaIssue,
@@ -11,10 +12,13 @@ import type {
   VocabItem,
   VocabType,
 } from '../src/types/content.ts';
+import { ALL_BOT_SCENARIOS } from './data/botScenarios/index.ts';
 import { ADVANCED_LESSONS_SEED } from './data/c1C2LessonsSeed.ts';
 import { ADVANCED_QUIZZES_SEED } from './data/c1C2QuizzesSeed.ts';
 import { ADVANCED_VOCAB_SEED } from './data/c1C2VocabSeed.ts';
-import { BOT_SCENARIOS_SEED } from './lib/botScenariosSeed.ts';
+import { COURSE_TRACKS_SEED } from './data/coursesSeed.ts';
+import { GRAMMAR_UNITS_SEED } from './data/grammarUnitsSeed.ts';
+import { PHRASES_A1_TO_C2_SEED } from './data/phrasesA1ToC2Seed.ts';
 import { emptyCefrCounts, estimateLessonCefr, estimateVocabCefr } from './lib/cefrTagger.ts';
 import {
   cleanLessonMarkdown,
@@ -94,6 +98,10 @@ function getLessonOrder(
   return 1000 + fallbackIndex;
 }
 
+function isCuratedSeedItem(item: VocabItem): boolean {
+  return item.id.startsWith('adv-') || item.id.startsWith('phr-');
+}
+
 function buildVocabQuizzes(vocab: VocabItem[]): QuizItem[] {
   const quizzes: QuizItem[] = [];
 
@@ -119,14 +127,14 @@ function buildVocabQuizzes(vocab: VocabItem[]): QuizItem[] {
     });
   }
 
-  // 2. Cloze items: include ALL advanced C1/C2 items + up to 600 notes2 items
+  // 2. Cloze items: include ALL curated advanced/phrase items + up to 600 notes2 items
   const clozeCandidates = vocab.filter(
     (v) => v.targetWord && v.exampleDe.includes(v.targetWord) && v.targetWord.length >= 2,
   );
-  const advCloze = clozeCandidates.filter((v) => v.id.startsWith('adv-'));
-  const baseCloze = clozeCandidates.filter((v) => !v.id.startsWith('adv-')).slice(0, 600);
+  const curatedCloze = clozeCandidates.filter(isCuratedSeedItem);
+  const baseCloze = clozeCandidates.filter((v) => !isCuratedSeedItem(v)).slice(0, 600);
 
-  for (const item of [...baseCloze, ...advCloze]) {
+  for (const item of [...baseCloze, ...curatedCloze]) {
     const escaped = item.targetWord!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const blanked = item.exampleDe.replace(new RegExp(escaped), '_____');
     if (blanked !== item.exampleDe) {
@@ -144,18 +152,30 @@ function buildVocabQuizzes(vocab: VocabItem[]): QuizItem[] {
     }
   }
 
-  // 3. Deterministic MCQ items: 400 base entries + ALL advanced C1/C2 entries
-  const baseMcqPool = vocab.filter((v) => !v.id.startsWith('adv-')).slice(0, 400);
-  const advMcqPool = vocab.filter((v) => v.id.startsWith('adv-'));
-  const mcqPool = [...baseMcqPool, ...advMcqPool];
+  // 3. Deterministic MCQ items: 400 base entries + ALL curated advanced/phrase entries
+  const baseMcqPool = vocab.filter((v) => !isCuratedSeedItem(v)).slice(0, 400);
+  const curatedMcqPool = vocab.filter(isCuratedSeedItem);
+  const mcqPool = [...baseMcqPool, ...curatedMcqPool];
 
   for (let i = 0; i < mcqPool.length; i++) {
     const item = mcqPool[i];
     const distractors: string[] = [];
     const sameCategoryPool = vocab.filter(
+      (v) =>
+        v.id !== item.id &&
+        v.category === item.category &&
+        v.cefr === item.cefr &&
+        v.english !== item.english,
+    );
+    const sameCatAnyLevel = vocab.filter(
       (v) => v.id !== item.id && v.category === item.category && v.english !== item.english,
     );
-    const fallbackPool = sameCategoryPool.length >= 3 ? sameCategoryPool : vocab;
+    const fallbackPool =
+      sameCategoryPool.length >= 3
+        ? sameCategoryPool
+        : sameCatAnyLevel.length >= 3
+          ? sameCatAnyLevel
+          : vocab;
 
     for (let offset = 1; distractors.length < 3 && offset < fallbackPool.length * 2; offset++) {
       const candidate = fallbackPool[(i + offset * 7) % fallbackPool.length];
@@ -395,10 +415,10 @@ async function main(): Promise<void> {
     };
   }
 
-  // Add curated C1/C2 vocabulary pack
-  vocabItems.push(...ADVANCED_VOCAB_SEED);
+  // Merge curated C1/C2 and balanced A1-C2 phrase packs
+  vocabItems.push(...ADVANCED_VOCAB_SEED, ...PHRASES_A1_TO_C2_SEED);
 
-  // Add curated C1/C2 grammar lessons
+  // Add curated C1/C2 grammar reference lessons
   for (const advLesson of ADVANCED_LESSONS_SEED) {
     const contentPath = `data/lessons/${advLesson.id}.json`;
     const summary: LessonSummary = {
@@ -429,7 +449,7 @@ async function main(): Promise<void> {
   reportCollections.advanced = {
     markdownFiles: 0,
     lessonsIndexed: ADVANCED_LESSONS_SEED.length,
-    vocabParsed: ADVANCED_VOCAB_SEED.length,
+    vocabParsed: ADVANCED_VOCAB_SEED.length + PHRASES_A1_TO_C2_SEED.length,
     strippedHtmlLinks: 0,
     filteredIconRefs: 0,
     keptImageRefs: 0,
@@ -441,6 +461,32 @@ async function main(): Promise<void> {
       : a.collection.localeCompare(b.collection),
   );
 
+  // Validate referential integrity of Grammar Units & Course Modules
+  const lessonIdSet = new Set(lessons.map((l) => l.id));
+  const unitIdSet = new Set(GRAMMAR_UNITS_SEED.map((u) => u.id));
+  const scenarioIdSet = new Set(ALL_BOT_SCENARIOS.map((s) => s.id));
+
+  for (const unit of GRAMMAR_UNITS_SEED) {
+    for (const refId of unit.referenceLessonIds) {
+      if (!lessonIdSet.has(refId)) {
+        throw new Error(`Grammar unit "${unit.id}" references missing lesson ID "${refId}"`);
+      }
+    }
+  }
+
+  let totalCourseModules = 0;
+  for (const track of COURSE_TRACKS_SEED) {
+    for (const mod of track.modules) {
+      totalCourseModules += 1;
+      if (!unitIdSet.has(mod.grammarUnitId)) {
+        throw new Error(`Course module "${mod.id}" references missing grammarUnitId "${mod.grammarUnitId}"`);
+      }
+      if (!scenarioIdSet.has(mod.scenarioId)) {
+        throw new Error(`Course module "${mod.id}" references missing scenarioId "${mod.scenarioId}"`);
+      }
+    }
+  }
+
   // Copy substantive referenced .webp files
   let copiedAssets = 0;
   for (const img of keptAssetSet) {
@@ -448,16 +494,34 @@ async function main(): Promise<void> {
     copiedAssets += 1;
   }
 
-  // Build quizzes.json combining notes2/advanced vocab drills + notes3 drills + curated C1/C2 grammar drills
+  // Build quizzes.json combining notes2/curated vocab drills + notes3 drills + curated C1/C2 grammar drills
   const vocabQuizzes = buildVocabQuizzes(vocabItems);
   const quizzes: QuizItem[] = [...vocabQuizzes, ...notes3Drills, ...ADVANCED_QUIZZES_SEED];
-  const advVocabQuizCount = vocabQuizzes.filter((q) => q.id.includes('adv-')).length;
-  const totalAdvQuizzes = advVocabQuizCount + ADVANCED_QUIZZES_SEED.length;
+  const curatedQuizCount =
+    vocabQuizzes.filter((q) => q.id.includes('adv-') || q.id.includes('phr-')).length +
+    ADVANCED_QUIZZES_SEED.length;
+
+  const phraseItems = vocabItems.filter((v) => v.type === 'phrase');
+  const botCounts = emptyCefrCounts();
+  const domainCounts: Record<DomainTrack, number> = {
+    'Daily Life & Travel': 0,
+    'Tech & Engineering': 0,
+    'Finance & Business': 0,
+    'Sports & Fitness': 0,
+    'Academic & Debate': 0,
+  };
+  for (const sc of ALL_BOT_SCENARIOS) {
+    botCounts[sc.level] = (botCounts[sc.level] ?? 0) + 1;
+    domainCounts[sc.domain] = (domainCounts[sc.domain] ?? 0) + 1;
+  }
 
   const cefrBreakdown = {
     vocab: countByCefr(vocabItems),
+    phrases: countByCefr(phraseItems),
     lessons: countByCefr(lessons),
+    grammarUnits: countByCefr(GRAMMAR_UNITS_SEED),
     quizzes: countByCefr(quizzes),
+    botScenarios: botCounts,
   };
 
   const report: DataQaReport = {
@@ -466,13 +530,17 @@ async function main(): Promise<void> {
       sourceMarkdownFiles: totalSourceMd,
       sourceAssets: knownAssets.size,
       vocabEntries: vocabItems.length,
+      phrasesTotal: phraseItems.length,
       note6TopicVocabAdded,
       advancedVocabAdded: ADVANCED_VOCAB_SEED.length,
+      phrasesPackAdded: PHRASES_A1_TO_C2_SEED.length,
       lessonsIndexed: lessons.length,
       advancedLessonsAdded: ADVANCED_LESSONS_SEED.length,
+      grammarUnitsGenerated: GRAMMAR_UNITS_SEED.length,
+      courseModulesGenerated: totalCourseModules,
       quizzesGenerated: quizzes.length,
-      advancedQuizzesAdded: totalAdvQuizzes,
-      botScenariosGenerated: BOT_SCENARIOS_SEED.length,
+      advancedQuizzesAdded: curatedQuizCount,
+      botScenariosGenerated: ALL_BOT_SCENARIOS.length,
       strippedHtmlLinks: totalStrippedHtml,
       filteredDecorativeIconRefs: totalFilteredIcons,
       uniqueDecorativeIconsFiltered: decorativeAssets.size,
@@ -480,6 +548,7 @@ async function main(): Promise<void> {
       malformedEntriesLogged: malformedEntries.length,
     },
     cefrBreakdown,
+    domainBreakdown: domainCounts,
     collections: reportCollections,
     malformedEntries,
     warnings: [
@@ -499,13 +568,23 @@ async function main(): Promise<void> {
     'utf8',
   );
   await fs.writeFile(
+    path.join(PUBLIC_DATA_DIR, 'grammarUnits.json'),
+    JSON.stringify(GRAMMAR_UNITS_SEED, null, 2),
+    'utf8',
+  );
+  await fs.writeFile(
+    path.join(PUBLIC_DATA_DIR, 'courses.json'),
+    JSON.stringify(COURSE_TRACKS_SEED, null, 2),
+    'utf8',
+  );
+  await fs.writeFile(
     path.join(PUBLIC_DATA_DIR, 'quizzes.json'),
     JSON.stringify(quizzes, null, 2),
     'utf8',
   );
   await fs.writeFile(
     path.join(PUBLIC_DATA_DIR, 'botScenarios.json'),
-    JSON.stringify(BOT_SCENARIOS_SEED, null, 2),
+    JSON.stringify(ALL_BOT_SCENARIOS, null, 2),
     'utf8',
   );
   await fs.writeFile(
@@ -516,18 +595,13 @@ async function main(): Promise<void> {
 
   const elapsed = ((Date.now() - startMs) / 1000).toFixed(2);
   console.log(`Data pipeline completed in ${elapsed}s`);
-  console.log(
-    `- Vocab entries: ${vocabItems.length} (incl. ${note6TopicVocabAdded} note6 topics + ${ADVANCED_VOCAB_SEED.length} C1/C2 pack)`,
-  );
-  console.log(
-    `- Lessons indexed: ${lessons.length} (incl. ${ADVANCED_LESSONS_SEED.length} C1/C2 grammar modules)`,
-  );
-  console.log(
-    `- Quizzes generated: ${quizzes.length} (incl. ${notes3Drills.length} notes3 + ${totalAdvQuizzes} B2-C2)`,
-  );
+  console.log(`- Vocab entries: ${vocabItems.length} (Phrases: ${phraseItems.length}, C2 vocab: ${cefrBreakdown.vocab.C2})`);
+  console.log(`- Grammar Units: ${GRAMMAR_UNITS_SEED.length} | Course Modules: ${totalCourseModules}`);
+  console.log(`- Bot Scenarios: ${ALL_BOT_SCENARIOS.length} | Quizzes: ${quizzes.length}`);
   console.log(`- CEFR Vocab:`, cefrBreakdown.vocab);
-  console.log(`- CEFR Lessons:`, cefrBreakdown.lessons);
-  console.log(`- CEFR Quizzes:`, cefrBreakdown.quizzes);
+  console.log(`- CEFR Phrases:`, cefrBreakdown.phrases);
+  console.log(`- CEFR Bot Scenarios:`, cefrBreakdown.botScenarios);
+  console.log(`- Domain Scenarios:`, domainCounts);
 }
 
 main().catch((err) => {

@@ -92,6 +92,7 @@ describe('FlashcardsPage', () => {
     );
 
     await screen.findByText('der Hund');
+    fireEvent.click(screen.getByRole('button', { name: /Deck & Level Filters/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Compound Words' }));
 
     expect(screen.getByText(/No cards match this filter/i)).toBeInTheDocument();
@@ -99,7 +100,7 @@ describe('FlashcardsPage', () => {
 
     expect(screen.getByText('der Hund')).toBeInTheDocument();
 
-    // CEFR filter check
+    // CEFR filter check (panel is still open, or ensure it toggles)
     fireEvent.click(screen.getByRole('button', { name: 'C1' }));
     expect(screen.getByText(/No cards match this filter/i)).toBeInTheDocument();
   });

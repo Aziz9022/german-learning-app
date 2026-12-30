@@ -2,16 +2,16 @@ import {
   AlertTriangle,
   Check,
   Download,
-  Moon,
+  Palette,
   RotateCcw,
   Square,
-  Sun,
   Upload,
   Volume2,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useAppState } from '../../app/AppStateContext';
 import { serializeBackup, validateBackupPayload } from '../../lib/storage';
+import { THEME_OPTIONS } from '../../lib/theme';
 import {
   getGermanVoices,
   isTtsSupported,
@@ -22,7 +22,7 @@ import {
 import type { AppState } from '../../types/appState';
 
 export function SettingsPage() {
-  const { state, updateSettings, replaceStateFromImport, resetProgress } = useAppState();
+  const { state, updateSettings, setTheme, replaceStateFromImport, resetProgress } = useAppState();
 
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => getGermanVoices());
   const [testPhrase, setTestPhrase] = useState(
@@ -88,7 +88,7 @@ export function SettingsPage() {
     const dateSlug = new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `deutschhub-backup-${dateSlug}.json`;
+    link.download = `german-learning-app-backup-${dateSlug}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -133,70 +133,77 @@ export function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--app-text)]">
           Settings
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Customize your theme, local German TTS voice, and JSON progress backups.
+        <p className="mt-1 text-sm text-[var(--app-text-muted)]">
+          Choose your study palette, local German TTS voice, and JSON backups for German Learning
+          App.
         </p>
       </header>
 
-      {/* Appearance */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Appearance</h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Warm light mode is active by default; switch anytime to balanced slate dark mode.
+      {/* 4-Theme Selector */}
+      <section className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 shadow-xs">
+        <div className="flex items-center gap-2">
+          <Palette className="h-5 w-5 text-[var(--app-accent)]" aria-hidden="true" />
+          <h2 className="text-lg font-semibold text-[var(--app-text)]">Color Theme</h2>
+        </div>
+        <p className="mt-1 text-sm text-[var(--app-text-muted)]">
+          Pick an eye-friendly reading palette—each keeps WCAG 2.2 AA contrast across cards and
+          badges.
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => updateSettings({ theme: 'light' })}
-            aria-pressed={state.settings.theme === 'light'}
-            className={[
-              'flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors',
-              state.settings.theme === 'light'
-                ? 'border-indigo-600 bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
-                : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-            ].join(' ')}
-          >
-            <Sun className="h-4 w-4 text-amber-600" aria-hidden="true" />
-            Warm Light
-          </button>
-
-          <button
-            type="button"
-            onClick={() => updateSettings({ theme: 'dark' })}
-            aria-pressed={state.settings.theme === 'dark'}
-            className={[
-              'flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors',
-              state.settings.theme === 'dark'
-                ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200'
-                : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
-            ].join(' ')}
-          >
-            <Moon className="h-4 w-4 text-indigo-400" aria-hidden="true" />
-            Balanced Dark
-          </button>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {THEME_OPTIONS.map((t) => {
+            const active = state.settings.theme === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTheme(t.id)}
+                aria-pressed={active}
+                className={[
+                  'flex flex-col justify-between rounded-xl border p-4 text-left transition-all',
+                  active
+                    ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] ring-1 ring-[var(--app-accent)]'
+                    : 'border-[var(--app-border)] bg-[var(--app-surface-alt)] hover:opacity-90',
+                ].join(' ')}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-[var(--app-text)]">{t.label}</span>
+                  <span className="flex gap-1.5" aria-hidden="true">
+                    {t.swatches.map((hex) => (
+                      <span
+                        key={hex}
+                        className="h-4 w-4 rounded-full border border-black/20"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs text-[var(--app-text-muted)]">{t.description}</p>
+              </button>
+            );
+          })}
         </div>
       </section>
 
       {/* Voice (TTS) Settings */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
+      <section className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 shadow-xs">
         <div className="flex items-center gap-2">
-          <Volume2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <Volume2 className="h-5 w-5 text-[var(--app-accent)]" aria-hidden="true" />
+          <h2 className="text-lg font-semibold text-[var(--app-text)]">
             German Voice (Local TTS)
           </h2>
         </div>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-sm text-[var(--app-text-muted)]">
           Uses your browser&apos;s built-in Web Speech API—zero servers, zero keys, works offline.
         </p>
 
         {!ttsAvailable && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+            className="mt-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-warm-soft)] p-4 text-sm text-[var(--app-text)]"
           >
             Your browser does not expose <code className="font-mono">window.speechSynthesis</code>.
             Audio playback is disabled, but all study features continue working normally.
@@ -206,10 +213,10 @@ export function SettingsPage() {
         {ttsAvailable && voices.length === 0 && (
           <div
             role="status"
-            className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+            className="mt-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-warm-soft)] p-4 text-sm text-[var(--app-text)]"
           >
             <p className="font-semibold">No German (de-DE) system voices detected yet.</p>
-            <p className="mt-1 text-xs leading-relaxed">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--app-text-muted)]">
               The app will fall back to your browser&apos;s default voice without errors. For the
               best pronunciation, install a German voice pack in Windows Settings (Time &amp;
               Language → Speech), macOS System Settings (Accessibility → Spoken Content), or use
@@ -222,7 +229,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor="voice-select"
-              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              className="block text-sm font-medium text-[var(--app-text)]"
             >
               German Voice ({voices.length} available)
             </label>
@@ -231,7 +238,7 @@ export function SettingsPage() {
               value={state.settings.voiceURI}
               onChange={(e) => updateSettings({ voiceURI: e.target.value })}
               disabled={!ttsAvailable}
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="mt-1.5 w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2.5 text-sm text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
             >
               <option value="">
                 {voices.length > 0
@@ -249,13 +256,10 @@ export function SettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <div className="flex items-center justify-between text-sm">
-                <label
-                  htmlFor="tts-rate"
-                  className="font-medium text-slate-800 dark:text-slate-200"
-                >
+                <label htmlFor="tts-rate" className="font-medium text-[var(--app-text)]">
                   Speech Rate
                 </label>
-                <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                <span className="font-mono text-xs text-[var(--app-text-muted)]">
                   {state.settings.ttsRate.toFixed(2)}x
                 </span>
               </div>
@@ -267,19 +271,16 @@ export function SettingsPage() {
                 step={0.05}
                 value={state.settings.ttsRate}
                 onChange={(e) => updateSettings({ ttsRate: Number(e.target.value) })}
-                className="mt-2 w-full accent-indigo-600"
+                className="mt-2 w-full accent-[var(--app-accent)]"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between text-sm">
-                <label
-                  htmlFor="tts-pitch"
-                  className="font-medium text-slate-800 dark:text-slate-200"
-                >
+                <label htmlFor="tts-pitch" className="font-medium text-[var(--app-text)]">
                   Pitch
                 </label>
-                <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
+                <span className="font-mono text-xs text-[var(--app-text-muted)]">
                   {state.settings.ttsPitch.toFixed(2)}
                 </span>
               </div>
@@ -291,7 +292,7 @@ export function SettingsPage() {
                 step={0.05}
                 value={state.settings.ttsPitch}
                 onChange={(e) => updateSettings({ ttsPitch: Number(e.target.value) })}
-                className="mt-2 w-full accent-indigo-600"
+                className="mt-2 w-full accent-[var(--app-accent)]"
               />
             </div>
           </div>
@@ -299,7 +300,7 @@ export function SettingsPage() {
           <div>
             <label
               htmlFor="tts-test-phrase"
-              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              className="block text-sm font-medium text-[var(--app-text)]"
             >
               Test Phrase
             </label>
@@ -309,14 +310,14 @@ export function SettingsPage() {
                 type="text"
                 value={testPhrase}
                 onChange={(e) => setTestPhrase(e.target.value)}
-                className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                className="flex-1 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 text-sm text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleTestVoice}
                   disabled={!ttsAvailable || !testPhrase.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--app-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Volume2 className="h-4 w-4" aria-hidden="true" />
                   Test Voice
@@ -326,7 +327,7 @@ export function SettingsPage() {
                     type="button"
                     onClick={handleStopVoice}
                     aria-label="Stop speaking"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-border)] px-3 py-2 text-sm font-semibold text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]"
                   >
                     <Square className="h-3.5 w-3.5" aria-hidden="true" />
                     Stop
@@ -335,7 +336,7 @@ export function SettingsPage() {
               </div>
             </div>
             {ttsStatus && (
-              <p role="alert" className="mt-2 text-xs text-rose-700 dark:text-rose-300">
+              <p role="alert" className="mt-2 text-xs text-[var(--die-text)]">
                 {ttsStatus}
               </p>
             )}
@@ -344,13 +345,13 @@ export function SettingsPage() {
       </section>
 
       {/* Data Backup & Reset */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+      <section className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 shadow-xs">
+        <h2 className="text-lg font-semibold text-[var(--app-text)]">
           Progress &amp; Backup (Local Storage)
         </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-sm text-[var(--app-text-muted)]">
           Your flashcards, lesson checkmarks, bookmarks, streaks, and settings are saved locally in{' '}
-          <code className="rounded bg-stone-100 px-1 py-0.5 text-xs dark:bg-slate-800">
+          <code className="rounded bg-[var(--app-surface-alt)] px-1 py-0.5 text-xs">
             de_app_v1
           </code>
           . Export a JSON file regularly to back up or transfer between devices.
@@ -359,7 +360,7 @@ export function SettingsPage() {
         {importError && (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--die-border)] bg-[var(--die-bg)] p-3.5 text-sm text-[var(--die-text)]"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{importError}</span>
@@ -369,7 +370,7 @@ export function SettingsPage() {
         {importSuccess && (
           <div
             role="status"
-            className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--das-border)] bg-[var(--das-bg)] p-3.5 text-sm text-[var(--das-text)]"
           >
             <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{importSuccess}</span>
@@ -380,13 +381,13 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--app-accent-hover)]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export Progress (JSON)
           </button>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-stone-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] px-4 py-2.5 text-sm font-semibold text-[var(--app-text)] transition-opacity hover:opacity-90">
             <Upload className="h-4 w-4" aria-hidden="true" />
             Import Progress (JSON)
             <input
@@ -401,7 +402,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setConfirmResetOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-950/70"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--die-border)] bg-[var(--die-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--die-text)] transition-opacity hover:opacity-90"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset Progress
@@ -415,19 +416,19 @@ export function SettingsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="import-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-[#1E293B]">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 shadow-xl">
             <h3
               id="import-modal-title"
-              className="text-lg font-bold text-slate-900 dark:text-white"
+              className="text-lg font-bold text-[var(--app-text)]"
             >
               Confirm Backup Restore
             </h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-sm text-[var(--app-text-muted)]">
               Restoring this file will overwrite your current local progress with:
             </p>
-            <ul className="mt-3 space-y-1 rounded-xl bg-stone-50 p-3 text-sm text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+            <ul className="mt-3 space-y-1 rounded-xl bg-[var(--app-surface-alt)] p-3 text-sm text-[var(--app-text)]">
               <li>Streak: {pendingImport.stats.streakDays} days</li>
               <li>Reviewed cards: {pendingImport.stats.totalReviewed}</li>
               <li>SRS cards tracked: {Object.keys(pendingImport.srs).length}</li>
@@ -437,14 +438,14 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setPendingImport(null)}
-                className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="rounded-xl border border-[var(--app-border)] px-4 py-2 text-sm font-semibold text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmImport}
-                className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="rounded-xl bg-[var(--app-accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--app-accent-hover)]"
               >
                 Overwrite &amp; Restore
               </button>
@@ -459,16 +460,16 @@ export function SettingsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-[#1E293B]">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 shadow-xl">
             <h3
               id="reset-modal-title"
-              className="text-lg font-bold text-slate-900 dark:text-white"
+              className="text-lg font-bold text-[var(--app-text)]"
             >
               Reset All Study Progress?
             </h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-2 text-sm text-[var(--app-text-muted)]">
               This will permanently clear your spaced-repetition cards, completed lessons,
               bookmarks, streak, and quiz history (your theme and voice preferences are kept).
             </p>
@@ -476,7 +477,7 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(false)}
-                className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="rounded-xl border border-[var(--app-border)] px-4 py-2 text-sm font-semibold text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]"
               >
                 Cancel
               </button>

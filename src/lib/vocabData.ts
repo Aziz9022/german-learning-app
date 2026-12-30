@@ -1,8 +1,18 @@
-import type { BotScenario, LessonDetail, LessonSummary, QuizItem, VocabItem } from '../types/content';
+import type {
+  BotScenario,
+  CourseTrack,
+  GrammarUnit,
+  LessonDetail,
+  LessonSummary,
+  QuizItem,
+  VocabItem,
+} from '../types/content';
 import { assetUrl } from './assets';
 
 let cachedVocab: VocabItem[] | null = null;
 let cachedLessons: LessonSummary[] | null = null;
+let cachedGrammarUnits: GrammarUnit[] | null = null;
+let cachedCourses: CourseTrack[] | null = null;
 let cachedQuizzes: QuizItem[] | null = null;
 let cachedBotScenarios: BotScenario[] | null = null;
 const cachedLessonDetails = new Map<string, LessonDetail>();
@@ -10,6 +20,8 @@ const cachedLessonDetails = new Map<string, LessonDetail>();
 export function clearDataCache(): void {
   cachedVocab = null;
   cachedLessons = null;
+  cachedGrammarUnits = null;
+  cachedCourses = null;
   cachedQuizzes = null;
   cachedBotScenarios = null;
   cachedLessonDetails.clear();
@@ -68,5 +80,27 @@ export async function loadBotScenarios(): Promise<BotScenario[]> {
   }
   const data = (await response.json()) as BotScenario[];
   cachedBotScenarios = data;
+  return data;
+}
+
+export async function loadGrammarUnits(): Promise<GrammarUnit[]> {
+  if (cachedGrammarUnits) return cachedGrammarUnits;
+  const response = await fetch(assetUrl('data/grammarUnits.json'));
+  if (!response.ok) {
+    throw new Error(`Failed to load grammar units (${response.status})`);
+  }
+  const data = (await response.json()) as GrammarUnit[];
+  cachedGrammarUnits = data;
+  return data;
+}
+
+export async function loadCourses(): Promise<CourseTrack[]> {
+  if (cachedCourses) return cachedCourses;
+  const response = await fetch(assetUrl('data/courses.json'));
+  if (!response.ok) {
+    throw new Error(`Failed to load courses (${response.status})`);
+  }
+  const data = (await response.json()) as CourseTrack[];
+  cachedCourses = data;
   return data;
 }

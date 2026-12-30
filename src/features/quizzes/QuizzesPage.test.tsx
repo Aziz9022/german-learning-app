@@ -93,6 +93,9 @@ describe('QuizzesPage', () => {
 
     await screen.findByText('Hund');
 
+    // Open collapsed Quiz Mode & Level drawer
+    fireEvent.click(screen.getByRole('button', { name: /Quiz Mode & Level/i }));
+
     // Empty filter edge case: Article Blitz + C2 -> 0 items
     fireEvent.click(screen.getByRole('button', { name: 'C2' }));
     expect(screen.getByText(/No questions match this mode & CEFR level/i)).toBeInTheDocument();

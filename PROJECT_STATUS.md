@@ -48,15 +48,30 @@ Last updated: 2026-12-30
   - Added WCAG 2.2 AA polish: skip-to-main-content link in `AppShell.tsx` and `Escape`-key modal dismissal in `SettingsPage.tsx`.
   - Added `.github/workflows/deploy.yml` for automated GitHub Pages deployment (`npm ci` -> `npm run build:data` -> `npm run build` -> Pages deploy).
   - Updated `README.md`, `PROJECT_STATUS.md`, and `CHANGELOG.md`; verified production bundle via `npm run preview`.
+- **Phase 7A — Deep A1–C2 Content, Phrase, Grammar Unit, Course & Scenario Expansion:**
+  - Extended `src/types/content.ts` with `DomainTrack`, `KeyPhraseItem`, `GrammarUnit`, `CourseModule`, `CourseTrack`, and expanded `DataQaReport`.
+  - Added `scripts/data/phrasesA1ToC2Seed.ts` (236 A1–C2 phrases & C2 rhetoric/precision items), `scripts/data/grammarUnitsSeed.ts` (24 interactive Grammar Units with verified `referenceLessonIds`), `scripts/data/coursesSeed.ts` (6 CEFR tracks / 24 modules), and `scripts/data/botScenarios/` (49 multi-turn domain Tutor Scenarios with `keyPhrases`).
+  - Updated `scripts/build-data.ts` and `scripts/lib/parsers.test.ts`; regenerated `public/data/` (`2,924` vocab, `265` phrases, `68` C2 vocab, `24` grammarUnits, `24` course modules, `49` botScenarios, `3,249` quizzes).
+- **Phase 7B — Rebrand, 4-Theme System & Decluttered Study UI:**
+  - Rebranded app title, navigation, pages, backup filenames, and docs from `DeutschHub` to **German Learning App**.
+  - Implemented 4 eye-friendly CSS variable themes (`paper` default, `forest`, `slate`, `terracotta`) in `src/index.css`, `src/lib/theme.ts`, `src/lib/articleStyle.ts`, `src/app/AppStateContext.tsx`, and `SettingsPage.tsx` + quick theme switcher in `AppShell.tsx`, with backward-compatible `'light' -> 'paper'` and `'dark' -> 'slate'` migration in `src/lib/storage.ts`.
+  - Added `CollapsibleFilters` and `InfoPopover` in `src/components/ui/` to declutter `DashboardPage`, `FlashcardsPage`, `DictionaryPage`, and `QuizzesPage`, plus URL query param pre-filtering (`?deck=`, `?cefr=`, `?mode=`, `?q=`) and updated unit/component tests.
+
+- **Phase 7C — Interactive Grammar Lab, Guided Courses & Domain Tutor Bot:**
+  - Removed superseded `scripts/lib/botScenariosSeed.ts` and cleaned `tsconfig.node.json`; added `loadGrammarUnits()` and `loadCourses()` in `src/lib/vocabData.ts`.
+  - Overhauled `GrammarPage.tsx` (`/grammar`) into an Interactive Grammar Lab loading `grammarUnits.json` by CEFR tabs (`A1`–`C2`) with rule summaries, formula tables, clickable TTS examples, Key Vocabulary `/dictionary?q=` pills, Quick Checks, and a collapsed-by-default *"View Reference Notes / Original Diagrams"* accordion rendering `notes1`–`note6`/`advanced` Markdown & `.webp` diagrams.
+  - Built `CoursesPage.tsx` (`/courses`, wired lazily in `App.tsx`) across 6 CEFR tracks and 24 modules with progress bars, 4-step completion checklists, and deep links to Grammar, Flashcards, Tutor Bot, and Quizzes.
+  - Overhauled `PracticePage.tsx` (`/practice`) with collapsible Domain Track + CEFR filters across 49 scenarios, English translations hidden by default behind per-message toggles (plus optional global override in `InfoPopover`), inline clickable `keyPhrases` badges, automatic scenario completion tracking, and a collapsible *"Session Vocab Learned"* summary.
+  - Added `CoursesPage.test.tsx` and updated `GrammarPage.test.tsx`, `PracticePage.test.tsx`, module READMEs, `README.md`, `PROJECT_STATUS.md`, and `CHANGELOG.md`.
 
 ## In Progress
-- None (MVP complete through Phase 6).
+- None (Phase 7 complete).
 
 ## Blocked
 - None.
 
 ## Next
-- Push to GitHub and enable **Settings → Pages → Source: GitHub Actions** to publish live.
+- Commit and push Phase 7 changes to GitHub (`main`) to redeploy GitHub Pages via `.github/workflows/deploy.yml`.
 
 ## Key Decisions Recorded
 1. Routing & Base Path: `HashRouter` + dynamic Vite `base` (`GITHUB_REPOSITORY` in CI, `'./'` locally).

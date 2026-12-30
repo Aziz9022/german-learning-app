@@ -11,6 +11,7 @@ describe('SettingsPage', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.classList.remove('dark');
+    document.documentElement.removeAttribute('data-theme');
   });
 
   afterEach(() => {
@@ -21,7 +22,7 @@ describe('SettingsPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('toggles theme and persists it to localStorage and html.dark', () => {
+  it('switches among all 4 themes and persists data-theme + html.dark to localStorage', () => {
     render(
       <MemoryRouter>
         <AppStateProvider>
@@ -30,12 +31,21 @@ describe('SettingsPage', () => {
       </MemoryRouter>,
     );
 
-    const darkBtn = screen.getByRole('button', { name: /Balanced Dark/i });
-    fireEvent.click(darkBtn);
+    const slateBtn = screen.getByRole('button', { name: /Slate & Ink/i });
+    fireEvent.click(slateBtn);
 
+    expect(document.documentElement.getAttribute('data-theme')).toBe('slate');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
-    expect(saved.settings.theme).toBe('dark');
+    let saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+    expect(saved.settings.theme).toBe('slate');
+
+    const forestBtn = screen.getByRole('button', { name: /Forest & Warm White/i });
+    fireEvent.click(forestBtn);
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('forest');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? '{}');
+    expect(saved.settings.theme).toBe('forest');
   });
 
   it('shows friendly notice when zero German voices exist', () => {

@@ -5,12 +5,14 @@ import {
   saveAppState,
   updateStreakStats,
 } from '../lib/storage';
-import type { AppState, QuizHistoryEntry, SrsCardState, UserSettings } from '../types/appState';
+import { getThemeMeta, THEME_OPTIONS } from '../lib/theme';
+import type { AppState, QuizHistoryEntry, SrsCardState, ThemeMode, UserSettings } from '../types/appState';
 
 interface AppStateContextValue {
   state: AppState;
   updateSettings: (patch: Partial<UserSettings>) => void;
-  toggleTheme: () => void;
+  setTheme: (theme: ThemeMode) => void;
+  cycleTheme: () => void;
   recordFlashcardReview: (vocabId: string, cardState: SrsCardState) => void;
   toggleLessonCompleted: (lessonId: string) => void;
   toggleBookmark: (lessonId: string) => void;
@@ -30,7 +32,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (state.settings.theme === 'dark') {
+    const theme = state.settings.theme;
+    const meta = getThemeMeta(theme);
+
+    root.setAttribute('data-theme', theme);
+    if (meta.isDark) {
       root.classList.add('dark');
       root.style.colorScheme = 'dark';
     } else {
@@ -46,18 +52,22 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const toggleTheme = useCallback(() => {
+  const setTheme = useCallback((theme: ThemeMode) => {
     setState((prev) => ({
       ...prev,
-      settings: {
-        ...prev.settings,
-        theme: prev.settings.theme === 'light' ? 'dark' : 'light',
-      },
+      settings: { ...prev.settings, theme },
     }));
   }, []);
 
-  const replaceStateFromImport = useCallback((next: AppState) => {
-    setState(next);
+  const cycleTheme = useCallback(() => {
+    setState((prev) => {
+      const idx = THEME_OPTIONS.findIndex((t) => t.id === prev.settings.theme);
+      const next = THEME_OPTIONS[(idx + 1) % THEME_OPTIONS.length].id;
+      return {
+        ...prev,
+        settings: { ...prev.settings, theme: next },
+      };
+    });
   }, []);
 
   const recordFlashcardReview = useCallback((vocabId: string, cardState: SrsCardState) => {
@@ -126,6 +136,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const replaceStateFromImport = useCallback((next: AppState) => {
+    setState(next);
+  }, []);
+
   const resetProgress = useCallback(() => {
     setState((prev) => {
       const fresh = createDefaultState();
@@ -140,7 +154,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       updateSettings,
-      toggleTheme,
+      setTheme,
+      cycleTheme,
       recordFlashcardReview,
       toggleLessonCompleted,
       toggleBookmark,
@@ -151,7 +166,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [
       state,
       updateSettings,
-      toggleTheme,
+      setTheme,
+      cycleTheme,
       recordFlashcardReview,
       toggleLessonCompleted,
       toggleBookmark,

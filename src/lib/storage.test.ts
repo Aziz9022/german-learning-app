@@ -26,7 +26,7 @@ describe('storage & backup validation', () => {
 
   it('saves and reloads state roundtrip via localStorage', () => {
     const state = createDefaultState();
-    state.settings.theme = 'dark';
+    state.settings.theme = 'slate';
     state.settings.ttsRate = 1.25;
     state.completedLessons = ['notes1-chapter-1'];
     state.stats.streakDays = 4;
@@ -36,13 +36,37 @@ describe('storage & backup validation', () => {
     expect(loadAppState()).toEqual(state);
   });
 
-  it('validates exported backups and rejects malformed payloads', () => {
+  it('validates exported backups, migrates legacy light/dark themes, and rejects malformed payloads', () => {
     const valid = createDefaultState();
     valid.completedLessons = ['notes1-chapter-1'];
     const serialized = JSON.parse(serializeBackup(valid)) as unknown;
 
     const okResult = validateBackupPayload(serialized);
     expect(okResult.ok).toBe(true);
+
+    const legacyDark = validateBackupPayload({
+      ...valid,
+      settings: { ...valid.settings, theme: 'dark' },
+    });
+    expect(legacyDark.ok).toBe(true);
+    if (legacyDark.ok) {
+      expect(legacyDark.data.settings.theme).toBe('slate');
+    }
+
+    const legacyLight = validateBackupPayload({
+      ...valid,
+      settings: { ...valid.settings, theme: 'light' },
+    });
+    expect(legacyLight.ok).toBe(true);
+    if (legacyLight.ok) {
+      expect(legacyLight.data.settings.theme).toBe('paper');
+    }
+
+    const forestTheme = validateBackupPayload({
+      ...valid,
+      settings: { ...valid.settings, theme: 'forest' },
+    });
+    expect(forestTheme.ok).toBe(true);
 
     expect(validateBackupPayload(null).ok).toBe(false);
     expect(validateBackupPayload({ version: 2 }).ok).toBe(false);

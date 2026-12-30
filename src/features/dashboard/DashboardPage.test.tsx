@@ -12,9 +12,9 @@ describe('DashboardPage', () => {
       ok: true,
       json: async () => ({
         totals: {
-          vocabEntries: 2598,
-          lessonsIndexed: 446,
-          quizzesGenerated: 2621,
+          vocabEntries: 2924,
+          grammarUnitsGenerated: 24,
+          botScenariosGenerated: 49,
         },
       }),
     } as Response);
@@ -34,7 +34,7 @@ describe('DashboardPage', () => {
     );
 
     expect(
-      await screen.findByText(/2,598 vocabulary entries, 446 grammar & course lessons/i),
+      await screen.findByText(/2,924 A1–C2 vocabulary & phrase entries, 24 interactive grammar units, and 49 role-play scenarios ready offline/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/Ready to begin\? Pick your first activity/i)).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();

@@ -9,12 +9,14 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAppState } from '../../app/AppStateContext';
+import { CollapsibleFilters } from '../../components/ui/CollapsibleFilters';
 import { getArticleBadgeClasses } from '../../lib/articleStyle';
 import { CEFR_LEVELS, getCefrBadgeClasses, type CefrFilter } from '../../lib/cefrStyle';
 import { speakGerman } from '../../lib/tts';
 import { loadQuizzes } from '../../lib/vocabData';
-import type { QuizItem, QuizKind } from '../../types/content';
+import type { CefrLevel, QuizItem, QuizKind } from '../../types/content';
 
 type QuizModeFilter = 'all' | QuizKind;
 
@@ -38,12 +40,20 @@ function sampleQuestions(pool: QuizItem[], count: number): QuizItem[] {
 
 export function QuizzesPage() {
   const { state, recordQuizResult } = useAppState();
+  const [searchParams] = useSearchParams();
+
   const [allQuizzes, setAllQuizzes] = useState<QuizItem[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<QuizModeFilter>('article');
-  const [cefrFilter, setCefrFilter] = useState<CefrFilter>('all');
+  const [mode, setMode] = useState<QuizModeFilter>(() => {
+    const m = searchParams.get('mode');
+    return MODE_OPTIONS.some((o) => o.id === m) ? (m as QuizModeFilter) : 'article';
+  });
+  const [cefrFilter, setCefrFilter] = useState<CefrFilter>(() => {
+    const c = searchParams.get('cefr');
+    return CEFR_LEVELS.includes(c as CefrLevel) ? (c as CefrLevel) : 'all';
+  });
   const [roundLength, setRoundLength] = useState<number>(10);
 
   const [roundQuestions, setRoundQuestions] = useState<QuizItem[]>([]);
@@ -104,7 +114,6 @@ export function QuizzesPage() {
     [filteredPool, roundLength],
   );
 
-  // Initialize round whenever pool or roundLength changes
   useEffect(() => {
     if (status === 'ready') {
       startNewRound();
@@ -163,20 +172,27 @@ export function QuizzesPage() {
     setRoundLength(10);
   };
 
+  const modeLabel = MODE_OPTIONS.find((m) => m.id === mode)?.label ?? mode;
+  const activeCount = (mode !== 'article' ? 1 : 0) + (cefrFilter !== 'all' ? 1 : 0) + (roundLength !== 10 ? 1 : 0);
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-5">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--app-text)]">
           Quizzes &amp; Fill-in-the-Blanks
         </h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Practice der/die/das articles, cloze sentences, and C1–C2 grammar transformations.
+        <p className="mt-1 text-sm text-[var(--app-text-muted)]">
+          Practice der/die/das articles, cloze sentences, and C1–C2 grammar drills.
         </p>
       </header>
 
-      {/* Mode, Level, Length Controls */}
-      <section className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
-        <div role="group" aria-label="Quiz modes" className="flex flex-wrap gap-2">
+      <CollapsibleFilters
+        label="Quiz Mode & Level"
+        summary={`${modeLabel} · ${cefrFilter === 'all' ? 'All levels' : cefrFilter} · ${roundLength} Qs`}
+        activeCount={activeCount}
+        onReset={handleResetFilters}
+      >
+        <div role="group" aria-label="Quiz modes" className="flex flex-wrap gap-1.5">
           {MODE_OPTIONS.map((opt) => (
             <button
               key={opt.id}
@@ -184,10 +200,10 @@ export function QuizzesPage() {
               onClick={() => setMode(opt.id)}
               aria-pressed={mode === opt.id}
               className={[
-                'rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm',
+                'rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors',
                 mode === opt.id
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-200',
+                  ? 'bg-[var(--app-accent)] text-white'
+                  : 'bg-[var(--app-surface-alt)] text-[var(--app-text)]',
               ].join(' ')}
             >
               {opt.label}
@@ -197,18 +213,16 @@ export function QuizzesPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label="CEFR level filters" className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Level:
-            </span>
+            <span className="mr-1 text-xs font-semibold text-[var(--app-text-muted)]">Level:</span>
             <button
               type="button"
               onClick={() => setCefrFilter('all')}
               aria-pressed={cefrFilter === 'all'}
               className={[
-                'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                'rounded-lg px-2.5 py-1 text-xs font-semibold',
                 cefrFilter === 'all'
-                  ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                  : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300',
+                  ? 'bg-[var(--app-accent)] text-white'
+                  : 'bg-[var(--app-surface-alt)] text-[var(--app-text)]',
               ].join(' ')}
             >
               All
@@ -220,10 +234,10 @@ export function QuizzesPage() {
                 onClick={() => setCefrFilter(lvl)}
                 aria-pressed={cefrFilter === lvl}
                 className={[
-                  'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                  'rounded-lg px-2.5 py-1 text-xs font-semibold',
                   cefrFilter === lvl
-                    ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
-                    : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300',
+                    ? 'bg-[var(--app-accent)] text-white'
+                    : 'bg-[var(--app-surface-alt)] text-[var(--app-text)]',
                 ].join(' ')}
               >
                 {lvl}
@@ -232,9 +246,7 @@ export function QuizzesPage() {
           </div>
 
           <div role="group" aria-label="Round length" className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Questions:
-            </span>
+            <span className="text-xs font-semibold text-[var(--app-text-muted)]">Questions:</span>
             {ROUND_LENGTHS.map((len) => (
               <button
                 key={len}
@@ -242,10 +254,10 @@ export function QuizzesPage() {
                 onClick={() => setRoundLength(len)}
                 aria-pressed={roundLength === len}
                 className={[
-                  'rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors',
+                  'rounded-lg px-2.5 py-1 text-xs font-semibold',
                   roundLength === len
-                    ? 'bg-teal-600 text-white'
-                    : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300',
+                    ? 'bg-[var(--app-accent)] text-white'
+                    : 'bg-[var(--app-surface-alt)] text-[var(--app-text)]',
                 ].join(' ')}
               >
                 {len}
@@ -253,10 +265,10 @@ export function QuizzesPage() {
             ))}
           </div>
         </div>
-      </section>
+      </CollapsibleFilters>
 
       {status === 'loading' && (
-        <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-[#1E293B] dark:text-slate-300">
+        <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-10 text-center text-sm text-[var(--app-text-muted)]">
           Loading quiz bank...
         </div>
       )}
@@ -264,15 +276,13 @@ export function QuizzesPage() {
       {status === 'error' && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-900/60 dark:bg-rose-950/30"
+          className="rounded-2xl border border-[var(--die-border)] bg-[var(--die-bg)] p-6 text-center text-[var(--die-text)]"
         >
-          <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
-            {errorMsg ?? 'Could not load quizzes.'}
-          </p>
+          <p className="text-sm font-semibold">{errorMsg ?? 'Could not load quizzes.'}</p>
           <button
             type="button"
             onClick={fetchQuizData}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 py-2 text-sm font-semibold text-white"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Retry
@@ -280,20 +290,19 @@ export function QuizzesPage() {
         </div>
       )}
 
-      {/* Empty Filter State */}
       {status === 'ready' && filteredPool.length === 0 && (
-        <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
-          <HelpCircle className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
-          <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-10 text-center shadow-xs">
+          <HelpCircle className="mx-auto h-10 w-10 text-[var(--app-text-muted)]" aria-hidden="true" />
+          <h2 className="mt-3 text-lg font-bold text-[var(--app-text)]">
             No questions match this mode &amp; CEFR level
           </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm text-[var(--app-text-muted)]">
             Try switching to Mixed mode or choosing another CEFR level.
           </p>
           <button
             type="button"
             onClick={handleResetFilters}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--app-accent)] px-4 py-2.5 text-sm font-semibold text-white"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset filters
@@ -301,37 +310,32 @@ export function QuizzesPage() {
         </div>
       )}
 
-      {/* Summary Screen */}
       {status === 'ready' && roundComplete && roundQuestions.length > 0 && (
-        <section className="space-y-5 rounded-2xl border border-stone-200 bg-white p-8 shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
+        <section className="space-y-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-8 shadow-xs">
           <div className="text-center">
-            <Trophy className="mx-auto h-11 w-11 text-amber-500" aria-hidden="true" />
-            <h2 className="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
-              Round Complete!
-            </h2>
-            <p className="mt-1 text-lg font-semibold text-indigo-700 dark:text-indigo-300">
+            <Trophy className="mx-auto h-11 w-11 text-[var(--app-warm)]" aria-hidden="true" />
+            <h2 className="mt-3 text-2xl font-bold text-[var(--app-text)]">Round Complete!</h2>
+            <p className="mt-1 text-lg font-semibold text-[var(--app-accent-text)]">
               Score: {score} / {roundQuestions.length} (
               {Math.round((score / roundQuestions.length) * 100)}%)
             </p>
           </div>
 
           {missedItems.length > 0 && (
-            <div className="space-y-2 border-t border-stone-200 pt-4 dark:border-slate-700">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="space-y-2 border-t border-[var(--app-border)] pt-4">
+              <h3 className="text-sm font-bold text-[var(--app-text)]">
                 Missed Items ({missedItems.length})
               </h3>
               <ul className="space-y-2 text-xs">
                 {missedItems.map((m) => (
                   <li
                     key={m.id}
-                    className="rounded-xl bg-rose-50/70 p-3 dark:bg-rose-950/30"
+                    className="rounded-xl border border-[var(--die-border)] bg-[var(--die-bg)] p-3 text-[var(--app-text)]"
                   >
-                    <p className="font-semibold text-slate-900 dark:text-white">
-                      {m.prompt} → <span className="text-emerald-700 dark:text-emerald-300">{m.answer}</span>
+                    <p className="font-semibold">
+                      {m.prompt} → <span className="text-[var(--das-text)]">{m.answer}</span>
                     </p>
-                    <p className="mt-0.5 text-slate-600 dark:text-slate-300">
-                      {m.explanation}
-                    </p>
+                    <p className="mt-0.5 text-[var(--app-text-muted)]">{m.explanation}</p>
                   </li>
                 ))}
               </ul>
@@ -352,7 +356,7 @@ export function QuizzesPage() {
             <button
               type="button"
               onClick={() => startNewRound()}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--app-accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--app-accent-hover)]"
             >
               New Round
             </button>
@@ -360,10 +364,10 @@ export function QuizzesPage() {
         </section>
       )}
 
-      {/* Active Question Card */}
+      {/* Active Quiz Question */}
       {status === 'ready' && !roundComplete && currentQuestion && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-slate-700 dark:bg-[#1E293B]">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <section className="rounded-3xl border border-[var(--app-border)] bg-[var(--app-surface)] p-6 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[var(--app-text-muted)]">
             <span>
               Question {currentIdx + 1} of {roundQuestions.length}
             </span>
@@ -374,27 +378,32 @@ export function QuizzesPage() {
                 {currentQuestion.cefr}
               </span>
               {currentQuestion.category && (
-                <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-full bg-[var(--app-surface-alt)] px-2.5 py-0.5 text-[var(--app-text)]">
                   {currentQuestion.category}
                 </span>
               )}
-              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200">
+              <span className="rounded-full bg-[var(--app-accent-soft)] px-2.5 py-0.5 text-[var(--app-accent-text)]">
                 Score: {score}
               </span>
             </div>
           </div>
 
-          <div className="mt-5 flex items-start justify-between gap-3">
-            <h2 className="text-xl font-bold leading-snug text-slate-900 dark:text-white">
+          <div className="mt-6 flex items-start justify-between gap-3">
+            <h2 className="text-xl font-bold leading-snug text-[var(--app-text)] sm:text-2xl">
               {currentQuestion.prompt}
             </h2>
             <button
               type="button"
               aria-label="Speak question"
-              onClick={() => speakGerman(currentQuestion.prompt.replace(/_____/g, currentQuestion.answer), state.settings)}
-              className="shrink-0 rounded-lg border border-stone-200 p-2 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-600 dark:text-slate-300"
+              onClick={() =>
+                speakGerman(
+                  currentQuestion.prompt.replace(/_____/g, currentQuestion.answer),
+                  state.settings,
+                )
+              }
+              className="shrink-0 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-alt)] p-2 text-[var(--app-text)] hover:opacity-85"
             >
-              <Volume2 className="h-4 w-4" aria-hidden="true" />
+              <Volume2 className="h-4 w-4 text-[var(--app-accent)]" aria-hidden="true" />
             </button>
           </div>
 
@@ -404,20 +413,19 @@ export function QuizzesPage() {
                 <button
                   type="button"
                   onClick={() => setShowHint(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-300"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--app-warm)] hover:underline"
                 >
                   <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                   Show Hint
                 </button>
               ) : (
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
+                <p className="text-xs font-medium text-[var(--app-warm)]">
                   Hint: {currentQuestion.hint}
                 </p>
               )}
             </div>
           )}
 
-          {/* Article Blitz Options */}
           {currentQuestion.type === 'article' && (
             <div className="mt-6 grid grid-cols-3 gap-3">
               {(['der', 'die', 'das'] as const).map((art) => {
@@ -427,12 +435,13 @@ export function QuizzesPage() {
                 if (submitted) {
                   if (isAnswer) {
                     extraClass =
-                      'border-emerald-500 bg-emerald-100 text-emerald-900 ring-2 ring-emerald-500 dark:bg-emerald-950 dark:text-emerald-200';
+                      'border-[var(--das-border)] bg-[var(--das-bg)] text-[var(--das-text)] ring-2 ring-[var(--das-text)]';
                   } else if (isPicked) {
                     extraClass =
-                      'border-rose-500 bg-rose-100 text-rose-900 ring-2 ring-rose-500 dark:bg-rose-950 dark:text-rose-200';
+                      'border-[var(--die-border)] bg-[var(--die-bg)] text-[var(--die-text)] ring-2 ring-[var(--die-text)]';
                   } else {
-                    extraClass = 'border-stone-200 bg-stone-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800';
+                    extraClass =
+                      'border-[var(--app-border)] bg-[var(--app-surface-alt)] text-[var(--app-text-muted)] opacity-60';
                   }
                 }
 
@@ -442,7 +451,7 @@ export function QuizzesPage() {
                     type="button"
                     disabled={submitted}
                     onClick={() => submitAnswer(art)}
-                    className={`rounded-xl border py-3.5 text-base font-bold transition-all disabled:cursor-default ${extraClass}`}
+                    className={`rounded-xl border py-4 text-base font-bold transition-all disabled:cursor-default ${extraClass}`}
                   >
                     {art}
                   </button>
@@ -451,24 +460,23 @@ export function QuizzesPage() {
             </div>
           )}
 
-          {/* Multiple Choice Options */}
           {currentQuestion.type === 'mcq' && currentQuestion.options && (
             <div className="mt-6 space-y-2.5">
               {currentQuestion.options.map((opt) => {
                 const isAnswer = currentQuestion.answer === opt;
                 const isPicked = selectedOption === opt;
                 let btnCls =
-                  'border-stone-200 bg-stone-50/60 text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
+                  'border-[var(--app-border)] bg-[var(--app-surface-alt)] text-[var(--app-text)] hover:border-[var(--app-accent)]';
                 if (submitted) {
                   if (isAnswer) {
                     btnCls =
-                      'border-emerald-500 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200';
+                      'border-[var(--das-border)] bg-[var(--das-bg)] text-[var(--das-text)] ring-1 ring-[var(--das-text)]';
                   } else if (isPicked) {
                     btnCls =
-                      'border-rose-500 bg-rose-50 text-rose-900 ring-1 ring-rose-500 dark:bg-rose-950/60 dark:text-rose-200';
+                      'border-[var(--die-border)] bg-[var(--die-bg)] text-[var(--die-text)] ring-1 ring-[var(--die-text)]';
                   } else {
                     btnCls =
-                      'border-stone-200 bg-stone-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-500';
+                      'border-[var(--app-border)] bg-[var(--app-surface-alt)] text-[var(--app-text-muted)] opacity-60';
                   }
                 }
 
@@ -487,7 +495,6 @@ export function QuizzesPage() {
             </div>
           )}
 
-          {/* Cloze Input */}
           {currentQuestion.type === 'cloze' && (
             <form onSubmit={handleClozeSubmit} className="mt-6 flex flex-col gap-2 sm:flex-row">
               <input
@@ -497,13 +504,13 @@ export function QuizzesPage() {
                 value={clozeInput}
                 onChange={(e) => setClozeInput(e.target.value)}
                 readOnly={submitted}
-                className="flex-1 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none read-only:bg-stone-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:read-only:bg-slate-900"
+                className="flex-1 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-4 py-2.5 text-sm text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none read-only:bg-[var(--app-surface-alt)]"
               />
               {!submitted && (
                 <button
                   type="submit"
                   disabled={!clozeInput.trim()}
-                  className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-[var(--app-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--app-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Check
                 </button>
@@ -511,22 +518,21 @@ export function QuizzesPage() {
             </form>
           )}
 
-          {/* Instant Feedback */}
           {submitted && (
             <div
               role="status"
               className={[
                 'mt-5 rounded-xl border p-4 text-sm',
                 isCorrect
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100'
-                  : 'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100',
+                  ? 'border-[var(--das-border)] bg-[var(--das-bg)] text-[var(--das-text)]'
+                  : 'border-[var(--die-border)] bg-[var(--die-bg)] text-[var(--die-text)]',
               ].join(' ')}
             >
               <div className="flex items-start gap-2">
                 {isCorrect ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 ) : (
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                  <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 <div className="space-y-1">
                   <p className="font-bold">
@@ -537,9 +543,6 @@ export function QuizzesPage() {
                   <p className="text-xs leading-relaxed opacity-90">
                     {currentQuestion.explanation}
                   </p>
-                  <p className="text-[11px] opacity-70">
-                    Source: {currentQuestion.sourceRef}
-                  </p>
                 </div>
               </div>
 
@@ -547,7 +550,7 @@ export function QuizzesPage() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--app-accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--app-accent-hover)]"
                 >
                   {currentIdx + 1 >= roundQuestions.length ? 'See Summary' : 'Next Question'}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
