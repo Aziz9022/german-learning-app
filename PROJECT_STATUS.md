@@ -69,7 +69,7 @@ Last updated: 2026-12-30
   - Extracted 158 `note6` thematic sets into `public/data/topics.json` (`TopicSet[]`) and 303 clean thematic entries into `vocab.json` (`category: "topic"`), wiring **"Browse by Topic"** into `DictionaryPage.tsx` and a **`Topics`** deck + topic tag pills into `FlashcardsPage.tsx`.
   - Replaced raw Markdown reference loading in `GrammarPage.tsx` with a structured collapsed-by-default *"Extra Examples & Notes"* accordion fed by `grammarUnitNotesSeed.ts`, and added **"Hide Units"** / **"Show Units"** panel toggles (`GrammarPage.tsx`) and **"Hide Scenarios"** / **"Show Scenarios"** toggles (`PracticePage.tsx`).
   - Built `CoursePlayer.tsx` inline inside `CoursesPage.tsx` (`/courses`) with a 4-step stepper (`Learn → Vocab Sprint → Role-Play → Checkpoint Quiz`) and optional full-tool links.
-  - Polished mobile navigation & theme drawers in `AppShell.tsx` with backdrop overlays, elevated `z-50` layering, `Escape` dismissal, and route-change auto-close.
+  - Polished mobile navigation & theme drawers in `AppShell.tsx` with backdrop overlays, elevated `z-50` layering, `Escape` dismissal, route-change auto-close, plus collapsible desktop navigation modes (`Sidebar` / `Top Nav` / `Hide` with floating restore controls persisted via `de_app_nav_mode`).
 
 ## In Progress
 - None (Phase 8 complete).

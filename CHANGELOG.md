@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 - **Phase 8 JSON-Only Pipeline & `note6` Topics (`public/data/topics.json`):** Extracted 158 thematic dictionary sets and 303 `category: "topic"` entries (`House`, `Food`, `Shopping`, `Sports`, `Professions`, `Science`, `Numbers`, etc.) into `vocab.json` + `topics.json`; wired **"Browse by Topic"** into `DictionaryPage.tsx` and `Topics` deck into `FlashcardsPage.tsx`.
 - **Inline 4-Step Course Player (`src/features/courses/CoursePlayer.tsx`):** Opening any module in `/courses` now plays `1. Learn → 2. Vocab Sprint → 3. Role-Play → 4. Checkpoint Quiz` directly in-page with optional deep links.
-- **Hideable Side Panels & Nav Polish:** Added **"Hide Units"** toggle in `GrammarPage.tsx`, **"Hide Scenarios"** toggle in `PracticePage.tsx`, **"Hide Tracks"** toggle in `CoursesPage.tsx`, and crisp backdrop overlays + route auto-close in `AppShell.tsx`.
+- **Hideable Side Panels & Nav Polish:** Added **"Hide Units"** toggle in `GrammarPage.tsx`, **"Hide Scenarios"** toggle in `PracticePage.tsx`, **"Hide Tracks"** toggle in `CoursesPage.tsx`, desktop navigation mode switcher (`Sidebar` / `Top Nav` / `Hide` with floating restore pill) in `AppShell.tsx`, and crisp backdrop overlays + route auto-close on mobile.
 
 ### Changed
 - Excluded raw `.md` lessons and raw ebook `.webp` assets from `public/` and `dist/` (`scripts/build-data.ts`); replaced raw reference viewer in `GrammarPage.tsx` with synthesized *"Extra Examples & Notes"* (`scripts/data/grammarUnitNotesSeed.ts`).
