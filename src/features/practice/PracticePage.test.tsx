@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppStateProvider } from '../../app/AppStateContext';
-import { STORAGE_KEY } from '../../lib/storage';
+import { STORAGE_KEY, saveGeminiApiKey } from '../../lib/storage';
 import { clearDataCache } from '../../lib/vocabData';
 import type { BotScenario } from '../../types/content';
 import { PracticePage } from './PracticePage';
@@ -166,5 +166,110 @@ describe('PracticePage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Check Match/i }));
     expect(screen.getByText('Similarity: 100%')).toBeInTheDocument();
+  });
+
+  it('shows no-key fallback on Live AI Tutor (BYOK) tab and switches back to Preset Bot', async () => {
+    render(
+      <MemoryRouter>
+        <AppStateProvider>
+          <PracticePage />
+        </AppStateProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Was möchten Sie trinken?');
+    fireEvent.click(screen.getByRole('tab', { name: /Live AI Tutor \(BYOK\)/i }));
+
+    expect(screen.getByText('Live AI German Tutor (Optional BYOK)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Add Gemini Key in Settings/i })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Use Zero-Key Preset Bot Instead/i }));
+    expect(await screen.findByText('Was möchten Sie trinken?')).toBeInTheDocument();
+  });
+
+  it('runs BYOK turn-based AI Tutor chat with hidden translation, Coach Tip, and Summarize & Save Vocab', async () => {
+    saveGeminiApiKey('test-gemini-byok-key');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('generativelanguage.googleapis.com')) {
+        const bodyStr = typeof init?.body === 'string' ? init.body : '';
+        const isSummary = url.includes('generateContent') && bodyStr.includes('Summarize');
+        const payloadText = isSummary
+          ? JSON.stringify({
+              summaryEn: 'Practiced polite ordering in a café.',
+              vocab: [{ phraseDe: 'die Rechnung', meaningEn: 'the bill' }],
+            })
+          : JSON.stringify({
+              replyDe: 'Sehr gerne! Möchten Sie noch ein Stück Kuchen dazu?',
+              replyEn: 'With pleasure! Would you like a piece of cake with that?',
+              coachTip: 'Super! "einen Kaffee" is correctly in accusative.',
+              newVocab: [{ phraseDe: 'ein Stück Kuchen', meaningEn: 'a piece of cake' }],
+            });
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{ content: { parts: [{ text: payloadText }] } }],
+          }),
+        } as Response;
+      }
+      if (url.includes('vocab.json')) {
+        return { ok: true, json: async () => [] } as Response;
+      }
+      return { ok: true, json: async () => MOCK_SCENARIOS } as Response;
+    });
+
+    render(
+      <MemoryRouter>
+        <AppStateProvider>
+          <PracticePage />
+        </AppStateProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Was möchten Sie trinken?');
+    fireEvent.click(screen.getByRole('tab', { name: /Live AI Tutor \(BYOK\)/i }));
+
+    const input = screen.getByLabelText('Message AI German Tutor');
+    fireEvent.change(input, { target: { value: 'Ich möchte einen Kaffee, bitte.' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Send$/i }));
+
+    expect(
+      await screen.findByText('Sehr gerne! Möchten Sie noch ein Stück Kuchen dazu?'),
+    ).toBeInTheDocument();
+
+    // Translation hidden by default
+    expect(
+      screen.queryByText('With pleasure! Would you like a piece of cake with that?'),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show Translation/i }));
+    expect(
+      screen.getByText('With pleasure! Would you like a piece of cake with that?'),
+    ).toBeInTheDocument();
+
+    // Coach Tip collapsed by default
+    expect(
+      screen.queryByText('Super! "einen Kaffee" is correctly in accusative.'),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Coach Tip/i }));
+    expect(
+      screen.getByText('Super! "einen Kaffee" is correctly in accusative.'),
+    ).toBeInTheDocument();
+
+    // Summarize & Save Vocab
+    fireEvent.click(screen.getByRole('button', { name: /Summarize & Save Vocab/i }));
+    expect(
+      await screen.findByText('Practiced polite ordering in a café.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('die Rechnung')).toBeInTheDocument();
+    const lookupLinks = screen.getAllByRole('link', { name: /Lookup/i });
+    expect(lookupLinks.some((a) => a.getAttribute('href') === '/dictionary?q=die%20Rechnung')).toBe(
+      true,
+    );
+    expect(
+      lookupLinks.some((a) => a.getAttribute('href') === '/dictionary?q=ein%20St%C3%BCck%20Kuchen'),
+    ).toBe(true);
   });
 });

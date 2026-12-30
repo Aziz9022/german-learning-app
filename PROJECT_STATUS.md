@@ -81,6 +81,11 @@ Last updated: 2026-12-30
   - Created `src/lib/flashcardHelpers.ts` (`buildFlashcardQueue`, `deterministicShuffle`, `evaluateTypedFlashcardAnswer`, `buildCardHint`) and extended `AppStateContext.tsx` with `undoFlashcardReview`, `toggleStarVocab`, and `reshuffleFlashcards`.
   - Upgraded `FlashcardsPage.tsx` with non-repeating daily resume, `Practice Ahead`, `Starred`, and `Tricky Words` decks, `DE → EN`/`EN → DE`/`Mixed`, `Flip` vs `Type-the-Answer` (with Umlaut/`ß` toolbar), noun `der`/`die`/`das` challenge, live SM-2 interval previews, Undo (`U`/`Ctrl+Z`), sprint goals (`10`/`20`/`50`/`All Due`) + *Review Missed Cards*, Hint, Auto-play audio, keyboard shortcuts, and touch swipe gestures.
 
+- **Live AI German Tutor (BYOK) & Gemini Live Audio:**
+  - Extended `UserSettings` (`geminiChatModel`, `geminiLiveModel`) in `src/types/appState.ts`, `src/lib/storage.ts`, and `SettingsPage.tsx`.
+  - Built `src/lib/aiTutor.ts` (scenario/CEFR/Tricky-word `buildTutorSystemPrompt`, structured JSON `sendAiTutorTurn`, `summarizeAiTutorVocab`, and `16 kHz`/`24 kHz` PCM resampling & chunking helpers) and `src/lib/geminiLive.ts` (`BidiGenerateContent` WebSocket client with gapless `24 kHz` playback, barge-in interruption, live transcripts, and graceful fallback).
+  - Built `src/features/practice/AiTutorPanel.tsx` and added the **Live AI Tutor (BYOK)** tab inside `PracticePage.tsx`, preserving zero-key Preset Bot and STT Reading Practice as defaults.
+
 ## In Progress
 - None (Phase 8 complete).
 

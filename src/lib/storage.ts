@@ -2,6 +2,8 @@ import type {
   AppBackupPayload,
   AppState,
   FlashcardSessionState,
+  GeminiChatModel,
+  GeminiLiveModel,
   GeminiTtsModel,
   QuizHistoryEntry,
   SrsCardState,
@@ -49,6 +51,8 @@ export function createDefaultSettings(): UserSettings {
     voiceEngine: 'local',
     voiceURI: '',
     geminiModel: 'gemini-3.8-flash-lite-tts',
+    geminiChatModel: 'gemini-3.5-flash-lite',
+    geminiLiveModel: 'gemini-live-1',
     geminiVoice: 'Puck',
     ttsRate: 1.0,
     ttsPitch: 1.0,
@@ -158,6 +162,8 @@ export function validateBackupPayload(
     voiceEngine,
     voiceURI,
     geminiModel,
+    geminiChatModel,
+    geminiLiveModel,
     geminiVoice,
     ttsRate,
     ttsPitch,
@@ -173,6 +179,10 @@ export function validateBackupPayload(
   const normalizedVoiceEngine: VoiceEngine = voiceEngine === 'gemini' ? 'gemini' : 'local';
   const normalizedGeminiModel: GeminiTtsModel =
     geminiModel === 'gemini-3.8-flash-tts' ? 'gemini-3.8-flash-tts' : 'gemini-3.8-flash-lite-tts';
+  const normalizedChatModel: GeminiChatModel =
+    geminiChatModel === 'gemini-3.8-flash' ? 'gemini-3.8-flash' : 'gemini-3.5-flash-lite';
+  const normalizedLiveModel: GeminiLiveModel =
+    geminiLiveModel === 'gemini-4-live' ? 'gemini-4-live' : 'gemini-live-1';
   const normalizedGeminiVoice =
     typeof geminiVoice === 'string' && geminiVoice.trim() ? geminiVoice.trim() : 'Puck';
   if (typeof voiceURI !== 'string') {
@@ -259,6 +269,8 @@ export function validateBackupPayload(
         voiceEngine: normalizedVoiceEngine,
         voiceURI,
         geminiModel: normalizedGeminiModel,
+        geminiChatModel: normalizedChatModel,
+        geminiLiveModel: normalizedLiveModel,
         geminiVoice: normalizedGeminiVoice,
         ttsRate,
         ttsPitch,
@@ -306,6 +318,8 @@ export function serializeBackup(state: AppState): string {
     voiceEngine: state.settings.voiceEngine,
     voiceURI: state.settings.voiceURI,
     geminiModel: state.settings.geminiModel,
+    geminiChatModel: state.settings.geminiChatModel,
+    geminiLiveModel: state.settings.geminiLiveModel,
     geminiVoice: state.settings.geminiVoice,
     ttsRate: state.settings.ttsRate,
     ttsPitch: state.settings.ttsPitch,

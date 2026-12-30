@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2026-12-30
+### Added
+- **Live AI German Tutor (BYOK) in `/practice`:** Added `src/lib/aiTutor.ts`, `src/lib/geminiLive.ts`, and `src/features/practice/AiTutorPanel.tsx` supporting scenario-grounded + Tricky/Starred-vocab-aware Free-Flow Chat + Audio (`gemini-3.5-flash-lite` / `gemini-3.8-flash` with collapsible *Coach Tips*, STT mic input, and *Summarize & Save Vocab*) plus Real-Time Live Voice Calls via Gemini Live WebSocket (`gemini-live-1` / `gemini-4-live`, `16 kHz` mic PCM, `24 kHz` gapless audio playback, barge-in, and automatic fallback).
+
 ## [1.6.0] - 2026-12-30
 ### Added
 - **Flashcards Active-Recall & Smart Queue Upgrade:** Added `src/lib/flashcardHelpers.ts`, non-repeating `flashcardSession` tracking in `de_app_v1`, `Practice Ahead` / `Starred` / `Tricky Words` decks, `Flip` vs. `Type-the-Answer` (with Umlaut/`ß` toolbar), `DE → EN`/`EN → DE`/`Mixed` directions, noun Article-First challenge, live SM-2 interval previews (`10m`/`1d`/`4d`), **Undo** (`U`/`Ctrl+Z`), sprint goals + summary with *Review Missed Cards*, Hint & Auto-play audio toggles, and mobile swipe gestures.

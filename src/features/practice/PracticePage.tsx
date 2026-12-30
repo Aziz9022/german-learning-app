@@ -28,6 +28,7 @@ import { createGermanRecognizer, isSttSupported, type GermanRecognizerHandle } f
 import { getActiveVoiceLabel, speakGerman } from '../../lib/tts';
 import { loadBotScenarios } from '../../lib/vocabData';
 import type { BotScenario, CefrLevel, DomainTrack, KeyPhraseItem } from '../../types/content';
+import { AiTutorPanel } from './AiTutorPanel';
 
 type DomainFilter = 'all' | DomainTrack;
 
@@ -104,7 +105,7 @@ export function PracticePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const scenarioParam = searchParams.get('scenario');
 
-  const [activeTab, setActiveTab] = useState<'bot' | 'stt'>('bot');
+  const [activeTab, setActiveTab] = useState<'bot' | 'ai' | 'stt'>('bot');
 
   // Bot state
   const [scenarios, setScenarios] = useState<BotScenario[]>([]);
@@ -414,7 +415,7 @@ export function PracticePage() {
             <span>{getActiveVoiceLabel(state.settings)}</span>
           </Link>
 
-          <div role="tablist" aria-label="Practice modes" className="flex gap-2">
+          <div role="tablist" aria-label="Practice modes" className="flex flex-wrap gap-2">
             <button
               type="button"
               role="tab"
@@ -429,6 +430,22 @@ export function PracticePage() {
             >
               <MessageSquare className="h-4 w-4" aria-hidden="true" />
               Tutor Bot
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'ai'}
+              onClick={() => setActiveTab('ai')}
+              className={[
+                'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
+                activeTab === 'ai'
+                  ? 'bg-[var(--app-accent)] text-white'
+                  : 'border border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)] hover:bg-[var(--app-surface-alt)]',
+              ].join(' ')}
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              Live AI Tutor (BYOK)
             </button>
 
             <button
@@ -951,6 +968,15 @@ export function PracticePage() {
             </div>
           )}
         </div>
+      )}
+
+      {/* ==================== LIVE AI TUTOR (BYOK) TAB ==================== */}
+      {activeTab === 'ai' && (
+        <AiTutorPanel
+          scenarios={scenarios}
+          initialScenarioId={activeScenario?.id}
+          onFallbackToPreset={() => setActiveTab('bot')}
+        />
       )}
 
       {/* ==================== SPEAKING (STT) TAB ==================== */}

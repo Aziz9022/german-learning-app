@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useAppState } from '../../app/AppStateContext';
+import { GEMINI_CHAT_MODELS, GEMINI_LIVE_MODELS } from '../../lib/aiTutor';
 import {
   clearGeminiAudioCache,
   FALLBACK_GEMINI_VOICES,
@@ -42,7 +43,7 @@ import {
   stopSpeaking,
   subscribeToVoices,
 } from '../../lib/tts';
-import type { AppState, GeminiTtsModel } from '../../types/appState';
+import type { AppState, GeminiChatModel, GeminiLiveModel, GeminiTtsModel } from '../../types/appState';
 
 export function SettingsPage() {
   const { state, updateSettings, setTheme, replaceStateFromImport, resetProgress } = useAppState();
@@ -475,6 +476,55 @@ export function SettingsPage() {
           {geminiVoicesStatus && (
             <p className="text-[11px] text-[var(--app-text-muted)]">{geminiVoicesStatus}</p>
           )}
+
+          {/* AI Tutor Chat & Live Voice Call Model Selectors */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="gemini-chat-model-select"
+                className="block text-xs font-semibold text-[var(--app-text)]"
+              >
+                AI Tutor Chat Model
+              </label>
+              <select
+                id="gemini-chat-model-select"
+                value={state.settings.geminiChatModel}
+                onChange={(e) =>
+                  updateSettings({ geminiChatModel: e.target.value as GeminiChatModel })
+                }
+                className="mt-1.5 w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 text-xs font-medium text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+              >
+                {GEMINI_CHAT_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="gemini-live-model-select"
+                className="block text-xs font-semibold text-[var(--app-text)]"
+              >
+                Live Voice Call Model (WebSocket)
+              </label>
+              <select
+                id="gemini-live-model-select"
+                value={state.settings.geminiLiveModel}
+                onChange={(e) =>
+                  updateSettings({ geminiLiveModel: e.target.value as GeminiLiveModel })
+                }
+                className="mt-1.5 w-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 text-xs font-medium text-[var(--app-text)] focus:border-[var(--app-accent)] focus:outline-none"
+              >
+                {GEMINI_LIVE_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           {/* Collapsed-by-default BYOK Setup Guide */}
           <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)]">
